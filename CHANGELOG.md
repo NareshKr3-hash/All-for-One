@@ -3,7 +3,7 @@
 - Windows Central reopens a running instance and keeps the server available from the tray when its windows close. The packaged player and console use the AFO icon and an isolated WebView2 profile.
 - A wider desktop player leaves room for browsing during playback. Phones use a responsive player. Full-screen controls and source selection are easier to reach.
 - The desktop browser shows eight MoonFlix options. Three support direct selection and five use the provider menu. Auto switch handles reported errors and detectable stalls. Resume depends on provider support.
-- Home on a Windows server rotates video, manga and album recommendations with individual controls and cover artwork. Manga has chapter selection and a wider reader. Albums open to a track list. The Music filter remains accessible on small screens.
+- Home on a Windows server separates movies, TV shows, anime, manga and music into five continuously scrolling rows with individual controls and cover artwork. Manga has chapter selection and a wider reader. Albums open to a track list. The Music filter remains accessible on small screens.
 - Android phone and TV builds include shared client and filtering updates. Phone hosting remains available. The Windows portal bundles the new phone and TV APKs.
 
 # 4.3.8 preview

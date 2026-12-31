@@ -446,6 +446,12 @@ body dialog.watchDialog[open]{
 .watchDialog .watchRecovery button[aria-pressed=true]{color:var(--gold);background:var(--wash);border-color:var(--edge)}
 .watchPosition{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .watchPosition:empty{display:none}
+/* A single moving track per shelf. Native scrolling stays available for touch and keyboard. */
+.ex .shelf .pickRow{scroll-snap-type:none;overflow-x:auto;overflow-y:hidden;overflow-anchor:none;scrollbar-width:none;overscroll-behavior-x:contain}
+.pickRow::-webkit-scrollbar{display:none}
+.pickTrack{display:flex;flex:0 0 100%;gap:12px;min-width:0}
+.ex .shelf .pickTrack .ocard.pick433{width:max(clamp(140px,15vw,210px),calc((100% + 12px) / var(--slots) - 12px));scroll-snap-align:none}
+.ex .shelf .pickTrack .ocard.pick433:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
 .pickHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 12px}
 .ex .shelf .pickHeader h2{margin:0}
 .rotateActions:not([hidden]){display:flex;align-items:center;gap:6px}

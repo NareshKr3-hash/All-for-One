@@ -94,17 +94,21 @@ let viewer={},area='Home',pos=0,localFiles=[],activeKind='All',featured=0
 function get(k,def=[]){try{return JSON.parse(localStorage.getItem(userKey()+k))??def}catch{return def}}
 function save(k,v){try{localStorage.setItem(userKey()+k,JSON.stringify(v))}catch{}}
 // Keep the original numeric pick IDs stable for saved lists and hero buttons.
-// The rotating window only changes what is displayed, never the stored IDs.
+// Keep the original numeric IDs for saved lists and the mixed player sidebar.
 const allPicks=picks.map((_,i)=>i)
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const video={ids:allPicks.slice(0,videoCount)}
 const sections=[
- {key:'video',title:'Recommended for You',id:'rotatingPicks',setting:'autoRotate',ids:allPicks.slice(0,videoCount)},
- ...['Manga','Music'].map(kind=>({key:kind,title:'Recommended '+kind,id:kind.toLowerCase()+'Picks',setting:'rotate'+kind,ids:allPicks.filter(i=>picks[i][1]===kind)}))
-]
-const video=sections[0]
-for(const section of sections){section.offset=0;section.hold=0}
-const autoRotate=section=>get(section.setting,!motion.matches)
-function deck(ids,limit,offset=video.offset){
+ ['Movie','Movies','rotatingPicks','autoRotate'],
+ ['Series','TV Shows','tvPicks','rotateTV'],
+ ['Anime','Anime','animePicks','rotateAnime'],
+ ['Manga','Manga','mangaPicks','rotateManga'],
+ ['Music','Music','musicPicks','rotateMusic']
+].map(([kind,label,id,setting])=>({
+ kind,id,setting,label:label+' recommendations',title:'Recommended '+label,
+ ids:allPicks.filter(i=>picks[i][1]===kind),offset:0,hold:0
+}))
+function deck(ids,limit,offset=0){
  if(!ids.length)return []
  const start=offset%ids.length
  return ids.slice(start).concat(ids.slice(0,start)).slice(0,limit)
@@ -115,66 +119,134 @@ function pickContents(i){
  return art(i)+'<b>'+esc(title)+'</b>'+(kind==='Music'?'<small>'+esc(subtitle)+'</small>':'')
 }
 const pickClass=i=>'ocard pick433'+(picks[i][1]==='Music'?' albumPick':'')
-function paintPicks(section){
- const group=by(section.id)
- if(!group)return
- const ids=recommended(section)
- const visible=deck(ids,9,section.offset)
- const old=new Map(Array.from(group.children,b=>[b.dataset.x,b]))
- const buttons=visible.map(i=>{
-  const key='pick'+i
-  let b=old.get(key)
-  if(!b){
-   b=document.createElement('button')
-   b.className='x '+pickClass(i);b.dataset.x=key
-   b.innerHTML=pickContents(i)
-  }
-  return b
- })
- group.replaceChildren(...buttons)
- group.scrollLeft=0
- const actions=group.previousElementSibling.querySelector('.rotateActions')
- const pause=actions.querySelector('.togglePicks'),on=autoRotate(section)
+function showRotation(section){
+ const actions=section.row.previousElementSibling.querySelector('.rotateActions')
+ const pause=actions.querySelector('.togglePicks'),on=section.on
  pause.textContent=on?'Pause':'Rotate'
  pause.setAttribute('aria-label',(on?'Pause ':'Rotate ')+section.label)
  pause.setAttribute('aria-pressed',String(on))
- actions.hidden=ids.length<2
+ actions.hidden=section.track.childElementCount<2
+}
+function paintPicks(section){
+ const row=by(section.id)
+ if(!row)return
+ const ids=recommended(section)
+ const track=row.firstElementChild
+ track.innerHTML=deck(ids,ids.length,section.offset).map(i=>B('pick'+i,pickContents(i),pickClass(i))).join('')
+ // Keep a spare card just outside the viewport, even on ultrawide monitors.
+ track.style.setProperty('--slots',Math.max(1,Math.min(9,ids.length-1)))
+ track.style.transform=''
+ row.scrollLeft=0
+ Object.assign(section,{row,track,shift:0,stride:0,on:!motion.matches&&get(section.setting,true)})
+ showRotation(section)
 }
 function appendShelf(section){
- const main=section===video
- section.label=(main?'':section.key+' ')+'recommendations'
  home.insertAdjacentHTML('beforeend','<div class="pickHeader"><h2>'+section.title+'</h2><div class="rotateActions" data-row="'+section.id+'">'+
   '<button type="button" data-x="backPicks" aria-label="Previous '+section.label+'">‹</button>'+
-  '<button '+(main?'id="togglePicks" ':'')+'class="togglePicks" type="button" data-x="togglePicks"></button>'+
+  '<button class="togglePicks" type="button" data-x="togglePicks"></button>'+
   '<button type="button" data-x="nextPicks" aria-label="Next '+section.label+'">›</button></div></div>'+
-  '<div role="group" aria-label="'+section.title+'" class="ogrid pickRow" id="'+section.id+'"></div>')
+  '<div role="group" aria-label="'+section.title+'" class="ogrid pickRow" id="'+section.id+'"><div class="pickTrack"></div></div>')
  paintPicks(section)
+ visibility?.observe(section.row)
+ sizes?.observe(section.row)
+}
+const sectionFor=row=>sections.find(s=>s.row===row)
+const visibility=window.IntersectionObserver&&new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const section=sectionFor(entry.target)
+  if(section)section.visible=entry.isIntersecting
+ }
+ wakeShelves()
+})
+const sizes=window.ResizeObserver&&new ResizeObserver(entries=>{
+ for(const entry of entries){
+  const section=sectionFor(entry.target)
+  if(section)section.stride=0
+ }
+})
+function measure(section){
+ if(section.stride)return section.stride
+ const track=section.track
+ if(track.childElementCount<2)return 0
+ return section.stride=track.children[1].getBoundingClientRect().left-track.children[0].getBoundingClientRect().left
+}
+// Recycle the actual card only after it leaves the row. No cloned buttons,
+// new artwork requests or focus changes are needed for the loop.
+function advance(section,direction){
+ const {track}=section,n=track.childElementCount
+ if(direction>0)track.append(track.firstElementChild)
+ else track.prepend(track.lastElementChild)
+ section.offset=(section.offset+direction+n)%n
+}
+function glide(section,delta){
+ const {track,row}=section,stride=measure(section)
+ if(!(stride>0))return
+ section.shift+=delta+Math.max(0,row.scrollLeft)
+ if(row.scrollLeft)row.scrollLeft=0
+ while(section.shift>=stride){
+  section.shift-=stride
+  advance(section,1)
+ }
+ track.style.transform='translate3d('+-section.shift+'px,0,0)'
 }
 function rotatePicks(section,step){
- const length=recommended(section).length
- if(!length)return
- section.offset=((section.offset+step)%length+length)%length
- paintPicks(section)
+ const {track}=section,stride=measure(section)
+ if(!(stride>0))return
+ glide(section,0)
+ const shift=section.shift
+ if(step>0||shift<1)advance(section,step)
+ section.shift=0
+ track.style.transform=''
+ if(!motion.matches&&track.animate){
+  const from=step<0&&shift>=1?-shift:step*stride-shift
+  track.getAnimations().forEach(a=>a.cancel())
+  track.animate([{transform:'translateX('+from+'px)'},{transform:'translateX(0)'}],{duration:260,easing:'ease-out'})
+ }
+ section.hold=performance.now()+2500
 }
 function pauseBrowsing(e){
- const row=e.target.closest('.pickRow,.rotateActions')
- if(!row)return
- const section=sections.find(s=>s.id===(row.dataset.row||row.id))
- if(section)section.hold=Date.now()+22000
+ const row=e.target.closest('.pickRow')
+ const section=row&&sectionFor(row)
+ if(section&&(e.type!=='scroll'||row.scrollLeft))section.hold=performance.now()+4000
 }
 home.addEventListener('scroll',pauseBrowsing,true)
 home.addEventListener('pointerdown',pauseBrowsing)
-setInterval(()=>{
- if(document.hidden||document.querySelector('dialog[open]'))return
+function resetShelves(){
+ visibility?.disconnect()
+ sizes?.disconnect()
+ for(const section of sections)Object.assign(section,{row:null,track:null,visible:false})
+}
+let frame=0,previous=0
+function wakeShelves(){
+ if(!frame&&!document.hidden)frame=requestAnimationFrame(moveShelves)
+}
+function moveShelves(now){
+ frame=0
+ const elapsed=Math.max(0,Math.min(64,now-previous))
+ previous=now
+ if(document.hidden)return
+ const blocked=root.inert||document.querySelector('dialog[open]')
+ let active=false
  for(const section of sections){
-  const row=by(section.id)
-  if(!row||row.children.length<2||Date.now()<section.hold||!autoRotate(section)||
-     !row.getClientRects().length||row.matches(':hover,:focus-within')||
-     row.previousElementSibling.matches(':hover,:focus-within'))continue
-  const bounds=row.getBoundingClientRect()
-  if(bounds.bottom>0&&bounds.top<innerHeight)rotatePicks(section,row.children.length>4?3:1)
+  const {row}=section
+  if(!row||!section.on||(visibility&&!section.visible))continue
+  active=true
+  if(blocked||now<section.hold||row.matches(':focus-within')||
+    (hoverDevice.matches&&row.matches(':hover')))continue
+  glide(section,elapsed*.025)
  }
-},20000)
+ if(active)wakeShelves()
+}
+const hoverDevice=matchMedia('(hover: hover)')
+document.addEventListener('visibilitychange',wakeShelves)
+window.addEventListener('resize',()=>{for(const section of sections)section.stride=0})
+motion.addEventListener?.('change',()=>{
+ for(const section of sections)if(section.row){
+  section.on=!motion.matches&&get(section.setting,true)
+  showRotation(section)
+ }
+ wakeShelves()
+})
 // Per-tab checkpoints for external players. No URL, credential or provider
 // metadata is persisted. Server, viewer, title, season and episode stay separate.
 window.afoCheckpoint=(id,value)=>{
@@ -239,6 +311,7 @@ function draw(){
  const browse=!term&&area!=='Local library'
  if(!guest)connectionCard.style.display=area==='Home'&&!term?'':'none'
  const shelf=browse&&area!=='Watch History'&&area!=='My List'&&rec.length
+ resetShelves()
  home.innerHTML=(shelf?'<div class="ohero" id="banner"></div>':'')+'<div id="navSlot"></div>'
  by('navSlot').append(nav)
  if(shelf)hero(rec[pos%rec.length])
@@ -247,6 +320,7 @@ function draw(){
  }
  if(shelf){
   for(const section of sections)if(recommended(section).length)appendShelf(section)
+  wakeShelves()
  }else if(browse&&area==='My List'){
   home.insertAdjacentHTML('beforeend','<h2>My List</h2><div class="ogrid">'+rec.map(i=>B('pick'+i,pickContents(i),pickClass(i))).join('')+'</div>')
  }
@@ -297,8 +371,9 @@ document.addEventListener('click',async event=>{
  if(['togglePicks','nextPicks','backPicks'].includes(k)){
   const section=sections.find(s=>s.id===b.parentElement.dataset.row)
   if(k==='togglePicks'){
-   save(section.setting,!autoRotate(section));section.hold=0;paintPicks(section)
-  }else rotatePicks(section,(k==='nextPicks'?1:-1)*(recommended(section).length>9?9:1))
+   section.on=!section.on;save(section.setting,section.on)
+   section.hold=0;showRotation(section);wakeShelves()
+  }else rotatePicks(section,k==='nextPicks'?1:-1)
   return
  }
  if(k==='profile')return choose()

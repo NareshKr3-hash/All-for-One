@@ -19,7 +19,7 @@ node test-buffer.cjs
 node AFO-Central/test_player.js
 ```
 
-The optional player test requires Node.js with Playwright and Chrome. It uses simulated provider frames for switching, resume and responsive layout checks.
+The optional player test requires Node.js with Playwright and Chrome. It uses simulated provider frames for switching, resume, shelf motion, reduced motion and responsive layout checks.
 
 The tests use isolated identities and synthetic bytes. They cover pairing, concurrent requests, profile isolation, cache behavior, range delivery and history expiry. They do not measure real-world Wi-Fi capacity or playback quality. The full `regression.py` run also checks signed installer payloads and requires local build outputs.
 

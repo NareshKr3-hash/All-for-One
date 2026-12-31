@@ -26,7 +26,7 @@ This preview is for private home networks. The Windows EXE is unsigned. Both APK
 
 **Keep watching while you browse.** On a Windows host, the desktop player puts search and recommendations beside the video. Switch to full screen for an unobstructed view. On phones, the player adapts to the smaller screen.
 
-**Pick a chapter or a track.** Home now rotates separate rows for video, manga and music. Pause a row to browse at your own pace. Opening an album shows its track list. Choose a track to start playback.
+**Pick a chapter or a track.** Home shows five smoothly scrolling rows for movies, TV shows, anime, manga and music. Pause a row to browse at your own pace. Opening an album shows its track list. Choose a track to start playback.
 
 **Reopen a running server.** Close the packaged Windows window to hide it in the notification area. Click the AFO tray icon or launch the EXE again to return. Use the server console to stop hosting.
 

@@ -54,7 +54,7 @@ Automatic resume needs both a reported position and a player that accepts a star
 
 ### Find manga and music
 
-On Home from a Windows server, browse **Recommended for You**, **Recommended Manga** and **Recommended Music**. Use the arrows to move through each row, or **Pause** and **Rotate** to control it. Rows advance about every 20 seconds when idle. Hovering over a row or moving keyboard focus to it pauses rotation. Reduced motion starts rotation paused.
+On Home from a Windows server, browse **Recommended Movies**, **Recommended TV Shows**, **Recommended Anime**, **Recommended Manga** and **Recommended Music**. Use the arrows to move through each row, or **Pause** and **Rotate** to control it. Each visible row glides continuously until you pause it. Hovering over a row or moving keyboard focus to it pauses rotation. Reduced motion starts rotation paused.
 
 - **Manga** · Choose a title, then pick a chapter. Use the page controls to move forward or back. Chapter availability depends on the catalog and language.
 - **Music** · Choose an album, then select a track. Use the playback timeline to seek. Browsing the recommendations alone does not start the music.
