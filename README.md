@@ -8,6 +8,20 @@ A home media server for Windows and Android. Keep your library on one computer o
 
 [First setup](START-HERE.md) · [What's new](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build guide](MAINTAINERS.md)
 
+## Download v4.3.8
+
+| Device | Download | Use |
+| --- | --- | --- |
+| Windows x64 | [AFO-Explorer.exe](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/AFO-Explorer.exe) | Portable server and player |
+| Android 8+ phone or tablet | [Phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-v4.3.8.apk) | ARM phone server and player |
+| Android TV or Google TV 8+ | [TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-TV-v4.3.8.apk) | TV client |
+
+[Illustrated setup guide](SETUP.md) · [83-second video, MP4](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [SHA-256 checksums](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/SHA256.txt) · [Release notes](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.8)
+
+This preview is for private home networks. The Windows EXE is unsigned. Both APKs use the existing AFO development signer. [Review the security checks and limitations](SECURITY.md) before installing. GitHub’s source archives contain code only.
+
+[![All for One device selection. Open the illustrated setup guide.](docs/setup/gate.png)](SETUP.md)
+
 ## What can I do with AFO?
 
 | Feature | What it does |
@@ -43,23 +57,7 @@ Open the HTTPS address shown on Home, usually `https://allforone.local:8843/`. I
 - **Windows host** · In **Server console → Devices**, select **Create access code**. Enter the eight digits on the viewing device within three minutes. Each code works once.
 - **Android host** · Android 8 or later can host without a PC. Use a viewer account created on that phone.
 
-## Packaged builds
-
-A complete distribution can include the following files. GitHub’s source ZIP contains the project files only.
-
-| File | Use |
-| --- | --- |
-| AFO-Explorer.exe | Windows host, standalone playback or connecting to another server. The preview executable is unsigned. |
-| All-for-One-v4.3.8.apk | Android phone host and client |
-| All-for-One-TV-v4.3.8.apk | Android TV and Google TV client |
-| Stop AFO.cmd and Stop AFO.ps1 | Emergency Windows stop utility. Keep the files together. |
-| SHA256.txt | Checksums for files inside the distribution |
-
-The packaged portal also offers an LG developer package and a Samsung project. Both are experimental. Samsung requires separate signing. There is no one-click installation for every smart TV.
-
-## Network graphs
-
-Go to **Server console → Overview → Network**. Choose **Profiles** or **Devices**, then **Live** or **7 days**. The graphs count data AFO delivers to players, including local media and artwork. External players can fetch media directly, so their traffic may be missing. **Performance** compares downloads and outgoing data. With disk caching enabled, history survives normal restarts for up to seven days. Clearing or disabling the cache erases that history.
+The packaged portal also offers experimental LG and Samsung developer options. The Android TV APK works on Android TV and Google TV only.
 
 ## Choose your limits
 

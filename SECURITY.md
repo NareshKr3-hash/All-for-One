@@ -18,15 +18,39 @@ First setup happens on the host. The owner password is separate from viewer cred
 
 Windows uses `127.0.0.1:8878` for local management. Android uses the built-in console. Use HTTPS on port 8843 for network clients. Verify the fingerprint on the host before sign-in. Leave the Android legacy HTTP sharing option off. USB inspection is for development and should remain off during normal use.
 
-## Release integrity
+## Release checks for v4.3.8
 
-The preview Windows executable is unsigned. The Android packages use the existing development signing identity to support in-place upgrades. Check the download origin. A checksum from the same archive can catch corruption but cannot independently establish who published the archive. Compare against a digest obtained through a separate trusted channel when available.
+[GitHub Release](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.8) · [Download SHA256.txt](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/SHA256.txt)
 
-To check a file on Windows, open PowerShell in the extracted folder and run `Get-FileHash -Algorithm SHA256 .\AFO-Explorer.exe`. Compare the result to the matching line in `SHA256.txt`.
+The portable Windows x64 EXE is **unsigned**. Windows cannot verify a publisher signature for this build. Do not disable system protections to run it. Both Android APKs use the existing **All for One Prototype** signing certificate. The certificate SHA-256 fingerprint is
+
+```text
+40af6a94f1e9b0fdcdd4405d706b19ebeeffc66292c8d1d627a89e2d1c10295d
+```
+
+This identifies the Android package signer. The HTTPS server certificate has a separate fingerprint that you check on your own host.
+
+### Check a download
+
+In PowerShell, open the folder containing your download. Replace the file name below if you downloaded an APK.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\AFO-Explorer.exe
+```
+
+Compare the entire result with the matching entry in `SHA256.txt`. Stop if it differs. A checksum hosted alongside the file can detect corruption. It cannot independently verify the publisher. If you have Android SDK Build Tools, run `apksigner verify --verbose --print-certs All-for-One-v4.3.8.apk` and compare the **certificate SHA-256 digest** with the fingerprint above. Repeat with the TV APK as needed.
+
+### What was checked
+
+- Microsoft Defender reported no threats in the release EXE and two APKs during the local custom scan.
+- [Android apksigner](https://developer.android.com/tools/apksigner) verified APK Signature Scheme v2 and v3 with the same signer for both apps. The compiled manifests disable app backup. The public builds exclude the developer’s legacy server certificates.
+- The Windows executable passed its isolated startup self-test. Its embedded installer database matched the phone and TV downloads. Release checks inspected the package contents for private keys, server state, pairing files and test media.
+- Automated tests on the Windows server code checked host-only setup, admin sign-in restrictions, revocation, unauthenticated library access, PIN checks, simultaneous playback, separate progress and usage history. The release portal served matching client files over isolated HTTPS.
+
+These checks cover the published build and specific test scenarios. They do not constitute an independent security audit, test every device or establish the safety of third-party providers. The final public APKs were verified as packages. They were not installed on a physical phone or TV for this release check. Use the server only on a trusted LAN.
 
 ## Reporting a security concern
 
 Stop sharing if you suspect unexpected access. Sign out all admins and revoke affected devices. Send the maintainer a private report with the app version, platform, affected feature and a description of what you observed. If the repository offers **Report a vulnerability**, use that private channel. Otherwise contact the maintainer privately before posting details. Do not send credentials, session cookies, private keys, library files or live pairing codes.
 
 This preview has functional checks for access controls and revocation. It has not had an independent security audit.
-

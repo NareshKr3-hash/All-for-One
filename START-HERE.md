@@ -2,11 +2,13 @@
 
 For a source checkout, start with the [Windows setup in the README](README.md). Once the launcher opens, continue from step 2 under Windows. The installer choices below apply to packaged builds.
 
+[Follow the illustrated guide](SETUP.md) · [Download v4.3.8](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.8)
+
 ## Choose one host
 
 ### Windows
 
-1. Extract the ZIP to a dedicated folder. Keep both stop files next to the executable. The Windows executable is an unsigned preview. Verify its source before running it.
+1. Save **AFO-Explorer.exe** to a dedicated folder on a Windows x64 PC. This preview is a portable, unsigned executable. [Verify your download](SECURITY.md) before opening it.
 2. Open **AFO-Explorer.exe**. Select the private Wi-Fi adapter and **Host a server**. Use **Standalone** for this PC only. **Preview alongside v3.4** uses isolated settings and loopback ports for testing.
 3. The **Server console** opens on the PC. On first launch choose your own admin password (8–160 characters), confirm it and select **Set up server**. There is no default password. Save it privately. The console takes you to **Devices**. Review the suggested limits under **Performance** when ready.
 4. Put media into the matching subfolder under `%LOCALAPPDATA%\AFO-Explorer\Library`. Use Movies, TV, Anime, Manga or Music. Refresh the library. Create viewers under **Profiles & roles**. A viewer PIN can contain 6–8 digits.
@@ -78,7 +80,7 @@ See [Managing load](README.md) for the four states and limits. Test with your ow
 
 ## Stop and update
 
-Prefer **Overview → Power** on Windows or **Server → Stop server** on Android. Closing a browser does not shut down hosting. The Windows stop utility interrupts active streams. Run `Stop AFO.cmd -CheckOnly` to inspect recognized Windows ports without stopping services.
+Prefer **Overview → Power** on Windows or **Server → Stop server** on Android. Closing a browser does not shut down hosting. The optional Windows stop utility in the repository’s packaging folder interrupts active streams. Run `Stop AFO.cmd -CheckOnly` to inspect recognized Windows ports without stopping services.
 
 Stop AFO before upgrading. Back up the Windows state folder under the same Windows account and save your original media separately. Keep the earlier release archive. Windows preview mode uses `%LOCALAPPDATA%\AFO-Explorer-Preview` and port 18978 for local viewing. Earlier standalone versions have separate data. There is no automatic migration from 3.x.
 

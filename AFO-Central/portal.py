@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 ROOT=Path(__file__).resolve().parent
 NAMES=('allforone.local','allforone.athome','allforone.home.arpa')
-BUILDS={'phone': ('4.3.8', '3acf84e9c841a9236544ffec316cd5e407215d59dc29321efb4348ce4afed2f1'), 'tv': ('4.3.8', 'd475ad92134848ec8876c57c730db173a04ec491c60831ec5095fe86f5c28407')}
+BUILDS={'phone': ('4.3.8', '88972cfb64794f4a807a1f640e9b6b5941b3eeb60b7a664ca199b828e3a710df'), 'tv': ('4.3.8', 'b2018b5365f593146e5884ac09552106f99eb4ff1c048d7b13dd05e762a24904')}
 def fingerprint(c):return c.fingerprint(hashes.SHA256()).hex()
 def host_context(state,server):
     path=state/'dns.pem'
@@ -33,7 +33,7 @@ def host_context(state,server):
         if host and host.lower() in NAMES:sock.context=ctx
     server.sni_callback=select
     return fingerprint(cert)
-LAUNCHERS={'lg.ipk': 'e0528727adb3c474079378c3352e7f0d81ecf35605b14c96d54c821d8ff861d8', 'samsung.zip': '351aa0274e5b1d4c765d5ff8652e66f5dbe87ae58f75d99014b173e56bb3797f'}
+LAUNCHERS={'lg.ipk': '8edd6313bfba9cac9ec61e16e5cb78e4f42a0e85061434f01c0f47ac23674fce', 'samsung.zip': '4be7035c9592745f97b1e37516dca535a17fc5283537772fa325f8a623a74222'}
 class Portal:
     def __init__(self,state,net):
         self.ip=net.server_address[0]

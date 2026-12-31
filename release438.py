@@ -27,18 +27,19 @@ with sqlite3.connect('file:AFO-Central/installers.sqlite?mode=ro',uri=True) as d
 # Keep the Windows stop utility independent of local USB test tools.
 for name in ('Stop AFO.ps1','Stop AFO.cmd'):
  shutil.copyfile(Path('packaging',name),d/name)
-docs=[Path(n) for n in ('README.md','START-HERE.md','SECURITY.md','PRIVACY.md','CHANGELOG.md','NOTICE.txt','MAINTAINERS.md')]
+docs=[Path(n) for n in ('README.md','START-HERE.md','SECURITY.md','PRIVACY.md','CHANGELOG.md','NOTICE.txt','MAINTAINERS.md','SETUP.md')]
+art=[Path('AFO-Central/helmet.png'),*sorted(Path('docs/setup').glob('*.png'))]
 for p in docs:
  text=p.read_text(encoding='utf8')
  for ref in re.findall(r'\]\(([^)]+)\)',text) if p.suffix=='.md' else ():
-  require(ref in [x.name for x in docs] or ref.startswith(('https://','http://127.0.0.1:8878/')),ref)
+  require(ref in [x.name for x in docs] or ref in [x.as_posix() for x in art] or ref.startswith(('https://','http://127.0.0.1:8878/')),ref)
  require(not re.search(r"(?i)(?:[a-z]:[\\/](?:users|documents|projects)[\\/]|begin (?:[\w]+ )?private key|192\.168\.\d+\.\d+)",text),'Private details in '+p.name)
 files=[d/'AFO-Explorer.exe',phone,tv,*docs,d/'Stop AFO.cmd',d/'Stop AFO.ps1']
-(d/'SHA256.txt').write_text(''.join(sha(x)+'  '+x.name+'\n' for x in files)+sha(Path('AFO-Central/helmet.png'))+'  AFO-Central/helmet.png\n',encoding='ascii')
+(d/'SHA256.txt').write_text(''.join(sha(x)+'  '+x.name+'\n' for x in files)+''.join(sha(x)+'  '+x.as_posix()+'\n' for x in art),encoding='ascii')
 target=d/'AFO-Explorer-4.3.8.zip'
 with ZipFile(target,'w',ZIP_DEFLATED) as z:
  for x in files+[d/'SHA256.txt']:z.write(x,x.name)
- z.write('AFO-Central/helmet.png','AFO-Central/helmet.png')
+ for x in art:z.write(x,x.as_posix())
 with ZipFile(target) as z:
  require(z.testzip() is None,'Release ZIP')
  for line in z.read('SHA256.txt').decode().splitlines():

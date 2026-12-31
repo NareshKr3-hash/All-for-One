@@ -112,3 +112,17 @@ secrets.*
 *.har
 *.dmp
 *.private
+!/SETUP.md
+!/docs/
+/docs/*
+!/docs/setup/
+/docs/setup/*
+!/docs/setup/owner.png
+!/docs/setup/phone.png
+!/docs/setup/link.png
+!/docs/setup/gate.png
+!/docs/setup/options.png
+!/docs/setup/pair.png
+!/docs/setup/profile.png
+!/docs/setup/library.png
+!/docs/setup/network.png
