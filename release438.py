@@ -1,0 +1,48 @@
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import hashlib,subprocess,re,shutil,sqlite3
+d=Path('dist-438')
+phone=Path('All-for-One-v4.3.8.apk')
+tv=Path('All-for-One-TV-v4.3.8.apk')
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def signer(path):
+ java=next(Path('android/tools').glob('jdk*/bin/java.exe'))
+ r=subprocess.check_output([str(java),'-jar','android/tools/android-15/lib/apksigner.jar','verify','--print-certs',str(path)],text=True)
+ return re.search(r'certificate SHA-256 digest: (\w+)',r)[1]
+def require(ok,what):
+ if not ok:raise ValueError(what)
+require(signer(phone)==signer(tv)==signer(Path('All-for-One-v4.3.7.apk')),'In-place signing identity')
+require(sha(Path('phone-tests/before-438/AFO-Explorer-4.3.7.zip'))==sha(Path('dist/AFO-Explorer-4.3.7.zip')),'Rollback package')
+with ZipFile(phone) as apk:
+ require(apk.read('assets/lan340/tv.apk')==tv.read_bytes(),'Embedded TV APK')
+ for name in ['admin.js','admin.html','explorer.css','host-links.js']:
+  require(apk.read('assets/'+name)==Path('AFO-Central',name).read_bytes(),name)
+for path in [phone,tv]:
+ with ZipFile(path) as apk:
+  require(apk.testzip() is None,'Package integrity')
+  require(not any(n.lower().endswith(('.der','.jks','.pass','.keystore','.pem','.key','.p12','.sqlite','.pfx','.env','pair.txt')) for n in apk.namelist()),'Unexpected local files')
+with sqlite3.connect('file:AFO-Central/installers.sqlite?mode=ro',uri=True) as db:
+ files={name:hashlib.sha256(data).hexdigest() for name,data in db.execute('select name,payload from packages')}
+ require(files=={'phone.apk':sha(phone),'tv.apk':sha(tv),**{n:sha(Path('AFO-Central/Clients',n)) for n in ('lg.ipk','samsung.zip')}},'Installer integrity')
+# Keep the Windows stop utility independent of local USB test tools.
+for name in ('Stop AFO.ps1','Stop AFO.cmd'):
+ shutil.copyfile(Path('packaging',name),d/name)
+docs=[Path(n) for n in ('README.md','START-HERE.md','SECURITY.md','PRIVACY.md','CHANGELOG.md','NOTICE.txt','MAINTAINERS.md')]
+for p in docs:
+ text=p.read_text(encoding='utf8')
+ for ref in re.findall(r'\]\(([^)]+)\)',text) if p.suffix=='.md' else ():
+  require(ref in [x.name for x in docs] or ref.startswith(('https://','http://127.0.0.1:8878/')),ref)
+ require(not re.search(r"(?i)(?:[a-z]:[\\/](?:users|documents|projects)[\\/]|begin (?:[\w]+ )?private key|192\.168\.\d+\.\d+)",text),'Private details in '+p.name)
+files=[d/'AFO-Explorer.exe',phone,tv,*docs,d/'Stop AFO.cmd',d/'Stop AFO.ps1']
+(d/'SHA256.txt').write_text(''.join(sha(x)+'  '+x.name+'\n' for x in files)+sha(Path('AFO-Central/helmet.png'))+'  AFO-Central/helmet.png\n',encoding='ascii')
+target=d/'AFO-Explorer-4.3.8.zip'
+with ZipFile(target,'w',ZIP_DEFLATED) as z:
+ for x in files+[d/'SHA256.txt']:z.write(x,x.name)
+ z.write('AFO-Central/helmet.png','AFO-Central/helmet.png')
+with ZipFile(target) as z:
+ require(z.testzip() is None,'Release ZIP')
+ for line in z.read('SHA256.txt').decode().splitlines():
+  digest,name=line.split('  ')
+  require(hashlib.sha256(z.read(name)).hexdigest()==digest,name)
+(d/(target.name+'.sha256')).write_text(sha(target)+'  '+target.name+'\n',encoding='ascii')
+print('PASS signing, embedded TV, installer DB, rollback, docs and all ZIP hashes',sha(target))

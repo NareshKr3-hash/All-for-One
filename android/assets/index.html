@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All for One</title><style>.settings2{background:linear-gradient(120deg,#15241e,#101416 75%);padding:0 17px 16px;color:#fafdfb;border:1px solid #355047;border-radius:19px;width:min(96vw,490px);max-height:90vh;overflow:auto}
+.settings2::backdrop{background:#000b}
+.settings2 .top2,.opt2,.choice2,.episodes2{display:flex;align-items:center;gap:9px}
+.top2{border-bottom:1px solid #3a4943;padding:14px 0;margin-bottom:6px;font-size:19px}
+.settings2 button{margin:0;color:white;background:transparent;padding:8px 10px}
+.top2 button{font-size:24px}
+.opt2{justify-content:space-between;padding:10px 0;font-size:15px}
+.opt2 span{display:block;font-size:13px;line-height:1.35;color:#bbc9c2;margin-top:3px}
+.choice2{background:#ffffff12;padding:3px;border-radius:12px;gap:1px}
+.choice2 button{border:0;font-size:14px;color:#bbc9c2;border-radius:10px}
+.choice2 button[aria-pressed=true]{background:#eef4f0;color:#17241c}
+.settings2 p{font-size:13px;color:#afc7be}
+.episodes2{flex-wrap:wrap}
+.episodes2 select{max-width:126px;font-size:14px;padding:8px}
+.serverDialog .serverStrip[hidden],.serverDialog .episodes2 [hidden],.feedback190[hidden]{display:none}
+.serverScreen .loading2{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;background:#101014;pointer-events:none}
+#options2{margin:8px 0 12px}
+.cast300:not([hidden]){display:inline-flex;align-items:center;gap:7px;color:#8cf4d4;border:1px solid #418475;background:#102c28;border-radius:20px;padding:9px 13px;font:600 13px system-ui;text-decoration:none;white-space:nowrap;margin:3px}
+.cast300:before{content:'';width:15px;height:10px;border:2px solid;border-radius:3px;background:repeating-radial-gradient(circle at bottom left,currentColor 0 1px,transparent 2px 4px) bottom left/8px 8px no-repeat}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style>
+<style>
+.feedback190{display:flex;flex-wrap:wrap;gap:8px}
+.feedback190 button{background:#294640;font-size:14px;padding:9px 12px;color:#defff3}
+.health190{margin:14px 0;color:#9cf3d5;font-size:14px}
+.health190 summary{cursor:pointer;padding:8px 0}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style><link rel="icon" href="brand.png">
+<style>
+.pictureBox{background:#0d1316;min-width:0;overflow:hidden;color:#eef4f5}
+.pictureBox .pictureStage{position:relative;overflow:hidden;background:black;width:100%;margin:0;display:block}
+.pictureBox .pictureStage>iframe,.pictureBox .pictureStage>video{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;transform-origin:center;border:0}
+.pictureBox .localPicture{aspect-ratio:16/9;max-height:65vh}
+.pictureBar,.pictureLine,.pictureRatios,.autoSwitch{display:flex;align-items:center;gap:8px}
+.pictureBar,.pictureRatios{flex-wrap:wrap}
+.pictureBar{padding:9px}
+.pictureBox button{border-radius:10px;color:#f3f6f6;background:#303b40;padding:10px 13px;font-size:14px;margin:0;border:0}
+.pictureBox button[aria-pressed=true],.pictureBox button[aria-expanded=true]{background:#ebf2ef;color:#0b1b19}
+.autoSwitch{margin-left:auto;font-size:14px;cursor:pointer}
+.autoSwitch{white-space:nowrap}.autoSwitch input[type=checkbox]{flex:none;padding:0;accent-color:#7cedc9;width:18px;height:18px;margin:0}
+.picturePanel{background:linear-gradient(135deg,#1b282e,#111416);border-top:1px solid #384348;padding:15px;font-size:15px;text-align:left}
+.pictureLine{justify-content:space-between;margin:0 0 10px}
+.pictureLine strong{color:#9cf3d5}
+.picturePanel .zoomLine{display:block;margin-top:18px}
+.picturePanel input[type=range]{width:100%;margin:0 0 6px;padding:0;height:26px;accent-color:#8aebcc;cursor:pointer}
+.zoomLine .pictureLine:last-child,.picturePanel small{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:#b9c7c6}
+.pictureBox .zoomReset{width:100%;margin:6px 0}
+.pictureBox:fullscreen{display:flex;flex-direction:column;overflow:auto}
+.pictureBox:fullscreen .pictureStage{flex:1 0 35vh;max-height:none;height:auto!important;aspect-ratio:auto!important;min-height:0}
+.pictureBox.pictureFit:not(:fullscreen) .localPicture{height:56vh}
+.serverDialog .pictureBox{margin-bottom:10px}
+.zoomTools{display:flex;gap:8px;justify-content:center;padding:6px}.zoomTools[hidden]{display:none}.pictureBox .pictureBar button{padding:10px;font-size:13px}
+@media(max-width:440px){.pictureBox .autoSwitch{font-size:12px;gap:4px}.pictureBox .pictureBar{gap:6px;padding:7px 4px}}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style><style>
+*{box-sizing:border-box}body{margin:0;background:#101014;color:#faf9fb;font:16px 'Segoe UI',sans-serif}body:has(dialog[open]){overflow:hidden}
+header,nav,.row,.tools,.bar{display:flex;align-items:center;gap:14px}header,main{width:92%;max-width:1420px;margin:auto}
+header{height:86px;justify-content:space-between}.brand{font-weight:800;font-size:22px;letter-spacing:-1px;gap:9px}svg{width:34px}
+button,select,.open{border:0;cursor:pointer;border-radius:10px;padding:12px 19px;background:#2b2a32;color:inherit;font:600 15px 'Segoe UI',sans-serif}
+button:hover,.open:hover{filter:brightness(1.17);color:white}nav button{background:none;color:#adaab8;padding:10px 14px}nav .active{color:#61efb4;background:#12362b}
+.open{border:1px solid #42414a;background:transparent}input{accent-color:coral}.hero{border-radius:24px;overflow:hidden;background:linear-gradient(90deg,#100e19fa,#150f21c7 29%,transparent 69%),linear-gradient(0deg,#11101c91,transparent 40%),url(0.png) center 50%/cover;padding:clamp(38px,5vw,84px) 5%;min-height:380px;display:flex;flex-direction:column;align-items:start;justify-content:center}
+small{color:#61efb4;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(48px,6vw,94px);letter-spacing:-.055em;line-height:.98;margin:20px 0 0}
+p{color:#d6d3df;max-width:364px;font-size:17px;line-height:1.55;margin:19px 0 25px}.primary{background:#51e9a6;color:#160c0e}.primary:hover{color:#100c10}
+h2{font-size:25px;letter-spacing:-.7px;margin:32px 0 18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card{background:none;text-align:left;padding:0;font-size:19px;overflow-wrap:anywhere}.cover{position:relative;display:block;aspect-ratio:2.25;border-radius:15px;background:#2d2546 center/cover;margin-bottom:12px}.tag{position:absolute;left:13px;bottom:12px;background:#101016df;padding:6px 10px;border-radius:7px;font-size:13px}.sub,footer{color:#aaa7b6;font-size:14px;font-weight:400;margin-top:5px;display:block}
+footer{padding:28px 0}dialog{background:#17171f;color:white;width:min(1050px,98%);max-width:100%;border:none;border-radius:18px;padding:0;max-height:96dvh}dialog::backdrop{background:#050509eb}
+.bar,.tools{padding:12px 18px;flex-wrap:wrap}.bar{justify-content:space-between}.bar strong{max-width:75%;overflow-wrap:anywhere}.tools{background:#212129;gap:9px}.tools>*{font-size:14px}.tools label{display:flex;align-items:center;gap:6px}.tools select{padding:8px;max-width:160px}.tools input{width:90px}
+video,audio{width:100%;max-height:72dvh;display:block}audio{margin:15px auto;width:90%}#pages{height:58dvh;overflow:auto;background:#08080c;overscroll-behavior:contain}
+figure{max-width:820px;margin:0 auto 22px;position:relative}figure img,#player img{width:100%;display:block}#player img{max-height:54dvh;object-fit:cover}
+figcaption{font:600 clamp(17px,2vw,22px)/1.5 Georgia,serif;padding:20px;background:#fff8e9;color:#16131c}#note{padding:10px 18px;color:#ffbda6;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){header{height:auto;flex-wrap:wrap;padding:16px 0}nav{order:3;width:100%;justify-content:space-between;gap:0}nav button{padding:9px 12px}.grid{grid-template-columns:1fr}.hero{background-position:68% center;padding:150px 18px 24px;background-image:linear-gradient(0deg,#100c19 1%,#16101ebf 46%,transparent 82%),url(0.png)}.hero p{font-size:15px;margin:14px 0}.hero button,.open{padding:11px 12px}.tools{padding:8px}.tools button{padding:9px}.tools input{width:66px}#pages{height:49dvh}dialog{margin:auto}.row{gap:9px}}
+#pages:after{content:"";display:block;height:35%}
+#libraryBar{padding:0}#urlBtn{background:none;color:#61efb4}#account{max-width:130px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#box{max-width:440px;padding:15px}#box form,#settings{display:grid;gap:14px;padding:12px}#feedback,#message{color:#a3e9cd;padding:12px}
+input:not([type=range]){width:100%;background:#252530;border:1px solid #41414b;border-radius:10px;color:white;font:inherit;min-width:0;padding:13px}
+#discover{padding:5vh 0}#discover h1{font-size:clamp(36px,5vw,64px)}#search{margin-top:28px;flex-wrap:wrap}#query{flex:1;min-width:140px}#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+article{padding:18px;background:#1c1c25;border-radius:16px;overflow:hidden}article p{font-size:15px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}article img{width:90px;float:right;border-radius:8px;margin-left:15px}article a{color:#ffad9c;margin-left:12px}article h3{margin:12px 0}
+.frame{position:relative}.bubble{position:absolute;outline:3px solid #51e9a6;border-radius:12px;background:#51e9a622;pointer-events:none}
+#scanner{padding-top:0}#reader:has(#scanner:not([hidden])) #pages{height:44dvh}
+button:disabled{opacity:.5;cursor:default}
+@media(max-width:960px){header{height:auto;flex-wrap:wrap;padding:12px 0}nav{order:3;width:100%;justify-content:center}nav button{padding:9px 6px}}
+@media(max-width:560px){.brand{font-size:17px}.brand img{width:32px;height:34px}header .row{gap:5px}nav{gap:2px;justify-content:space-between}nav button{font-size:14px;padding:8px 4px}#account,.open{font-size:13px;padding:9px;max-width:98px;white-space:nowrap}#reader:has(#scanner:not([hidden])) #pages{height:38dvh}#scanner select{padding:5px;max-width:122px}}
+@supports not (height:1dvh){
+dialog{width:98%;max-height:94vh;overflow:auto}#pages{height:42vh}video{max-height:70vh}
+}
+@supports not (aspect-ratio:1){.cover{padding-top:44%}.card{margin-bottom:16px}}
+@supports not (width:clamp(1px,2px,3px)){
+h1,#discover h1{font-size:44px}.hero{align-items:flex-start}.tools>*{margin:3px}
+header .row>*{margin-left:4px}.hero button{margin-right:6px}nav{margin-top:8px}
+#results{display:block}article{margin-top:15px}#login input{margin-bottom:12px}
+}
+#core{padding:27px 0}#core .bar{padding:0}#core h2{font-size:32px;letter-spacing:-1.5px;margin:9px 0}#sections{display:flex;gap:7px;overflow:auto;margin:24px 0 15px;padding-bottom:8px}#sections button{white-space:nowrap;border-radius:24px;padding:10px 15px}
+#shelf{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+#shelf .block{grid-column:1/-1;font-size:20px;margin:16px 0 0}#shelf .tile,#labPack,#addSource{background:#1c1c25;border-radius:16px;padding:17px;overflow-wrap:anywhere}
+.tile h3{margin:5px 0 9px;line-height:1.25}.tile .thumb{background:#2b2438 center/cover;border-radius:10px;height:148px;margin-bottom:14px}
+.tile .sub,#labPack .sub,#sourceControls .sub{line-height:1.55}.tile .buttons{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.tile button,#shelf .block button{padding:9px 13px;font-size:14px}#labPack{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#addSource,.tile form{display:grid;gap:10px;margin:10px 0}#coreNote{margin:10px 0;color:#a3e9cd}
+#core progress{width:100%;accent-color:coral}#player select{margin:8px;max-width:90%}
+@media(max-width:560px){nav button{font-size:13px;padding:8px 3px}nav{overflow:auto}#core{padding:14px 0}#core h2{font-size:27px}}
+#sections{flex-wrap:wrap}#sections button{font-size:14px;padding:9px 13px}.tile .thumb{background-position:center 32%}
+@media(max-width:560px){#sections{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 8px}#sections button{padding:9px 2px;font-size:13px}}
+#playStats{margin:12px 16px;padding:14px;border-radius:14px;background:#20252a;color:#e6f3ef}
+#transport{font-size:12px;color:#6ff1bc;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+#pulse{font-size:14px}#numbers,#directInfo{color:#b9c3ca;font-size:13px;line-height:1.6}
+#playStats .row,#tryStreams{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#tryStreams{margin-top:14px}#playStats select{padding:7px}
+#continueShelf{margin:22px 0}#continueShelf h2{font-size:20px}
+#continueItems,#upNext{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#continueItems button{border:1px solid #355049;background:#172721;color:#bbffdf;text-align:left}
+#upNext,#scriptPanel{padding:12px 18px;background:#1e2528;font-size:14px}
+#upNext strong,.fresh{color:#70efbb}#matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:14px}
+#matches article{border-radius:16px;background:#1c2025;padding:18px;overflow-wrap:anywhere}
+#matches article small{color:#69efbe}#matches article h3{margin:8px 0}
+#matches:not(:empty){margin:16px 0}#pages.fitPage figure img{max-height:32vh;object-fit:contain;background:#101014}
+#scriptPanel input{max-width:100%}#scriptPanel summary{cursor:pointer;color:#75e8bd}
+#scriptPanel p{line-height:1.5}#scriptPanel select{margin:8px}
+#upNext[hidden],#continueShelf[hidden],#scriptPanel[hidden]{display:none}
+@media(max-width:560px){#search select,#search input{max-width:100%}#search{flex-wrap:wrap}#continueItems button{max-width:100%}}
+#internet{margin:22px 0 30px;padding:clamp(14px,3vw,28px);background:#151d20;border:1px solid #28433c;border-radius:20px}
+#internet[hidden]{display:none}#internet h2{margin:5px 0 10px}#internet small,#internet a{color:#74eaba}
+#internet small{letter-spacing:.09em;text-transform:uppercase}#internet input{width:min(100%,350px)}
+#internetTabs,.archiveTile .buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#internetTabs{margin:16px 0}#internetTabs button{padding:9px 13px}
+#internetResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.archiveTile{background:#202a2f;border-radius:15px;padding:18px;display:flex;flex-direction:column;align-items:flex-start}
+.archiveTile h3{margin:10px 0 4px;font-size:21px;line-height:1.2}.archiveTile p{margin:4px 0 18px;color:#c4cccf;font-size:14px}
+.archiveTile .buttons{margin-top:auto}.archiveTile a{font-size:13px;text-decoration:none;padding:8px 4px}
+#internet .primary{background:#6fefbc;color:#10261d}#internet .sub{margin:12px 0 0}
+#pages .archivePage{aspect-ratio:3/5;background:#1a2225;object-fit:contain}
+#liveSearch{display:flex;gap:8px;flex-wrap:wrap}#liveSearch input{flex:1;min-width:130px}
+#liveStatus{color:#bfdbd5;font-size:14px}#internetResults{max-height:68vh;overflow-y:auto}
+.archiveTile{overflow-wrap:anywhere}#internetTabs{margin:12px 0}
+#pool{margin-bottom:12px}#titleResults{margin:16px 0;max-height:46vh;overflow:auto}
+.titlecard{padding:12px 0;border-top:1px solid #354245;display:flex;gap:12px;align-items:flex-start}
+.titlecard img{width:64px;height:90px;object-fit:cover;border-radius:8px}
+.titlecard a{display:inline-block;margin:7px 14px 0 0;font-size:14px} .titlecard strong{display:block;overflow-wrap:anywhere}
+#internet .titlecard .official{background:#6fefbc;color:#10261d;padding:8px 12px;border-radius:12px;text-decoration:none;font-weight:bold}
+#sourceReport{margin:12px 0;color:#b9d2ca;font-size:14px}
+#sourceReport summary{cursor:pointer;color:#82ebbd;padding:8px 0}
+#sourceChecks div{padding:7px 0;border-bottom:1px solid #314449}
+#internet .archiveTile .rights{overflow-wrap:anywhere;font-size:12px;color:#abc1bc}
+.inside .availability{margin:10px 0}
+#advanced{margin:18px 0 12px;border-top:1px solid #344644;padding-top:12px}
+#advanced>summary,.sourceBadge,#liveStatus{font-size:14px;color:#b6c8c6}
+#advanced>summary{cursor:pointer;padding:6px 0}
+#advanced #urlBtn{margin:8px 0;padding-left:0}
+.sourceBadge{display:block;margin-top:5px;font-size:13px}
+.sourceBadge.ready{color:#73efb9;font-weight:bold}
+#quickPicks:not(:empty){margin:19px 0 0}
+.pickLine{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.pickLine button{border:1px solid #3c6156;background:#19342f;color:#a4f5d6;font-size:14px;padding:11px 13px;white-space:normal;text-align:left}
+#internetResults .archiveTile>details,#matches .archiveTile>details{margin-top:12px;color:#b9cfca;font-size:14px;cursor:pointer}
+#titleResults .availability,#results .availability{margin-top:0}
+#internetResults,#matches{max-height:55vh;overflow:auto}
+#liveStatus:empty{display:none}
+.otherTitles{order:99;grid-column:1/-1;padding:10px 0;color:#b5cacc;font-size:14px}
+.otherTitles>summary{cursor:pointer;padding:4px}
+.otherTitles>div{display:grid;gap:12px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.publisherPlayer{padding:15px;background:#112523;color:#f0f9f6;border:1px solid #44796a;border-radius:18px;width:min(92vw,840px);box-sizing:border-box;overflow-wrap:anywhere;max-height:94vh}
+.publisherPlayer::backdrop{background:#000c}
+.publisherPlayer iframe,.publisherPlayer audio,.publisherPlayer img{width:100%;border:0}
+.publisherPlayer iframe{aspect-ratio:16/9;min-height:210px;background:black}
+.publisherPlayer img{object-fit:contain;max-height:66vh}
+.serverStrip,.episodeInputs{display:flex;gap:8px;flex-wrap:wrap}
+.serverStrip button{border-radius:24px;padding:10px 14px;background:#294640;color:white;font-size:14px}
+.serverStrip button[aria-pressed=true]{background:#7cedc9;color:#092720}
+.serverDialog{padding:12px}.serverScreen{width:100%;grid-template-columns:minmax(0,1fr);aspect-ratio:16/9;min-height:236px;margin-bottom:12px;background:black;display:grid;align-items:center}
+.serverScreen iframe{width:100%;min-width:0;height:100%;display:block}
+.episodeInputs label{flex:1;font-size:13px;color:#c6e4dc;min-width:75px}
+#internet .episodeInputs input,#matches .episodeInputs input{width:100%;padding:8px;margin-top:4px;font-size:16px}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style>
+<style>
+#internet [hidden],#discover [hidden]{display:none!important}
+#internetTabs button{padding:9px 12px;font-size:14px;min-height:40px}
+#internetTabs [aria-pressed=true]{border-color:#7bf2c2;color:#10231f;background:#7bf2c2}
+#titleResults,#discover #results{display:block;max-height:none;overflow:visible;margin-top:16px}
+.matches121,.more121>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));align-items:start;gap:9px}
+.inside{background:#142327;border:1px solid #314449;border-radius:13px;overflow:hidden;min-width:0}
+.inside[open]{border-color:#73d5ad}
+.inside summary,.more121 summary,.guard121 summary{cursor:pointer;list-style:none;position:relative;padding:13px 36px 13px 15px}
+.inside summary::-webkit-details-marker,.more121 summary::-webkit-details-marker,.guard121 summary::-webkit-details-marker{display:none}
+.inside summary:after,.more121 summary:after,.guard121 summary:after{content:'+';position:absolute;right:14px;top:calc(50% - 13px);font-size:21px;color:#80ebbf}
+.inside[open]>summary:after,.more121[open]>summary:after,.guard121[open]>summary:after{content:'−'}
+.inside strong,.inside small{display:block;line-height:1.36;overflow-wrap:anywhere}
+.inside .kindBadge{color:#83e5be;letter-spacing:.05em;font-size:12px;margin:0 0 5px}
+.insideBody{padding:0 15px 15px;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
+.insideBody p{margin:0 0 12px}
+.insideBody button,.spell121 button,.guard121 button{font-size:14px;margin:3px 5px 6px 0;padding:9px 12px;white-space:normal}
+.insideBody .sub{font-size:13px;color:#b5cacc}
+.more121{margin-top:7px;color:#dcece6}
+.spell121{border-left:3px solid #80e9b9;background:#172f2d;padding:10px 14px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+.spell121 button{margin-left:8px}
+.guard121{border-top:1px solid #304348;margin-top:14px;font-size:14px;color:#bbcece}
+.guard121 summary{padding-left:0}.guard121 label{display:flex;gap:10px;align-items:center}
+#filterEnabled{width:20px;height:20px;accent-color:#80ebbf}
+#internetResults:empty,#matches:empty{display:none}
+#liveSearch{display:flex;gap:8px;align-items:center}#internetFind{min-width:0;flex:1}
+#matches .archiveTile{min-width:0;padding:12px;background:#17262a;border-radius:14px}
+@media(max-width:540px){
+ #internetTabs:has([data-kind="All"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #internetTabs button{padding:8px 6px}
+ #internet #pool{font-size:13px;padding:9px 12px}
+ #liveSearch button{padding:12px}
+ .spell121 button{display:block;margin:5px 0 0}
+}
+#internet .inside .availability p{margin-bottom:10px}
+#internet #liveSearch{margin-bottom:4px}
+#internet h2{font-size:clamp(25px,4vw,38px);margin-bottom:10px}
+#results .inside strong{font-size:16px}
+#sourceReport{margin:12px 0;color:#b9d2ca;font-size:14px}
+#sourceReport summary{cursor:pointer;color:#82ebbd;padding:8px 0}
+#sourceChecks div{padding:7px 0;border-bottom:1px solid #314449}
+#internet .archiveTile .rights{overflow-wrap:anywhere;font-size:12px;color:#abc1bc}
+.inside .availability{margin:10px 0}
+#afoIndex{border:1px solid #334b49;border-radius:14px;padding:12px 14px;margin:12px 0 16px}
+#afoIndex summary{cursor:pointer;color:#8af2c9;font-weight:600}
+#indexStats{color:#b2c6c5;font-weight:400;font-size:13px}
+#releaseForm,#releaseTools:not([hidden]),#releaseHits{display:grid;gap:10px;margin:12px 0}
+#nativeForm,#nativeNews:not([hidden]){display:grid;gap:10px;margin:10px 0;min-width:0}
+#internet #nativeForm input,#internet #nativeForm select{box-sizing:border-box;min-width:0;width:100%;font-size:15px;padding:10px}
+#nativePanel{margin:12px 0}
+#releasePanel,#releaseHits article{min-width:0;overflow-wrap:anywhere}
+#internet #releaseForm input,#internet #releaseForm select,#internet #releaseTools input{width:100%;box-sizing:border-box;padding:10px;font-size:15px;min-width:0}
+#releaseForm label{min-width:0;font-size:14px}
+#internet .archiveTile a{display:inline-block;color:#78ecc3;margin:10px 12px 10px 0}
+#releaseStatus{font-size:14px;color:#a3e9cd}
+#feedForm{display:grid;gap:8px;margin:10px 0}
+#internet #feedForm>*{box-sizing:border-box;min-width:0;width:100%;font-size:14px;padding:10px}
+#feedList article{padding:10px 0;overflow-wrap:anywhere}
+#feedList button{padding:8px 12px;margin:5px 5px 0 0;font-size:13px}
+#indexSources{max-height:46vh;overflow:auto}
+.indexLine{display:flex;gap:10px;align-items:center;padding:13px 0;border-top:1px solid #304445}
+.indexLine label{display:flex;gap:10px;align-items:center;flex:1;min-width:0;overflow-wrap:anywhere}
+#internet .indexLine input{width:18px;height:18px;accent-color:#80ebbf;flex-shrink:0}
+.indexLine select{padding:8px 6px;font-size:13px;max-width:34%}
+.indexLine span{display:block;font-size:14px}.indexLine .sub{font-size:12px;margin-top:4px}
+.indexActions{display:flex;gap:8px;flex-wrap:wrap}
+.indexActions button{font-size:13px;padding:10px}
+#indexNote{font-size:13px;color:#bed2cd}
+#advanced{margin:18px 0 12px;border-top:1px solid #344644;padding-top:12px}
+#advanced>summary,.sourceBadge,#liveStatus{font-size:14px;color:#b6c8c6}
+#advanced>summary{cursor:pointer;padding:6px 0}
+#advanced #urlBtn{margin:8px 0;padding-left:0}
+.sourceBadge{display:block;margin-top:5px;font-size:13px}
+.sourceBadge.ready{color:#73efb9;font-weight:bold}
+#quickPicks:not(:empty){margin:19px 0 0}
+.pickLine{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.pickLine button{border:1px solid #3c6156;background:#19342f;color:#a4f5d6;font-size:14px;padding:11px 13px;white-space:normal;text-align:left}
+#internetResults .archiveTile>details,#matches .archiveTile>details{margin-top:12px;color:#b9cfca;font-size:14px;cursor:pointer}
+#titleResults .availability,#results .availability{margin-top:0}
+#internetResults,#matches{max-height:55vh;overflow:auto}
+#liveStatus:empty{display:none}
+.otherTitles{order:99;grid-column:1/-1;padding:10px 0;color:#b5cacc;font-size:14px}
+.otherTitles>summary{cursor:pointer;padding:4px}
+.otherTitles>div{display:grid;gap:12px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.autoMatches{grid-column:1/-1;min-width:0;order:80;border-top:1px solid #34504c;padding-top:12px}
+.autoLabel{font-size:15px;color:#bbead9;font-weight:600}
+.autoMatches summary,#autoSettings summary{font-size:14px;color:#b5cacc;cursor:pointer;padding:9px 0}
+.autoList{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
+.autoList:not(:empty){margin-top:10px}
+#matches .autoHit,#internet .autoHit{display:grid;align-content:start;gap:8px;overflow-wrap:anywhere;min-width:0;background:#162d29;border:1px solid #31534b;border-radius:14px;padding:15px}
+.autoHit select{width:100%;min-width:0;font-size:14px;box-sizing:border-box;padding:10px}.autoHit button:not(.primary){color:#c1ded4;background:#294640}.autoHit button{justify-self:start;background:#94f0c9;color:#11251f;font-size:14px;padding:11px 16px}
+#internet .autoHit .sub,.autoHit .sub,.autoMsg{font-size:13px;margin:0;color:#b7ceca}
+.autoMsg:empty{display:none}
+.newsLogin,#providerForm{display:grid;gap:8px;min-width:0;margin:8px 0}
+#internet .newsLogin input,#matches .newsLogin input,#internet #providerForm input,#internet #providerForm select{box-sizing:border-box;min-width:0;width:100%;font-size:15px;padding:10px}
+#protected401 label,#autoSettings label{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+#internet #protected401 label input,#internet #autoSettings label input{width:18px;height:18px;accent-color:#72efbc}
+#internetResults:has(.autoMatches),#matches:has(.autoMatches){max-height:70vh}
+.publisherPlayer{padding:15px;background:#112523;color:#f0f9f6;border:1px solid #44796a;border-radius:18px;width:min(92vw,840px);box-sizing:border-box;overflow-wrap:anywhere;max-height:94vh}
+.publisherPlayer::backdrop{background:#000c}
+.publisherPlayer iframe,.publisherPlayer audio,.publisherPlayer img{width:100%;border:0}
+.publisherPlayer iframe{aspect-ratio:16/9;min-height:210px;background:black}
+.publisherPlayer img{object-fit:contain;max-height:66vh}
+.serverStrip,.episodeInputs{display:flex;gap:8px;flex-wrap:wrap}
+.serverStrip button{border-radius:24px;padding:10px 14px;background:#294640;color:white;font-size:14px}
+.serverStrip button[aria-pressed=true]{background:#7cedc9;color:#092720}
+.serverDialog{padding:12px}.serverScreen{width:100%;grid-template-columns:minmax(0,1fr);aspect-ratio:16/9;min-height:236px;margin-bottom:12px;background:black;display:grid;align-items:center}
+.serverScreen iframe{width:100%;min-width:0;height:100%;display:block}
+.episodeInputs label{flex:1;font-size:13px;color:#c6e4dc;min-width:75px}
+#internet .episodeInputs input,#matches .episodeInputs input{width:100%;padding:8px;margin-top:4px;font-size:16px}
+#internet .serverHit,#matches .serverHit{grid-template-columns:clamp(76px,23vw,108px) minmax(0,1fr);align-items:start;column-gap:14px}
+.serverHit>*{grid-column:2}
+.art250{display:grid;place-items:center;aspect-ratio:2/3;background:linear-gradient(145deg,#30524b,#0e2421);border-radius:9px;overflow:hidden;color:#a5d5c8;font-size:13px;font-weight:600;text-align:center}
+.art250 img{display:block;object-fit:cover;width:100%;height:100%;min-height:0}
+.serverHit>.art250{grid-column:1;grid-row:1/6;align-self:start}
+.serverHit strong{font-size:18px;line-height:1.22}
+.serverHit small{color:#86ebbf;font-size:12px;letter-spacing:.045em;text-transform:uppercase}
+.serverHit .episodeInputs:empty{display:none}
+.serverHit .episodeInputs label{min-width:56px}
+.serverHit .primary{min-width:98px;min-height:44px}
+.serverHit .primary::before{content:'▶';font-size:12px;margin-right:7px}
+.inside summary:has(.art250){display:flow-root;min-height:115px}
+.inside summary .art250{float:left;width:62px;margin-right:13px}
+.serverStrip{align-items:center}
+.serverStrip::before{content:'Source';font-size:13px;color:#aad7ca}
+@media(max-width:355px){.serverHit>.episodeInputs,.serverHit>.primary{grid-column:1/-1}.serverHit>.art250{grid-row:1/3}}
+body{background:radial-gradient(ellipse 95% 420px at 10% 0,#12302f,transparent),#090f15;color:#f1f6fa}
+body header{gap:10px}#internet .hero260 .copy260{padding-right:16px}header .brand{letter-spacing:-.6px}
+body #internet{margin:12px auto 24px;border:0;background:none;padding:0;max-width:1060px}
+#internet h2{display:none}
+#internet #internetTabs{display:flex;flex-wrap:nowrap;gap:5px;overflow:auto;margin:8px 0 12px;scrollbar-width:none}
+#internet #internetTabs button{flex:1;border-radius:24px;padding:8px 6px;font-weight:600;font-size:14px;min-height:38px}
+#internet #liveSearch{flex-wrap:nowrap;gap:6px;margin-bottom:10px}
+#internet #internetFind{background:#142029;color:white;border:1px solid #30404a;border-radius:14px;padding:13px;font-size:16px}
+#internet #internetFind:focus{outline:2px solid #77efc5;outline-offset:-2px}
+#internet #liveGo,.copy260 .primary,.serverHit .primary{border-radius:14px;background:#7bf2c2;color:#062c24;font-weight:bold;min-height:46px}
+#tips260{background:#172630;border-radius:14px;margin-bottom:10px;overflow:hidden}
+#tips260 button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 15px;border:0;border-radius:0;background:transparent;text-align:left}
+#tips260 button:focus,#tips260 button:hover{background:#28434b}
+#back260,.heading260 button{background:none;border:none;color:#9ce9d0;padding:8px 0}
+.hero260{padding:0;margin-top:8px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#203d49,#0d1923);border-radius:22px;min-height:clamp(230px,34vw,360px);display:flex;align-items:flex-end;touch-action:pan-y pinch-zoom;border:1px solid #35444b}
+.hero260 img,.hero260:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero260:before{content:"";background:linear-gradient(0deg,#050a12 0%,#050a12ad 34%,transparent 85%),linear-gradient(90deg,#06101a88,transparent 75%);z-index:-1}
+.copy260{padding:clamp(17px,3vw,34px);width:100%}
+.copy260 small{font-size:12px;font-weight:800;letter-spacing:1.6px}
+.copy260 h3{max-width:17em;margin:6px 0 16px;font-size:clamp(25px,4vw,43px);line-height:1.04;letter-spacing:-.7px;text-wrap:balance}
+.switch260{position:absolute;bottom:clamp(18px,3vw,35px);right:4%;display:flex;align-items:center;gap:8px;font-size:13px}
+.switch260 button{border-radius:50%;border:1px solid #ffffff4a;background:#131a25c9;width:40px;height:40px;padding:0;line-height:1;font-size:26px}
+.heading260,.rail260{display:flex;align-items:center;gap:12px}
+.heading260{justify-content:space-between}.heading260 h3{margin:18px 0 12px}
+.rail260{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.rail260 button{scroll-snap-align:start;flex:none;width:114px;text-align:left;background:none;border:none;padding:0}
+.rail260 strong,.rail260 span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail260 .art250{width:114px;height:164px;border-radius:12px;margin-bottom:7px;background:#19262e}
+.rail260 img{width:100%;height:100%;object-fit:cover}
+.rail260 span{font-size:12px;color:#a6c9cb;margin-top:4px}
+#internet .serverHit{border-radius:16px;background:linear-gradient(115deg,#192e36,#101922)}
+@media(max-width:600px){body header{padding:10px 0 0}body header .brand{font-size:19px}header .brand img{width:32px;height:34px}body header nav{flex-wrap:nowrap;overflow:auto;justify-content:space-between}body header nav button{font-size:13px;padding:9px 4px}#internet #internetTabs button{font-size:13px;padding:6px 4px}#internet #internetFind{padding:13px 10px}}
+@media(prefers-reduced-motion:no-preference){#internet button:active{transform:scale(.96)}.hero260 img,.copy260 h3,#tips260 button{animation:rise260 .22s ease-out}@keyframes rise260{from{opacity:0;transform:translateY(5px)}}}
+.privacy270{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;color:#aec9cb;font-size:13px;margin:10px 1px}
+.privacy270 label{white-space:nowrap;display:flex;align-items:center;gap:5px}
+.privacy270 input{accent-color:#7bf2c2}
+.privacy270 summary{cursor:pointer;text-align:right;color:#87dec3}
+.privacy270 details[open]{max-width:580px;line-height:1.45}
+@media(max-width:600px){.privacy270:has(details[open]){display:block}.privacy270 details[open] summary{text-align:left;margin-top:10px}}
+#central280{margin:12px 0;background:#11232b;border:1px solid #284348;border-radius:16px;padding:12px}
+#central280 summary{cursor:pointer;color:#b8d1d7;font-size:14px}
+#central280 b{color:#83edc6}#central280 p{font-size:14px;line-height:1.5}
+#centralCode{width:100%;margin:5px 0 10px}
+#centralList{display:flex;gap:10px;overflow:auto;scroll-snap-type:x proximity}
+#centralList:not(:empty){margin-top:12px}
+#centralList button{display:grid;flex:none;width:185px;min-height:110px;align-content:space-between;text-align:left;padding:12px;background:linear-gradient(145deg,#234453,#12212b);border-radius:13px;scroll-snap-align:start;gap:8px}
+#centralList strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#centralList span{font-size:13px;color:#c8dfeb}
+#route290{margin-top:9px;padding-top:9px;border-top:1px solid #315259;font-size:14px}#route290 input{accent-color:#80f1c9}
+#central280 #routeNote290{font-size:12px;color:#bbd2d4;margin:4px 0;line-height:1.4}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style>
+<header><div class="brand row"><img src="brand.png" alt="" width="40" height="42" style="border-radius:9px">All for One</div>
+<nav><button class="active">Home</button><button>Library</button><button>Discover</button><button>Watch</button><button>Read</button><button>Listen</button></nav>
+<div class="row"><button id="viewer32" hidden>Profiles</button><button id="tvButton" class="primary" hidden>TV remote</button><a class="cast300" href="/cast-tv" hidden>Cast to TV</a><button id="account">Sign in</button><button class="open" id="open">＋ Open files</button><input id="files" type="file" accept="audio/*,video/*,image/*" multiple hidden></div></header>
+<main>
+<section hidden id="core">
+<small>AFO CORE &nbsp; / &nbsp; 4.3.8</small>
+<div class="bar"><h2>Media library</h2><button id="rescan">Rescan</button></div>
+<div id="summary" class="sub"></div>
+<div id="sections"></div>
+<div id="searchbar"><input type="search" id="find" placeholder="Filter titles, albums and artists" aria-label="Filter library"></div>
+<div id="sourceControls" hidden>
+<form id="addSource">
+<input id="sourceName" required maxlength="120" placeholder="Name or episode title">
+<input id="sourceUrl" required type="url" placeholder="https://…">
+<select id="sourceType"><option value="direct">Media link</option><option value="feed">RSS / Atom</option></select>
+<label id="autoCheck" hidden><input type="checkbox" id="monitor"> Download the latest episode now and new releases automatically</label>
+<button class="primary">Add source</button>
+</form>
+<div class="sub">Use direct HTTPS media files or feeds with enclosures you can download. Monitored feeds check the newest item every 30 minutes while the server runs. Mobile data may be used.</div>
+</div>
+<div id="coreNote" role="status"></div>
+<div id="shelf"></div>
+<div id="labPack"><button id="sample">Load sample pack</button><span class="sub">Try subtitles, audio tracks, music tags and missing episode detection with six small local files.</span></div>
+</section>
+<section id="discover" hidden>
+<small>Discover &nbsp; / &nbsp; Catalogue</small>
+<h1>Find your next story</h1>
+<form id="search" class="row"><select id="kind" aria-label="Type"><option value="All" selected>All</option><option value="Local">On this device</option><option>Movie</option><option value="Series">TV</option><option>Anime</option><option>Manga</option><option>Music</option></select>
+<input id="query" type="search" maxlength="80" required placeholder="Search for a title" aria-label="Title">
+<button class="primary">Search</button><button type="button" id="saved">My list</button></form>
+<div class="spell121" id="discoverSpelling" role="status" hidden></div><div id="message" role="status"></div><div id="matches"></div><div id="results"></div>
+</section>
+<section id="internet" hidden>
+<div class="host-links" hidden></div>
+<h2>What do you want to play?</h2>
+<div id="internetTabs"></div>
+<form id="liveSearch"><input id="internetFind" type="search" maxlength="80" required aria-label="Search all titles and files"><button class="primary" id="liveGo">Search</button></form>
+<div class="privacy270"><label><input type="checkbox" id="device270"> Local search only</label>
+<details><summary>Search privacy</summary><p>Central routes supported searches, artwork and direct media through your computer. External players connect from this phone when opened. Phone mode contacts enabled services directly. Artwork, player checks and quick start can contact other sites before Play. They can see your IP address. Players may receive episode IDs and playback positions.</p><p>Local search only searches this phone and its paired library without provider lookups or online suggestions. It hides featured online titles. It does not stop existing transfers, configured feeds or media you open separately. Public torrents can reveal your IP to peers and upload pieces.</p></details></div>
+<div id="tips260" aria-label="Suggested searches" hidden></div>
+<button id="back260" hidden>← Back to browse</button>
+<section id="central280" hidden>
+<details id="centralPanel"><summary><b>Central</b> · <span id="centralState">Connect a computer</span></summary>
+<p>For Explorer, open Connect to server on Home and enter the address shown on the host. This panel accepts a legacy Central pairing string or an access code on a preconfigured build.</p>
+<input id="centralCode" type="password" aria-label="Pairing code" maxlength="4096" placeholder="8-digit access code" autocomplete="off" spellcheck="false">
+<div class="row"><button class="primary" id="centralConnect">Pair</button><button id="centralRefresh">Refresh</button><button id="centralForget" hidden>Disconnect</button></div>
+<p>Use Local search only to search this phone and the paired library without online lookups. Refresh after adding files.</p></details>
+<div id="route290" hidden><label><input type="checkbox" id="useCentral290"> Use Central for online searches</label>
+<p id="routeNote290"></p></div>
+<div id="centralList"></div></section>
+<div id="deck260" hidden></div>
+<div class="spell121" id="spelling" role="status" hidden></div><div id="quickPicks"></div><p id="liveStatus" role="status"></p><details id="sourceReport" hidden><summary>Provider checks</summary><div id="sourceChecks"></div></details><div id="internetResults"></div>
+<div id="titleResults" hidden></div>
+<button type="button" id="options2">Player options</button>
+<details id="advanced"><summary>Advanced options</summary>
+<details id="source400"><summary>My Sources</summary>
+<p class="sub">Play stays in AFO. Use Auto switch in the player to try another source if a stream stalls. Players receive your IP address and the selected title.</p>
+<div id="protected401" hidden>
+<label><input type="checkbox" id="autocinezo"> Cinezo</label>
+<label><input type="checkbox" id="autocore"> VidCore · manual anime backup</label>
+<label><input type="checkbox" id="sandbox410"> Use sandboxed video players only</label>
+<p class="sub">This excludes the players below from automatic and manual selection while keeping your preferences. These players run inside Android protection without iframe sandboxing. AFO blocks popups, downloads and leaving the player. Some ads can still appear.</p>
+<label><input type="checkbox" id="autolink"> VidLink</label>
+<label><input type="checkbox" id="autoalternate"> VidFast</label>
+<label><input type="checkbox" id="autobolt"> VidBolt · no automatic resume</label>
+<label><input type="checkbox" id="autovidup"> Vidup</label>
+<label><input type="checkbox" id="autorock"> VidRock · movies only</label>
+<label><input type="checkbox" id="autorift"> VidRift</label>
+</div>
+</details>
+<details hidden id="checks400"><summary>Playback checks</summary>
+<p class="sub">Test this server with five local samples from The Last Train. No internet search needed.</p>
+<button id="checkMovie">Movies · MP4</button> <button id="checkSeries">TV · HLS</button>
+<button id="checkAnime">Anime · DASH</button> <button id="checkManga">Manga · 5 pages</button> <button id="checkMusic">Music · MP3</button>
+</details>
+<details id="autoSettings" hidden><summary>Automatic release search</summary>
+<p class="sub">All providers sends title searches to the enabled services below. Index only stays offline. Manga uses the page reader.</p>
+<label><input type="checkbox" id="autotorrent" checked> Internet Archive files and torrents</label>
+<label><input type="checkbox" id="autoservers" checked> Cinemeta, TVMaze and NetMirror · multi-server video</label>
+<label><input type="checkbox" id="autoprepare"> Quick start · prepare one exact match on unmetered networks</label>
+<p class="sub">May buffer a paused video for up to 22 seconds before Play. Skips Data Saver.</p>
+<label><input type="checkbox" id="automoon"> MoonFlix · experimental, playback may fail</label>
+<label><input type="checkbox" id="autoweeb" checked> Weeb Central · backup reader</label>
+<label><input type="checkbox" id="autodex" checked> MangaDex · chapters</label>
+<label><input type="checkbox" id="autoextra" checked> Blender, PeerTube.tv, Framatube, TILvids, PeerTube.uno, CEMÉA, TeDomum, Spectra, Domaine Public, Ploud, Tchncs, PeerTube Belgium, Infosec Exchange, HardLimit, Kockatoo, Liberta and Miolo · independent film searches</label>
+<label><input type="checkbox" id="autoplayers" checked> PeerTube</label>
+<label><input type="checkbox" id="autodaily"> Dailymotion · player may be blocked</label>
+<label><input type="checkbox" id="autoopen" checked> Openverse recordings and manga prints</label>
+<p class="sub">Embedded players connect to their hosts when opened. Hosts can see your IP and may show ads or set cookies outside AFO’s filter.</p>
+<label><input type="checkbox" id="autonews" checked> NZBIndex · Usenet</label>
+<p class="sub">Search is public. Playing a torrent may upload pieces. Playing a Usenet release requires a news account.</p>
+<form id="providerForm" hidden autocomplete="off">
+<strong>Optional indexer for this tab</strong>
+<select id="savedProtocol" aria-label="Additional indexer"><option>Torznab</option><option>Newznab</option></select>
+<input type="url" id="savedEndpoint" required placeholder="HTTPS API endpoint" aria-label="Provider API endpoint">
+<input type="password" id="savedKey" autocomplete="off" placeholder="API key if required" aria-label="Provider API key">
+<button class="primary">Include in searches</button>
+<button id="forget170" type="button">Clear session settings</button>
+<div id="savedNote" role="status"></div></form></details>
+<button id="urlBtn">Open a media URL</button>
+<details id="afoIndex" hidden>
+<summary>AFO Indexer <span id="indexStats"></span></summary>
+<p class="sub">Live searches add titles to this phone. Index only searches saved listings. Opening a stream still needs internet.</p>
+<div class="indexActions"><button id="refreshIndex" type="button">Refresh search</button><button id="clearIndex" type="button">Clear index</button></div>
+<p id="indexNote" role="status"></p>
+<div id="indexSources"></div>
+<details id="releasePanel"><summary>Torrents &amp; Usenet</summary>
+<details id="nativePanel"><summary>Play on this phone</summary>
+<p class="sub">Paste a public HTTPS .torrent or .nzb link, or a magnet. You can also choose Play in AFO on a result. Choose only content you are authorized to access.</p>
+<form id="nativeForm" autocomplete="off">
+<select id="nativeMode" aria-label="Native source"><option>Torrent</option><option value="NZB">Usenet · NZB</option></select>
+<input id="nativeLink" required maxlength="4096" placeholder="HTTPS descriptor link or magnet" aria-label="Descriptor">
+<div id="nativeNews" hidden>
+<p class="sub">Use your news provider’s hostname for TLS on port 563. Direct yEnc media only. No RAR or PAR repair.</p>
+<input id="nativeHost" placeholder="News server hostname" aria-label="News server hostname">
+<input id="nativeUser" placeholder="Username if required" aria-label="News username" autocomplete="off">
+<input id="nativePassword" type="password" placeholder="Password" aria-label="News password" autocomplete="off">
+</div>
+<p id="peerWarning" class="sub">Peers and trackers may see your IP. The phone uploads pieces and may download the full selected file to temporary storage. Closing playback ends sharing.</p>
+<button class="primary">Start playback</button></form>
+<p role="status" id="nativeStatus"></p>
+</details>
+<p class="sub">Search an indexer or import its RSS XML. Choose Play in AFO to review a release before connecting.</p>
+<form id="releaseForm" autocomplete="off">
+<select id="protocol" aria-label="Indexer protocol"><option value="Torznab">Torrent · Torznab</option><option value="Newznab">Usenet · Newznab</option></select>
+<input id="endpoint" type="url" placeholder="https://indexer.example/api" required maxlength="2000" aria-label="Public HTTPS API endpoint">
+<input id="releaseKey" type="password" autocomplete="off" placeholder="API key if required · not saved" maxlength="256" aria-label="API key">
+<input id="releaseTerm" maxlength="80" required placeholder="Search releases" aria-label="Search releases">
+<button class="primary">Search indexer</button>
+<label>Or import RSS XML (100 KB maximum)<input id="releaseXML" type="file" accept=".xml,.rss,application/xml,text/xml"></label>
+</form>
+<p class="sub">Only use trusted providers and authorized releases. Searches send the term and optional key to the endpoint. Links can contain private tokens. Opening a magnet in a client may expose your IP address to peers.</p>
+<div id="releaseStatus" role="status"></div>
+<div id="releaseTools" hidden><input id="releaseFilter" type="search" placeholder="Filter this list" aria-label="Filter this list"><button id="forgetReleases">Clear list</button></div>
+<div id="releaseHits"></div></details>
+<details id="myFeeds"><summary>My media feeds</summary>
+<p class="sub">Index up to 150 entries per public RSS or Atom feed on this phone. Use public HTTPS addresses without tokens. Choose Update to fetch new entries.</p>
+<form id="feedForm"><input id="feedName" required maxlength="64" aria-label="Feed name" placeholder="Feed name">
+<input type="url" required id="feedAddress" aria-label="Public feed URL" placeholder="https://…" maxlength="2500">
+<select id="feedKind" aria-label="Feed category"><option value="Series">TV</option><option value="Movie">Movies</option><option value="Anime">Anime</option><option value="Music">Music / audio</option></select>
+<button class="primary">Add and index</button></form>
+<div id="feedStatus" role="status"></div><div id="feedList"></div></details>
+</details>
+<select id="pool" aria-label="Providers"><option value="all">All providers</option><option id="indexOnly" value="index" hidden>Index only</option><option value="partners">New in 1.3</option><option value="extended">1.2 providers</option><option value="archives">Original archives</option></select></details>
+<details class="guard121"><summary>AdGuard · <span id="filterState">Checking…</span></summary>
+<label><input type="checkbox" id="filterEnabled" disabled>Block ad and tracker domains inside AFO</label>
+<p>Applies to managed sources, direct stream addresses and adaptive player requests. Only the phone can change this setting. Embedded ads may still play.</p>
+<p>AdGuard DNS filter 1.0.91.75 · Standard domain rules and exceptions · GPLv3</p>
+<a href="adguard-license.txt">License</a> · <a href="adguard-source.gz" download>Source list</a> · <a href="adguard-compiler.txt" download>Compiler</a></details></section>
+<section hidden class="hero"><small>Featured &nbsp; / &nbsp; Original short</small><h1>The Last Train</h1>
+<p>One passenger. A city going dark. And a message on the window that changes the journey home.</p>
+<div class="row"><button id="play" class="primary">▶ &nbsp; Watch now</button><button id="read">Read comic</button></div></section>
+<section id="continueShelf" hidden><h2>Continue</h2><div id="continueItems"></div></section><div class="bar" id="libraryBar"><h2 id="title">Explore the story</h2></div><div class="grid" id="grid"></div>
+<footer id="status">Loading library…</footer></main>
+<dialog id="modal"><div class="bar"><strong id="heading"></strong><a class="cast300" href="/cast-tv" hidden>Cast to TV</a><button id="tvSend" hidden>Play on TV</button><button id="close" aria-label="Close">✕</button></div>
+<div id="player"></div>
+<section id="upNext" hidden><strong id="upLabel"></strong><button id="playNext">Play next</button><label id="autoLabel"><input type="checkbox" id="autoNext"> Autoplay next</label></section>
+<section id="playStats" hidden><div class="row"><span id="transport"></span><span id="pulse"></span>
+<select id="quality" aria-label="Video quality" hidden></select><button id="retryStream" hidden>Retry</button></div>
+<div id="numbers"></div></section>
+<section id="reader" hidden>
+<div class="tools"><button class="primary" id="auto">Auto-scroll</button><label>Speed <input id="speed" type="range" min="12" max="170" value="50"></label>
+<label><input type="checkbox" id="fitPage"> Fit page</label>
+<label>Voice speed <select id="pace"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+<button id="talk">Narrate</button><label>Voice <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+<label id="textChoice">Text <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+</div><div id="scanner" class="tools" hidden><select hidden id="engine" aria-label="OCR engine"><option value="fast">Quick OCR</option><option value="vision">AI panels</option></select><select id="order" aria-label="Panel order"><option value="rtl">Right to left</option><option value="ltr">Left to right</option></select>
+<select hidden id="target" aria-label="Translate into"></select><button id="scan">Scan English</button><button id="focus">Next bubble</button></div>
+<details id="scriptPanel" hidden><summary>Use a narration script</summary><p>Choose the language of your text, then open a UTF-8 text file with one paragraph per page separated by blank lines. Uses installed voices. Scripts stay in this browser session.</p>
+<select id="scriptLang" aria-label="Script language"></select><input id="scriptFile" type="file" accept=".txt,text/plain"><button id="removeScript">Use OCR text</button></details>
+<div id="pages"  tabindex="0"></div>
+<div class="tools"><button id="retryPages" hidden>Retry pages</button><button id="prev">← Prev</button><span id="counter"></span><button id="next">Next →</button><button id="reset">Restart</button></div></section>
+<div id="note" role="status"></div></dialog>
+<dialog id="box"><div class="bar"><strong id="boxTitle">Profile</strong><button id="dismiss" aria-label="Close">✕</button></div>
+<form id="login"><input id="username" required maxlength="32" autocomplete="username" placeholder="Profile name">
+<label id="trust400" hidden><input type="checkbox" id="remember400" checked> Remember this device</label><input id="password" required type="password" minlength="6" maxlength="160" autocomplete="current-password" placeholder="Password · 6+ characters">
+<div class="row"><button class="primary">Sign in</button><button id="register">Create profile</button></div></form>
+<section id="settings"><section id="cachePanel" hidden>
+<strong>Rolling cache</strong><p id="usage" aria-live="polite"></p>
+<div class="row"><select id="cacheSize" aria-label="Maximum cached media"></select><button id="clear">Clear cache</button></div>
+<p>Shared RAM on this phone. Stops and clears with the server.</p></section><p>Your saved list and progress sync through this server. All signed-in profiles share the library selected in the Android app.</p>
+<div class="row"><button id="logout">Sign out</button></div></section>
+<form id="direct"><label id="managedLabel" hidden><input type="checkbox" checked id="managed"> Use rolling cache</label><input id="link" required type="url" placeholder="https://…"><select id="format"><option value="video">Video</option><option value="audio">Audio</option><option value="HLS">HLS</option><option value="DASH">DASH</option></select><button class="primary">Play</button>
+<p id="directInfo">HLS and DASH use browser buffering and need cross-origin access. Rolling cache applies to regular files.</p></form>
+<div id="tryStreams" hidden><span>Try a sample</span><button id="sampleHls">HLS</button><button id="sampleDash">DASH</button></div><div id="feedback" role="status"></div></dialog>
+<style>
+#tvRemote{width:min(94vw,490px);padding:22px;max-height:90dvh;background:#101f27;color:#f4fbff;box-sizing:border-box;border:1px solid #326a63;border-radius:22px;overflow:auto}
+#tvRemote::backdrop{background:#030b10de}#tvRemote h2{margin:0 0 12px}#tvExit{float:right}
+#tvAddress{display:block;color:#82f3d3;margin:12px 0;overflow-wrap:anywhere}#tvPin{box-sizing:border-box;width:100%;font:600 25px monospace;letter-spacing:.4em;text-align:center;margin:14px 0;padding:10px}
+#tvNotice{color:#84e9cf;line-height:1.5}#tvChoices,#tvKeys{display:grid;gap:8px;margin:12px 0}#tvKeys{grid-template-columns:repeat(3,1fr)}#tvKeys button{min-width:0;padding:12px 3px}#tvChoices button{text-align:left}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style>
+<dialog id="tvRemote"><button id="tvExit">Close</button><h2>TV remote</h2>
+<p id="tvNotice" role="status"></p>
+<section id="tvSetup"><p>Open this address on your TV’s browser on the same Wi-Fi network.</p><strong id="tvAddress"></strong>
+<a href="/scan-tv" class="cast300">Scan TV code</a><input id="tvPin" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="TV pairing code">
+<p>Pair only a TV you trust. It can browse and play your Central library for up to four hours. Disconnect when finished.</p><button class="primary" id="tvPair">Pair TV</button></section>
+<section id="remoteKeys" hidden><div id="tvKeys"><button data-tv="back">−10s</button><button data-tv="play" class="primary">Play</button><button data-tv="forward">+10s</button><button data-tv="previous">Prev page</button><button data-tv="pause">Pause</button><button data-tv="next">Next page</button><button data-tv="quieter">Vol −</button><button data-tv="mute">Mute</button><button data-tv="louder">Vol +</button></div>
+<div class="row"><button data-tv="stop">Stop</button><button data-tv="disconnect">Disconnect TV</button></div>
+<h3>Play from Central</h3><p>Choose a title here or use Play on TV in a direct player. For website players use Cast to TV.</p><div id="tvChoices"></div></section></dialog>
+<style>
+#viewers32{width:min(90vw,430px);background:#10232b;color:#e6fffa;border:1px solid #37665e;border-radius:20px;box-sizing:border-box;padding:22px}
+#viewers32::backdrop{background:#030b10de}#close32{float:right}#viewers32 input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;margin:8px 0;font-size:16px}#choices32{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#notice32{color:#a8f3db}
+#centralList .like32{min-width:auto;flex:none;align-self:center;color:#8cecc7;font-size:13px}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style>
+<dialog id="viewers32"><button id="close32">Close</button><h2>Who’s watching?</h2>
+<p id="viewerState"></p><p id="notice32" role="status"></p>
+<div id="choices32"></div><div id="unlock437" hidden><label id="unlockName437" for="access437">Private profile PIN</label><input type="password" id="access437" inputmode="numeric" maxlength="8" autocomplete="off"><button id="enter437" class="primary">Unlock profile</button></div><button id="viewerLeave">Leave profile</button>
+<hr><label>New profile<input id="name32" maxlength="24" placeholder="Name"></label>
+<input id="pin32" type="password" inputmode="numeric" placeholder="Optional PIN · 6–8 digits" autocomplete="off" maxlength="8"><button class="primary" id="create32">Create profile</button><p>Add a PIN for a private profile or leave it blank for a public profile. Each profile keeps its own Central progress and saved titles.</p></dialog>
+<style>
+body{background:radial-gradient(ellipse at 90% 0,#27234c,transparent 60vh),#0d0e1b;color:#faf9ff}
+.art330{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:14px;margin-bottom:12px;height:clamp(85px,9vw,160px);background:radial-gradient(ellipse at 80% 120%,var(--sun),transparent 65%),linear-gradient(130deg,#161736,var(--sky))}
+.art330:before,.art330:after{content:"";position:absolute;z-index:-1;border-radius:100%;transform:rotate(-23deg)}
+.art330:before{width:125%;height:65%;border:1px solid #ffffff70;box-shadow:0 8px 0 #ffffff20,0 16px 0 #ffffff12,0 24px 0 #ffffff0a}
+.art330:after{width:62px;height:62px;background:linear-gradient(155deg,var(--sun),var(--sky) 65%,#211d50);box-shadow:inset 2px 3px 7px #ffffff80,0 10px 24px #150a4859,60px 8px 0 -26px var(--sun),-65px -2px 0 -28px white}
+.art330 svg{width:44px;height:44px;filter:drop-shadow(0 2px 4px #1e154a66)}
+button:focus-visible,a:focus-visible{outline:3px solid #ffabcf;outline-offset:2px}
+body{font-family:system-ui,sans-serif;--accent:#baaaff;--mint:#baaaff}body header{background:#111222f5;border-color:#ffffff12}body header button,body nav button,#internetTabs button,#tips260 button{border-radius:16px;background:#22243a;color:#c4c5df;border:1px solid #ffffff12}
+body header nav button.active,#internetTabs button.active,body #liveGo,body .primary,body #centralConnect{background:linear-gradient(120deg,#474fd2,#9742bd);color:#fff;border-color:transparent}
+body #internet,body #central280{background:transparent;border:0;box-shadow:none;padding:0}
+body #internet h2{font-size:clamp(23px,4vw,36px);letter-spacing:-.045em}
+#internet #internetFind,#centralPanel input{background:#1d1e33;color:#fff;border:1px solid #474667;border-radius:16px}
+#central280 #centralPanel{padding:12px 14px;border-radius:17px;background:#1d1e34;color:#c6c3ef;border:1px solid #383957}
+body #centralList button[data-category]{width:174px;background:#1c1d32;border:1px solid #383951;border-radius:19px;color:white;padding:9px;gap:4px}
+#centralList .art330{height:86px;margin:0 0 5px}#centralList small,#centralList .like32,#internet summary{color:#d6baff}
+#centralList strong,#centralList small,#centralList span:not(.art330){padding:0 4px}
+#deck260 .hero260{border:1px solid #565270;box-shadow:0 10px 28px #08081b70}
+#deck260 .hero260:before{background:linear-gradient(0deg,#111027,#19163399 37%,transparent 85%),linear-gradient(90deg,#22193680,transparent)}
+body progress,input[type=range],input[type=checkbox]{accent-color:#ff73ac}
+header nav svg{display:none}
+@media(max-width:1000px){
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body header{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;overflow:visible;transform:none;backdrop-filter:none}
+body header .brand{font-size:19px}body header .brand img{width:32px;height:34px}
+body header>.row:last-child{width:100%;overflow-x:auto;flex-wrap:nowrap;gap:7px;scrollbar-width:none}
+body header>.row:last-child>*{flex:none;font-size:12px;padding:8px 11px}
+body header nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:12;padding:9px 5px calc(9px + env(safe-area-inset-bottom));gap:0;background:#161729fa;border-top:1px solid #3d3958;box-shadow:0 -6px 20px #090a182b}
+body header nav button,body header nav button.active{display:grid;justify-items:center;gap:4px;color:#acacc9;font-size:11px;min-width:0;padding:5px 0;background:transparent;border:0}
+body header nav button.active{color:#ff90c4;background:#352342}
+body header nav svg{display:block;width:21px;height:21px}
+#internet #internetTabs{display:flex;gap:6px;overflow:auto;flex-wrap:nowrap}#internetTabs button{font-size:13px;padding:8px 10px;flex:none}
+body #internet h2{margin:14px 0}body main{padding-bottom:80px}
+body:has(#modal[open]) header nav{visibility:hidden}
+}
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style><script src="app.js"></script><script src="picture.js"></script><script src="playback.js"></script><script src="host-links.js"></script><script src="studio.js"></script><script src="core.js"></script><script src="release.js"></script><script src="options.js"></script><script src="recovery.js"></script><script src="titles.js"></script><script src="nexus.js"></script><script src="remote.js"></script><script src="profiles.js"></script><script src="themes.js"></script></html>

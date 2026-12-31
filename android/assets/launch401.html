@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>All for One</title><link rel="stylesheet" href="launch401.css"></head>
+<body>
+<header><button id="brand" data-tab="home"><img src="helmet.png" alt="">All for One</button><div class="spacer"></div><button id="badge" data-tab="server"><i></i><span>On device</span></button><button data-tab="settings" data-icon="gear" aria-label="Settings"></button></header>
+<main>
+<section id="home">
+<div class="host-links" hidden></div>
+<form id="find" role="search"><span data-icon="search"></span><input type="search" id="term" maxlength="90" placeholder="Search films, shows and more" aria-label="Search all titles" autocomplete="off"><button class="primary" data-icon="arrow" aria-label="Search"></button></form>
+<article class="hero" id="billboard">
+<div class="sky" id="sky"></div>
+<div class="caption"><small id="type"></small><h1 id="headline"></h1>
+<div class="row"><button id="play" class="primary" data-icon="play">Play</button><button id="save" class="glass" data-icon="plus">My list</button><span class="spacer"></span>
+<button class="round glass" data-icon="left" id="prev" aria-label="Previous feature"></button><button class="round glass" data-icon="right" id="next" aria-label="Next feature"></button></div>
+</div></article>
+<div class="categories" id="kinds"></div>
+<div class="row title"><h2>Recommended for you</h2><button data-icon="arrow" aria-label="More recommendations" id="more"></button></div>
+<div class="rail" id="picks"></div>
+<button class="line browse" data-go="browse"><span class="tile" data-icon="play"></span><span><b>Browse &amp; play</b><em>Explore on this phone</em></span><span class="spacer"></span><span data-icon="right"></span></button>
+<div class="row title"><h2>Watch anywhere</h2></div>
+<div class="pair"><button class="mini" data-tab="server"><span data-icon="server"></span>Host on Wi-Fi</button><button class="mini" data-go="connect"><span data-icon="cast"></span>Connect to server</button></div>
+</section>
+<section id="server" hidden>
+<h2 class="page">Server overview</h2>
+<article class="hero"><div class="sky" style="--x:66.667%;--y:100%"></div>
+<div class="caption"><small id="serverTag"></small><h1>This phone</h1><p id="address"></p>
+<div class="row"><button class="primary" id="host" data-go="host" data-icon="wifi">Host on Wi-Fi</button><button class="glass" data-go="console">Server console</button></div></div></article>
+<p id="hostGuide" class="fine"></p>
+<p id="fault" role="alert" hidden></p>
+<details id="details" hidden><summary>Connection details</summary><p id="cert"></p></details>
+<div class="row title"><h2>Quick controls</h2></div>
+<div class="box">
+<button class="line" data-go="connect"><span data-icon="cast"></span>Connect to server<span class="spacer"></span><span data-icon="right"></span></button>
+<button class="line" data-go="console"><span data-icon="gauge"></span>Profiles, devices &amp; cache<span class="spacer"></span><span data-icon="right"></span></button>
+<button class="line" data-go="browse"><span data-icon="play"></span>Browse &amp; play<span class="spacer"></span><span data-icon="right"></span></button>
+<button class="line danger" data-go="stop" id="stop" hidden><span data-icon="power"></span>Stop server</button>
+</div>
+<p class="fine">Use a private Wi-Fi network. Open the server console to manage access and review connected devices.</p>
+</section>
+<section id="library" hidden>
+<h2 class="page">My library</h2>
+<div class="row title"><h2>My list</h2><small>THIS PHONE</small></div><div class="rail" id="saved"></div>
+<div class="row title"><h2>Phone library</h2></div><div class="box">
+<button class="line" data-go="library"><span data-icon="library"></span><span><b>Browse library</b><em id="counts"></em></span><span class="spacer"></span><span data-icon="right"></span></button>
+<button class="line" data-go="file"><span data-icon="play"></span>Play video with subtitles</button>
+<button class="line" data-go="folder"><span data-icon="folder"></span>Choose a library folder</button>
+<button class="line" data-go="files"><span data-icon="plus"></span>Choose media files</button>
+<button class="line danger" data-go="forget">Forget selections</button></div>
+</section>
+<section id="settings" hidden>
+<h2 class="page">Settings</h2>
+<div class="row title"><h2>Launcher theme</h2></div><div id="palette"></div>
+<label class="line"><input id="covers433" type="checkbox"> Load recommendation artwork on unmetered networks</label><p class="fine">Downloads posters from MetaHub. Turn off for text-only recommendations.</p>
+<div class="row title"><h2>Playback</h2></div>
+<div class="box"><button class="line" data-go="options"><span data-icon="play"></span>Player options</button>
+<button class="line" data-go="sources"><span data-icon="globe"></span>Sources &amp; privacy</button>
+<button class="line" data-go="console"><span data-icon="server"></span>Server console</button>
+<button class="line" data-go="notify" id="notify" hidden>Enable notifications</button></div>
+<details><summary>Diagnostics</summary>
+<button class="line" data-go="usb" id="usb" hidden>Browse with USB inspection</button>
+<button class="line" data-go="sample">Run muted playback test</button>
+<button class="line" data-go="check">Check internet media</button>
+<button class="line" data-go="endurance">30-minute audio test</button>
+<button class="line" data-go="legacy" id="legacy">Legacy Wi-Fi sharing · HTTP</button></details>
+<p class="fine">All for One &nbsp; / &nbsp; Android 4.3.8</p></section>
+</main>
+<nav><button data-tab="home" data-icon="home">Home</button><button data-tab="library" data-icon="library">Library</button><button data-go="browse" data-icon="search">Discover</button><button data-tab="server" data-icon="server">Server</button><button data-go="connect" data-icon="cast">Connect</button></nav>
+<div id="toast" hidden role="status"></div>
+<script src="host-links.js"></script><script src="launch401.js"></script></body></html>

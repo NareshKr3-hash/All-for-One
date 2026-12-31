@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>All for One · Central</title>
+<style>*{box-sizing:border-box}body{background:linear-gradient(150deg,#113737,#09131b 440px) fixed;color:#f4f9fa;font:16px system-ui;margin:0}main{max-width:1000px;width:92%;margin:44px auto}small{color:#89f0cc;font-weight:700;letter-spacing:.1em}h1{font-size:clamp(30px,5vw,54px);margin:10px 0}p{color:#afcdd1}button,input{font:inherit;border:1px solid #426064;border-radius:14px;padding:12px 16px;color:inherit;background:#162831}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#80f1c9;color:#072621}nav,header{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}input{flex:1;min-width:180px}section{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}section button{text-align:left;min-height:135px;display:grid;align-content:space-between;overflow-wrap:anywhere}section span{font-size:13px;opacity:.83}strong{font-size:20px}dialog{background:#0c171d;color:white;width:min(920px,96vw);border:1px solid #475c62;border-radius:20px}dialog::backdrop{background:#000d}audio,video,img{display:block;width:100%;max-height:75vh;object-fit:contain;margin:10px auto}dialog button{float:right}details{background:#10232b;border:1px solid #355150;padding:16px;border-radius:18px}summary{cursor:pointer;color:#95f1d5;font-weight:650}#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px;margin-bottom:20px}#choices input{min-width:auto;accent-color:#80f1c9}select{padding:6px;border-radius:8px}#report{color:#95f1d5}#internet29:not(:empty){margin-bottom:26px}dialog div button{float:none;margin:5px}
+.art330{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:14px;margin-bottom:12px;height:clamp(85px,9vw,160px);background:radial-gradient(ellipse at 80% 120%,var(--sun),transparent 65%),linear-gradient(130deg,#161736,var(--sky))}
+.art330:before,.art330:after{content:"";position:absolute;z-index:-1;border-radius:100%;transform:rotate(-23deg)}
+.art330:before{width:125%;height:65%;border:1px solid #ffffff70;box-shadow:0 8px 0 #ffffff20,0 16px 0 #ffffff12,0 24px 0 #ffffff0a}
+.art330:after{width:62px;height:62px;background:linear-gradient(155deg,var(--sun),var(--sky) 65%,#211d50);box-shadow:inset 2px 3px 7px #ffffff80,0 10px 24px #150a4859,60px 8px 0 -26px var(--sun),-65px -2px 0 -28px white}
+.art330 svg{width:44px;height:44px;filter:drop-shadow(0 2px 4px #1e154a66)}
+#library29,#internet29{grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:14px}
+.mediaCard{width:100%;max-width:312px;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:10px 10px 14px;gap:8px;background:#152631;border:1px solid #304955;border-radius:21px;color:#f7fbff;transition:border-color .16s,background .16s}
+.mediaCard span{opacity:1}
+.mediaCard .art330{height:100px;margin:0 0 5px}
+.mediaCard .mediaKind{font-size:11px;letter-spacing:.075em;text-transform:uppercase;font-weight:700;color:#9de6d6;padding:0 5px}
+.mediaCard strong{font-size:17px;line-height:1.28;padding:0 5px 8px}
+.mediaLine{margin-top:auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:#c3d8e1;padding:0 3px}
+.mediaAction{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:100px;color:#082321;background:#82f3cd;min-height:44px;padding:10px 19px;font-size:16px;font-weight:700}
+.mediaAction svg{width:18px;height:18px}
+.mediaCard:hover,.mediaCard:focus-visible{background:#1b3341;color:white;border-color:#83edcb}
+.mediaCard:focus-visible{outline:3px solid #a1f9de;outline-offset:3px}
+.mediaCard:hover .mediaAction,.mediaCard:focus-visible .mediaAction{background:#acffdf}
+.mediaCard:active .mediaAction{transform:scale(.96)}
+.mediaCard:disabled{opacity:.65;cursor:wait}
+@media(max-width:500px){#library29,#internet29{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mediaAction{width:100%}.mediaCard strong{font-size:16px}.mediaCard .art330{height:84px}}
+body[data-look] main{max-width:1250px;margin:26px auto}
+body[data-look] header.top{margin:0;justify-content:space-between;align-items:center}
+.top b{font-size:20px;letter-spacing:-.7px;color:white}.top .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#host{font-size:14px;color:var(--hi);font-weight:600}
+body[data-look] h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.045em;margin:32px 0 16px}
+body[data-look] details,body[data-look] .mediaCard,body[data-look] input,body[data-look] select,body[data-look] button{background:var(--panel);border:1px solid #ffffff21;color:white}
+body[data-look] summary,body[data-look] .mediaKind,body[data-look] #report{color:var(--hi)}
+body[data-look] input::placeholder{color:var(--ink)}
+body[data-look] .mediaAction,body[data-look] nav button[aria-pressed=true],body[data-look] #lookup29,body[data-look] #issue32{background:var(--paint);color:white;border-color:transparent}
+body[data-look] .mediaCard{border-radius:var(--round);max-width:none}
+body[data-look] button:hover{border-color:var(--hi);filter:brightness(1.15)}
+body[data-look] #state{font-size:14px;margin:12px 0 22px}
+body[data-look] #message29:empty{display:none}
+body[data-look] #library29,body[data-look] #internet29{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+body[data-look="Prism"] #library29,body[data-look="Prism"] #internet29{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+body[data-look="Prism"] .art330{height:158px}
+body[data-look="Pulse"] .mediaCard{display:grid;grid-template-columns:68px 1fr;gap:6px 10px;align-content:center}
+body[data-look="Pulse"] .art330{height:72px;grid-row:1/3;margin:0}
+body[data-look="Pulse"] .mediaLine{grid-column:1/3}
+body[data-look="Nebula"] .mediaCard{box-shadow:0 6px 18px #8c74ed22}
+#manage{margin-top:30px}#manage>details{margin:10px 0}#manage:target{outline:2px solid var(--hi);border-radius:18px}
+#connectInfo{overflow-wrap:anywhere}#connectInfo a{color:var(--hi)}
+#lookup29{font-weight:650}#query{border-radius:18px}
+#manage button{min-height:40px}#openDevices{font-size:14px;padding:10px 14px}
+#mediaArea{min-height:30vh}
+@media(min-width:960px){
+body[data-look="Midnight"] #mediaArea{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px}
+body[data-look="Midnight"] nav{display:flex;flex-direction:column;align-self:start;margin:0}
+body[data-look="Midnight"] nav button{text-align:left}
+}
+@media(max-width:540px){body[data-look] #library29,body[data-look] #internet29{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-look="Pulse"] #library29,body[data-look="Pulse"] #internet29{grid-template-columns:1fr}#query{flex-basis:100%}.top .row{gap:8px}body[data-look] nav button{padding:9px 10px}.mediaCard .mediaAction{width:100%}}
+.catalogPanel{margin:4px 0 28px}
+.catalogPanel h2{font-size:22px;margin:0 0 6px;letter-spacing:-.025em}
+.sourceNotice{font:14px/1.5 system-ui;max-width:none;margin:0 0 18px;color:var(--ink)}
+.catalogGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:14px}
+body[data-look] .catalogCard{display:flex;align-items:center;gap:18px;min-width:0;overflow:hidden;padding:16px;border-radius:20px;border:1px solid #ffffff22;background:linear-gradient(118deg,var(--panel),#10182a)}
+.catalogPoster{position:relative;display:grid;place-items:center;overflow:hidden;flex:0 0 30%;max-width:142px;aspect-ratio:2/3;border-radius:13px;background:linear-gradient(135deg,var(--wash),var(--base));font-weight:700;color:var(--hi)}
+.catalogPoster img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;margin:0}
+.catalogInfo{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1;align-items:flex-start}
+.catalogInfo small{font-size:12px;color:var(--hi);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.catalogInfo strong{font-size:clamp(18px,1.5vw,22px);line-height:1.23;letter-spacing:-.015em;overflow-wrap:anywhere}
+.catalogPicks{display:flex;gap:9px;width:100%}
+.catalogPicks:empty{display:none}
+.catalogPicks label{display:grid;gap:5px;flex:1;min-width:0;font-size:14px;color:var(--ink)}
+body[data-look] .catalogPicks select{width:100%;font:16px system-ui;padding:8px 10px;background:var(--base);color:white;border:1px solid #ffffff35;border-radius:10px}
+.catalogInfo .catalogStatus{color:var(--ink);font-size:13px}
+body[data-look] .watchNow{font:700 16px system-ui;min-height:46px;min-width:122px;border:none;border-radius:15px;padding:11px 22px;cursor:pointer}
+.watchNow:disabled{opacity:.55}
+body[data-look] dialog.watchDialog{padding:16px;width:min(1080px,96vw);max-height:95vh;border-radius:18px}
+.watchDialog::backdrop{background:#030413df}
+.watchTop,.watchSources{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.watchTop{justify-content:space-between;margin-bottom:14px}
+.watchFrame iframe{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;background:black;border:none}
+.watchDialog button{float:none;padding:10px 14px;font:600 15px system-ui}
+.watchDialog p{max-width:none;margin:8px 0;font-size:14px}
+.watchSources{margin-top:12px}
+body[data-look] .watchSources button[aria-pressed=true]{background:var(--paint);color:white}
+@media(max-width:480px){
+body[data-look] .catalogCard{gap:12px;padding:12px;align-items:flex-start}
+.catalogInfo{gap:8px}.catalogInfo .catalogStatus{font-size:12px}
+.catalogPicks label{font-size:12px}.catalogPoster{flex-basis:27%}
+body[data-look] .catalogPicks select{padding:7px 4px}
+}
+</style>
+<main><header class="top"><div class="row"><b>◈ All for One</b><span id="host">Central</span></div><button id="openDevices">Connect a device</button></header>
+<h1>What do you want to play?</h1>
+<header><input id="query" type="search" maxlength="90" placeholder="Search movies, TV, anime, manga and music" aria-label="Title"><button id="lookup29">Search online</button><button id="refresh">Refresh</button></header>
+<p id="state" role="status"></p><div id="mediaArea"><nav></nav><div><p id="message29" role="status"></p><section id="internet29"></section><section id="library29"></section></div></div>
+<div id="manage"><details id="connectInfo"><summary>Connect another device</summary><p>On the same Wi-Fi, open either address to install AFO or watch in a browser.</p><p id="joinAddress"></p><p id="joinName"></p><details><summary>Verify connection and installers</summary><p>Compare the SHA-256 fingerprint for the address you opened before trusting a local certificate. Never install an app from an unverified page.</p><div id="proof"></div></details></details><details id="devices32"><summary>Devices</summary><p>On the host PC, open Server console → Devices → Create access code. Use each 8-digit code once within 3 minutes.</p><button id="issue32">Create access code</button> <strong id="code32"></strong><div id="list32"></div></details><details id="providers"><summary>Online providers &amp; cache</summary><p>Applies to paired Central searches. Only enabled services receive their part of a search. Direct media is cached in RAM and on disk for up to 24 hours. Blocks are compressed when smaller. Choose Off to use RAM alone. Embedded websites still run on the playback device.</p><form id="policy"><div id="choices"></div><label>Memory cache <select id="budget"><option>16</option><option>32</option><option>64</option><option>128</option></select> MiB</label><p><label>Disk cache <select id="disk"><option value="0">Off</option><option value="256">256 MiB</option><option value="512">512 MiB</option><option value="1024">1 GiB</option><option value="2048">2 GiB</option><option value="4096">4 GiB</option></select></label></p><header><button>Save settings</button><button type="button" id="purge">Clear cache</button><button type="button" id="metrics">Update stats</button></header></form><p role="status" id="report"></p><p>Saving settings or clearing the cache stops existing online transfers and expires search links. Search again to refresh them.</p></details></div>
+<dialog><button id="close">Close</button><h2></h2><div></div></dialog><p>Add your media to Library → Movies, TV, Anime, Manga or Music.</p></main>
+<script src="/themes.js"></script><script src="/titles.js"></script><script src="/discover.js"></script><script src="/host-links.js"></script><script src="/client.js"></script><link rel="stylesheet" href="/explorer.css"><script src="/explorer.js"></script></html>
