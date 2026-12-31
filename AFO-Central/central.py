@@ -1,8 +1,8 @@
-"""AFO Central 4.3.8. Paired library and provider server."""
+"""AFO Central 4.3.9. Paired library and provider server."""
 import argparse, base64, datetime, hashlib, ipaddress, json, os, re, secrets, socket, ssl, threading, time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from online import Engine
+from online import ALBUMS,Engine
 from television import Television
 from profiles import Profiles
 from portal import Portal,NAMES
@@ -15,7 +15,21 @@ from control import Control
 STATE=Path(os.environ.get('AFO_EXPLORER_STATE',Path(os.environ.get('LOCALAPPDATA',Path.home()))/'AFO-Explorer'))
 STATE.mkdir(mode=0o700,exist_ok=True)
 TYPES={'mp4':'video/mp4','webm':'video/webm','m4v':'video/mp4','mp3':'audio/mpeg','m4a':'audio/mp4','ogg':'audio/ogg','wav':'audio/wav','flac':'audio/flac','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','png':'image/png'}
-COVERS=set(["tt9335498","tt0109830","tt0903747","tt0388629","tt0816692","tt1475582","tt1375666","tt0409591","tt4574334","tt0133093"])
+COVERS=set(["tt9335498","tt0109830","tt0903747","tt0388629","tt0816692","tt1475582","tt1375666","tt0409591","tt4574334","tt0133093","tt0468569","tt5753856","tt2560140","tt2543164","tt3032476","tt0877057","tt0482571","tt11280740","tt0213338","tt0245429","tt3581920","tt12343534","tt0107290","tt7366338","tt1355642","tt6751668","tt0386676","tt13706018","tt1160419","tt0111161"])
+MANGA_COVERS={
+    'a2c1d849-af05-4bbc-b2a7-866ebb10331f':'da0341d8-5526-452c-8bd3-dc8e3cd89f99.jpg',
+    '319df2e2-e6a6-4e3a-a31c-68539c140a84':'a845455f-52d0-4cc4-92a8-bd5bad7d69b9.jpg',
+    'b3b6fa42-08df-4663-b827-caaa49c7ccbf':'726c4431-7d40-4b2d-b143-b6370bb7b475.jpg',
+    'a787b10a-02d0-46c0-8236-0d01d69ad4a3':'a2b399c6-a938-4971-89f3-870b30038e5a.jpg',
+    '58be6aa6-06cb-4ca5-bd20-f1392ce451fb':'ff8d4f70-1797-4036-8241-c63b2237254e.jpg',
+    'dd8a907a-3850-4f95-ba03-ba201a8399e3':'9cf869ab-0233-4ac5-a09e-1f6b72fa83b4.jpg',
+    '0ca1627e-95dd-4118-892a-f144adf02256':'7668b418-f363-4d92-9c9e-aa94ed0b7de9.jpg',
+    '8bd288e6-7c5a-403a-b5b6-a845a70ca376':'f9238f4d-d7b5-45ab-892f-8b5d4fe5270d.jpg',
+    '738c875c-1a67-4365-862f-50ade14f8133':'6043dee7-60c9-4138-ae6a-c44672535fe7.jpg',
+    '895d0c24-9903-43bf-b18c-768d694a09e0':'9acf5835-3c9d-49b7-b0e3-c60499e9f78d.jpg',
+    '84d60997-65fc-49e1-b1a4-3fcf0390c6cb':'c4842151-6a57-4c77-85af-096698707f79.jpg',
+    'f4cc7c21-8753-448c-9542-cecb6bb0634c':'cba61a1c-87e8-4863-8a01-8ee5a08e463f.jpg',
+}
 KINDS={'Movies':'Movie','TV':'Series','Anime':'Anime','Manga':'Manga','Music':'Music'}
 def private(s):
     ip=ipaddress.IPv4Address(s)
@@ -90,7 +104,7 @@ class Library:
             self.files=files;self.rows=rows;self.updated=time.monotonic()
     def index(self):
         self.refresh()
-        return {'name':socket.gethostname()[:64],'version':'4.3.8','rows':self.rows}
+        return {'name':socket.gethostname()[:64],'version':'4.3.9','rows':self.rows}
 class Server(ThreadingHTTPServer):
     daemon_threads=True
     allow_reuse_address=False
@@ -134,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Permissions-Policy','camera=(), microphone=(), geolocation=()')
-        self.send_header('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://cinesrc.st https://player.moonflix.website; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://cinesrc.st https://player.moonflix.website https://vidora.ac https://vidout.pages.dev https://nxsha.space; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
     def reply(self,status,data=b'',mime='application/json'):
         self.headers_for(status,len(data),mime);self.end_headers()
         if self.command!='HEAD':self.wfile.write(data)
@@ -228,6 +242,10 @@ class Handler(BaseHTTPRequestHandler):
         self.tv_session=None
         if hasattr(self,"device_key"):del self.device_key
         if not self.checked_host():return self.reply(403)
+        if self.path=='/favicon.ico':
+            icon=ROOT/'shell'/'All-for-One.ico'
+            if icon.is_file():return self.reply(200,icon.read_bytes(),'image/x-icon')
+            return self.reply(200,(ROOT/'helmet.png').read_bytes(),'image/png')
         if self.path in ('/admin','/admin.js','/host-links.js','/explorer.css','/art.png','/helmet.png','/explorer.js'):
             f='admin.html' if self.path=='/admin' else self.path[1:]
             return self.reply(200,(ROOT/f).read_bytes(),{'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png'}[Path(f).suffix])
@@ -297,14 +315,26 @@ class Handler(BaseHTTPRequestHandler):
         account=self.cache_account()
         return ('' if account=='desktop' else account),'desktop'
     def cover(self,path):
-        match=re.fullmatch(r'/covers/(poster|backdrop)/(tt[0-9]+)(?:[?]v=[0-9]{1,8})?',path)
-        if not match or match[2] not in COVERS:return self.reply(404)
+        match=re.fullmatch(r'/covers/(poster|backdrop|manga|album)/([a-zA-Z0-9_-]{1,100})(?:[?]v=[0-9]{1,8})?',path)
+        if not match:return self.reply(404)
+        kind,ident=match.groups()
         engine=self.server.online
-        part='poster/small' if match[1]=='poster' else 'background/medium'
+        if kind=='manga' and ident in MANGA_COVERS:
+            group='dex'
+            url=f'https://uploads.mangadex.org/covers/{ident}/{MANGA_COVERS[ident]}.256.jpg'
+        elif kind=='album' and ident in ALBUMS:
+            group='archive'
+            url=f'https://archive.org/services/img/{ident}'
+        elif kind in ('poster','backdrop') and ident in COVERS:
+            group='art'
+            part='poster/small' if kind=='poster' else 'background/medium'
+            url=f'https://images.metahub.space/{part}/{ident}/img'
+        else:return self.reply(404)
+        if not engine.active[group]:return self.reply(404)
         player=self.delivery_key()
         engine.disk.account.profile=self.cache_account()
         try:
-            data,_,mime,_=engine.part('art',f'https://images.metahub.space/{part}/{match[2]}/img','image',0)
+            data,_,mime,_=engine.part(group,url,'image',0)
         except Exception:return self.reply(404)
         finally:engine.disk.account.profile='guest'
         self.headers_for(200,len(data),mime)
@@ -369,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
                 n=stream.readinto(buf[:b-a+1])
                 if not n:self.close_connection=True;break
                 self.wfile.write(buf[:n]);self.server.online.traffic.count(sent=n,player=self.player);a+=n
-def main():
+def main(on_start=None,on_stop=None):
     parser=argparse.ArgumentParser()
     parser.add_argument('--bind',type=private)
     parser.add_argument('--library',type=Path,default=STATE/'Library')
@@ -395,15 +425,18 @@ def main():
     net.tv.p=net.profiles
     net.restart=False
     threading.Thread(target=local.serve_forever,daemon=True).start()
-    print('AFO Central 4.3.8   http://127.0.0.1:8878   paired Android clients on '+args.bind+':8843',flush=True)
+    print('AFO Central 4.3.9   http://127.0.0.1:8878   paired Android clients on '+args.bind+':8843',flush=True)
     print('Connect devices: '+net.portal.status()['ip']+'   '+net.portal.status()['name'],flush=True)
     print('Pairing file (keep private):',STATE/'pair.txt',flush=True)
     if os.environ.get('AFO_SHOW')=='yes':
         import webbrowser
         webbrowser.open('http://127.0.0.1:8878/admin')
-    try:net.serve_forever()
+    try:
+        if on_start:on_start()
+        net.serve_forever()
     except KeyboardInterrupt:pass
     finally:
+        if on_stop:on_stop()
         if net.portal.zeroconf:net.portal.zeroconf.close()
         local.shutdown();local.server_close();net.server_close();net.online.traffic.flush()
     if net.restart:

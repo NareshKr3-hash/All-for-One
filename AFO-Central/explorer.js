@@ -6,12 +6,64 @@ const input=by(guest?'findTV':'query'),go=by(guest?'searchTV':'lookup29'),grid=b
 const labels=['All','Movie','Series','Anime','Manga','Music']
 const picks=[['Demon Slayer','Anime',2019],['Forrest Gump','Movie',1994],['Breaking Bad','Series',2008],['One Piece','Anime',1999],['Interstellar','Movie',2014],['Sherlock','Series',2010],['Inception','Movie',2010],['Naruto','Anime',2002],['Stranger Things','Series',2016],['The Matrix','Movie',1999]]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
-const covers=["tt9335498","tt0109830","tt0903747","tt0388629","tt0816692","tt1475582","tt1375666","tt0409591","tt4574334","tt0133093"]
+picks.push(
+ ["The Dark Knight","Movie",2008],
+ ["Dark","Series",2017],
+ ["Attack on Titan","Anime",2013],
+ ["Arrival","Movie",2016],
+ ["Better Call Saul","Series",2015],
+ ["Death Note","Anime",2006],
+ ["The Prestige","Movie",2006],
+ ["Severance","Series",2022],
+ ["Cowboy Bebop","Anime",1998],
+ ["Spirited Away","Movie",2001],
+ ["The Last of Us","Series",2023],
+ ["Jujutsu Kaisen","Anime",2020],
+ ["Jurassic Park","Movie",1993],
+ ["Chernobyl","Series",2019],
+ ["Fullmetal Alchemist: Brotherhood","Anime",2009],
+ ["Parasite","Movie",2019],
+ ["The Office","Series",2005],
+ ["Spy x Family","Anime",2022],
+ ["Dune","Movie",2021],
+ ["The Shawshank Redemption","Movie",1994]
+)
+const covers=["tt9335498","tt0109830","tt0903747","tt0388629","tt0816692","tt1475582","tt1375666","tt0409591","tt4574334","tt0133093","tt0468569","tt5753856","tt2560140","tt2543164","tt3032476","tt0877057","tt0482571","tt11280740","tt0213338","tt0245429","tt3581920","tt12343534","tt0107290","tt7366338","tt1355642","tt6751668","tt0386676","tt13706018","tt1160419","tt0111161"]
+// Append only. Saved lists use the original numeric IDs.
+const videoCount=picks.length
+picks.push(
+ ["One Piece (Official Colored)","Manga",2012,"a2c1d849-af05-4bbc-b2a7-866ebb10331f"],
+ ["Slam Dunk!","Manga",1990,"319df2e2-e6a6-4e3a-a31c-68539c140a84"],
+ ["Kimi ni Todoke","Manga",2005,"b3b6fa42-08df-4663-b827-caaa49c7ccbf"],
+ ["Naruto (Official Colored)","Manga",2012,"a787b10a-02d0-46c0-8236-0d01d69ad4a3"],
+ ["Yotsuba to!","Manga",2003,"58be6aa6-06cb-4ca5-bd20-f1392ce451fb"],
+ ["Fullmetal Alchemist","Manga",2001,"dd8a907a-3850-4f95-ba03-ba201a8399e3"],
+ ["March Comes in Like a Lion","Manga",2007,"0ca1627e-95dd-4118-892a-f144adf02256"],
+ ["Cross Game","Manga",2005,"8bd288e6-7c5a-403a-b5b6-a845a70ca376"],
+ ["Golden Kamuy (Official Colored)","Manga",2021,"738c875c-1a67-4365-862f-50ade14f8133"],
+ ["Fruits Basket Another","Manga",2015,"895d0c24-9903-43bf-b18c-768d694a09e0"],
+ ["Silver Spoon","Manga",2010,"84d60997-65fc-49e1-b1a4-3fcf0390c6cb"],
+ ["Detective Conan: Magician of the Silver Sky","Manga",2024,"f4cc7c21-8753-448c-9542-cecb6bb0634c"],
+ ["Lo-Fi Ambient Songs","Music","Loyalty Freak Music","loyalty-freak-music-lofi-ambient-songs"],
+ ["The Open Goldberg Variations","Music","Kimiko Ishizaka","OpenGoldbergVariations"],
+ ["Poupi’s Incredible Adventures","Music","Komiku","Komiku-Poupis_incredible_adventures"],
+ ["Roller Disco Dance Dance","Music","Loyalty Freak Music","LoyaltyFreakMusic-ROLLERDISCODANCEDANCE"],
+ ["The Complete Chopin Collection","Music","Musopen","musopen-chopin"],
+ ["Tale on the Late","Music","Komiku","Komiku-TaleOnTheLate"],
+ ["Melodies With a Beat","Music","Loyalty Freak Music","LoyaltyFreakMusicMELODIESWITHABEAT2018030251947223"],
+ ["The Well-Tempered Clavier, Book 1","Music","Kimiko Ishizaka","bach-well-tempered-clavier-book-1"],
+ ["Animal Summer Music Camp","Music","Komiku","komiku-animal-summer-music-camp"],
+ ["Chill for Real","Music","Loyalty Freak Music","loyalty-freak-music-chill-for-real"],
+ ["The Art of the Fugue","Music","Kimiko Ishizaka","pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080"],
+ ["It’s Time for Adventure! Vol. 2","Music","Komiku","Komiku-ItsTimeForAdventureVol2"]
+)
 let revision433=0
 function art(i,large=false){
- if(!covers[i])return ''
- const path=(guest?'/tv':'')+'/covers/'+(large?'backdrop':'poster')+'/'+covers[i]+'?v='+revision433
- return '<span class="illustration actual"><img decoding="async" loading="'+(large?'eager':'lazy')+'" alt="" src="'+path+'"></span>'
+ if(!picks[i])return ''
+ const [,kind,,id]=picks[i]
+ const type=id?(kind==='Manga'?'manga':'album'):(large?'backdrop':'poster')
+ const path=(guest?'/tv':'')+'/covers/'+type+'/'+(id||covers[i])+'?v='+revision433
+ return '<span class="illustration actual '+type+'"><img decoding="async" loading="'+(large?'eager':'lazy')+'" alt="" src="'+path+'"></span>'
 }
 document.addEventListener('error',e=>{if(e.target.matches?.('.actual img'))e.target.remove()},true)
 const B=(k,t,cl='')=>'<button data-x="'+k+'" class="x '+cl+'">'+t+'</button>'
@@ -41,6 +93,103 @@ const userKey=()=>location.origin+'-afo-'+(viewer.id||'guest')
 let viewer={},area='Home',pos=0,localFiles=[],activeKind='All',featured=0
 function get(k,def=[]){try{return JSON.parse(localStorage.getItem(userKey()+k))??def}catch{return def}}
 function save(k,v){try{localStorage.setItem(userKey()+k,JSON.stringify(v))}catch{}}
+// Keep the original numeric pick IDs stable for saved lists and hero buttons.
+// The rotating window only changes what is displayed, never the stored IDs.
+const allPicks=picks.map((_,i)=>i)
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const sections=[
+ {key:'video',title:'Recommended for You',id:'rotatingPicks',setting:'autoRotate',ids:allPicks.slice(0,videoCount)},
+ ...['Manga','Music'].map(kind=>({key:kind,title:'Recommended '+kind,id:kind.toLowerCase()+'Picks',setting:'rotate'+kind,ids:allPicks.filter(i=>picks[i][1]===kind)}))
+]
+const video=sections[0]
+for(const section of sections){section.offset=0;section.hold=0}
+const autoRotate=section=>get(section.setting,!motion.matches)
+function deck(ids,limit,offset=video.offset){
+ if(!ids.length)return []
+ const start=offset%ids.length
+ return ids.slice(start).concat(ids.slice(0,start)).slice(0,limit)
+}
+const recommended=section=>section.ids.filter(i=>i!==featured&&(activeKind==='All'||picks[i][1]===activeKind))
+function pickContents(i){
+ const [title,kind,subtitle]=picks[i]
+ return art(i)+'<b>'+esc(title)+'</b>'+(kind==='Music'?'<small>'+esc(subtitle)+'</small>':'')
+}
+const pickClass=i=>'ocard pick433'+(picks[i][1]==='Music'?' albumPick':'')
+function paintPicks(section){
+ const group=by(section.id)
+ if(!group)return
+ const ids=recommended(section)
+ const visible=deck(ids,9,section.offset)
+ const old=new Map(Array.from(group.children,b=>[b.dataset.x,b]))
+ const buttons=visible.map(i=>{
+  const key='pick'+i
+  let b=old.get(key)
+  if(!b){
+   b=document.createElement('button')
+   b.className='x '+pickClass(i);b.dataset.x=key
+   b.innerHTML=pickContents(i)
+  }
+  return b
+ })
+ group.replaceChildren(...buttons)
+ group.scrollLeft=0
+ const actions=group.previousElementSibling.querySelector('.rotateActions')
+ const pause=actions.querySelector('.togglePicks'),on=autoRotate(section)
+ pause.textContent=on?'Pause':'Rotate'
+ pause.setAttribute('aria-label',(on?'Pause ':'Rotate ')+section.label)
+ pause.setAttribute('aria-pressed',String(on))
+ actions.hidden=ids.length<2
+}
+function appendShelf(section){
+ const main=section===video
+ section.label=(main?'':section.key+' ')+'recommendations'
+ home.insertAdjacentHTML('beforeend','<div class="pickHeader"><h2>'+section.title+'</h2><div class="rotateActions" data-row="'+section.id+'">'+
+  '<button type="button" data-x="backPicks" aria-label="Previous '+section.label+'">‹</button>'+
+  '<button '+(main?'id="togglePicks" ':'')+'class="togglePicks" type="button" data-x="togglePicks"></button>'+
+  '<button type="button" data-x="nextPicks" aria-label="Next '+section.label+'">›</button></div></div>'+
+  '<div role="group" aria-label="'+section.title+'" class="ogrid pickRow" id="'+section.id+'"></div>')
+ paintPicks(section)
+}
+function rotatePicks(section,step){
+ const length=recommended(section).length
+ if(!length)return
+ section.offset=((section.offset+step)%length+length)%length
+ paintPicks(section)
+}
+function pauseBrowsing(e){
+ const row=e.target.closest('.pickRow,.rotateActions')
+ if(!row)return
+ const section=sections.find(s=>s.id===(row.dataset.row||row.id))
+ if(section)section.hold=Date.now()+22000
+}
+home.addEventListener('scroll',pauseBrowsing,true)
+home.addEventListener('pointerdown',pauseBrowsing)
+setInterval(()=>{
+ if(document.hidden||document.querySelector('dialog[open]'))return
+ for(const section of sections){
+  const row=by(section.id)
+  if(!row||row.children.length<2||Date.now()<section.hold||!autoRotate(section)||
+     !row.getClientRects().length||row.matches(':hover,:focus-within')||
+     row.previousElementSibling.matches(':hover,:focus-within'))continue
+  const bounds=row.getBoundingClientRect()
+  if(bounds.bottom>0&&bounds.top<innerHeight)rotatePicks(section,row.children.length>4?3:1)
+ }
+},20000)
+// Per-tab checkpoints for external players. No URL, credential or provider
+// metadata is persisted. Server, viewer, title, season and episode stay separate.
+window.afoCheckpoint=(id,value)=>{
+ try{
+  const key=userKey()+'-watch'
+  const entries=JSON.parse(sessionStorage.getItem(key)||'[]')
+  const previous=entries.find(r=>r[0]===id)
+  if(value===undefined)return previous?.[1]||0
+  const next=entries.filter(r=>r[0]!==id)
+  if(value>0)next.unshift([id,value])
+  sessionStorage.setItem(key,JSON.stringify(next.slice(0,60)))
+ }catch{}
+ return 0
+}
+window.afoSwitchSetting=v=>{if(typeof v==='boolean')save('autoSwitch',v);return get('autoSwitch',true)}
 function style(){document.body.classList.add('ex');document.body.dataset.view=get('layout',tv?'Immersive':phone?'Cinema':'Explorer')}
 function popup(s){dialog.innerHTML=s+(s.includes('id=pass')?'':' '+B('dismiss','Close'));if(!dialog.open)dialog.showModal()}
 function sources(){
@@ -48,25 +197,44 @@ function sources(){
  rail.innerHTML=brand+['Home','Discover','My List','Watch History'].map((x,i)=>B('area'+i,'<i>'+['⌂','⌕','♡','◷','▤'][i]+'</i>'+x,area===x?'sel':'')).join('')+'<small>My sources</small>'+B('area4','<i>▰</i>Local Library')+B('archive','<i>▥</i>Internet Archive')+B('dex','<i>▱</i>MangaDex')+s.map((r,i)=>B('site'+i,'<i>↗</i>'+esc(r.name))).join('')+B('add','＋ Add Source','add')+B('sources','Manage sources')+B('layout','Layout · '+document.body.dataset.view,'last')+B('admin','Server console')
  tabs.innerHTML=['Home','Library','Discover','Sources','Profile'].map((x,i)=>B(['area0','area4','area1','sources','profile'][i],'<i>'+['⌂','▤','⌕','▰','♙'][i]+'</i>'+x)).join('')
 }
+// The playback rail uses the active viewer's saved titles and local videos.
+window.afoShelf=name=>{
+ const poster=i=>(guest?'/tv':'')+'/covers/poster/'+covers[i]+'?v='+revision433
+ if(name==='Library')return rows.filter(r=>r.type==='video'&&!r.sample).map(r=>{
+  const i=picks.findIndex(([title,kind])=>r.title===title&&r.kind===kind)
+  return {...r,poster:i<0?'':poster(i)}
+ })
+ const saved=get('list')
+ const indices=name==='My list'?video.ids.filter(i=>saved.includes(i)):deck(video.ids,10)
+ return indices.map(i=>{
+  const [title,kind,year]=picks[i]
+  return {title,kind,year:String(year),tv:kind!=='Movie',id:covers[i],poster:poster(i)}
+ })
+}
 function lookup(i){
- let [title,k]=picks[i]
+ const [title,k,detail,id]=picks[i]
  area='Discover'
  input.value=title
  nav.children[labels.indexOf(k)].click()
- input.dispatchEvent(new Event('input'));go.click();input.focus()
+ input.dispatchEvent(new Event('input'))
+ if(id){window.afoCollection(title,k,id,detail);return}
+ go.click();input.focus()
 }
+const heroIds=()=>activeKind==='All'?video.ids:allPicks.filter(i=>picks[i][1]===activeKind)
 function hero(i){
  const h=by('banner');if(!h)return
  const [t,k,y]=picks[i],r=rows.find(x=>!x.sample&&x.title.toLowerCase()===t.toLowerCase()&&x.kind===k)
  featured=i
- h.innerHTML=art(i,true)+'<small>'+k.toUpperCase()+'　•　'+y+'</small><strong>'+esc(t)+'</strong><div class="orow">'+B('play'+i,r?'▶ Play':'⌕ Find title','primary')+B('like'+i,get('list').includes(i)?'✓ Saved':'＋ My List')+B('prev','‹','push')+B('next','›')+'</div>'
+ const action=k==='Manga'?(r?'Read':'View chapters'):k==='Music'?(r?'Listen':'View tracks'):r?'▶ Play':'⌕ Find title'
+ h.innerHTML=art(i,true)+'<small>'+k.toUpperCase()+'　•　'+esc(y)+'</small><strong>'+esc(t)+'</strong><div class="orow">'+B('play'+i,action,'primary')+B('like'+i,get('list').includes(i)?'✓ Saved':'＋ My List')+B('prev','‹','push')+B('next','›')+'</div>'
 }
 function draw(){
  if(guest&&root.hidden)return
  style();sources()
+ if(activeKind!==(guest?selectedKind:tab)){pos=0;for(const section of sections)section.offset=0}
  activeKind=guest?selectedKind:tab
  const list=get('list'),term=input.value.trim(),cat=activeKind
- const rec=picks.map((_,i)=>i).filter(i=>area==='My List'?list.includes(i):cat==='All'||picks[i][1]===cat)
+ const rec=area==='My List'?allPicks.filter(i=>list.includes(i)&&(cat==='All'||picks[i][1]===cat)):heroIds()
  const past=get('history').filter(v=>(area==='Watch History'||v.pos>0)&&rows.some(x=>x.src===v.src))
  const browse=!term&&area!=='Local library'
  if(!guest)connectionCard.style.display=area==='Home'&&!term?'':'none'
@@ -77,7 +245,11 @@ function draw(){
  if(browse&&past.length&&['Home','Watch History'].includes(area)){
  home.insertAdjacentHTML('beforeend','<h2>'+(area==='Home'?'Continue Watching':'Watch History')+'</h2><div class="ogrid">'+past.map((v,i)=>B('resume'+get('history').findIndex(x=>x.src===v.src),art(picks.findIndex(x=>x[0]===v.title),true)+'<b>'+esc(v.title)+'</b><span class="meter"><i style="width:'+v.percent+'%"></i></span>','ocard')).join('')+'</div>')
  }
- if(browse&&area!=='Watch History')home.insertAdjacentHTML('beforeend','<h2>'+(area==='My List'?'My List':rec.length?'Recommended for You':'')+'</h2><div class="ogrid">'+rec.filter(i=>!shelf||i!==featured).map(i=>B('pick'+i,art(i)+'<b>'+esc(picks[i][0])+'</b>','ocard pick433')).join('')+'</div>')
+ if(shelf){
+  for(const section of sections)if(recommended(section).length)appendShelf(section)
+ }else if(browse&&area==='My List'){
+  home.insertAdjacentHTML('beforeend','<h2>My List</h2><div class="ogrid">'+rec.map(i=>B('pick'+i,pickContents(i),pickClass(i))).join('')+'</div>')
+ }
  if(browse&&area==='My List'&&!rec.length)home.insertAdjacentHTML('beforeend','<p>Use + My List to save a title.</p>')
  if(browse&&area==='Watch History'&&!past.length)home.insertAdjacentHTML('beforeend','<p>Your library playback history will appear here.</p>')
  const matches=AfoTitles.library(term,cat)
@@ -122,6 +294,13 @@ dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='IN
 document.addEventListener('click',async event=>{
  const b=event.target.closest('[data-x]');if(!b)return
  const k=b.dataset.x,n=Number(k.match(/\d+$/)?.[0]||0)
+ if(['togglePicks','nextPicks','backPicks'].includes(k)){
+  const section=sections.find(s=>s.id===b.parentElement.dataset.row)
+  if(k==='togglePicks'){
+   save(section.setting,!autoRotate(section));section.hold=0;paintPicks(section)
+  }else rotatePicks(section,(k==='nextPicks'?1:-1)*(recommended(section).length>9?9:1))
+  return
+ }
  if(k==='profile')return choose()
  if(k==='admin'){location.href='/admin';return}
  if(k==='dismiss'){dialog.close();return}
@@ -151,7 +330,8 @@ document.addEventListener('click',async event=>{
  }catch{if(by('err'))by('err').textContent='Could not reach the server. Please reconnect.';return}
  finally{delete dialog.dataset.busy}
  if(x.error&&k!=='guest'){by('err').textContent=x.error;if(by('pass')){by('pass').value='';by('pass').focus()}return}
- revision433++;localFiles=[];lastSave='';viewer=x.id?x:{}
+ for(const section of sections){section.offset=0;section.hold=0}
+ pos=0;revision433++;localFiles=[];lastSave='';viewer=x.id?x:{}
  if(x.history)save('history',Object.entries(x.history).filter(([id,v])=>(v.pos>0||v.duration>0)&&rows.some(r=>r.src===id)).sort((a,b)=>b[1].stamp-a[1].stamp).slice(0,60).map(([src,v])=>({src,title:rows.find(r=>r.src===src).title,pos:v.pos,percent:v.duration?(v.pos?Math.min(100,Math.round(v.pos/v.duration*100)):100):0})))
   if(by('pass'))by('pass').value=''
   b.blur();head.querySelector('[data-x=profile]').textContent=x.name||'Profiles';dialog.close();draw();return
@@ -173,11 +353,15 @@ document.addEventListener('click',async event=>{
  if(k.startsWith('remove')){save('sources',get('sources').filter((_,i)=>i!==n));draw();tabs.querySelector('[data-x=sources]').click();return}
  if(k.startsWith('file')){
  const f=localFiles[n],url=URL.createObjectURL(f)
+ if(!f.type.startsWith('image')&&!f.type.startsWith('audio')){
+  if(dialog.open)dialog.close()
+  window.afoVideo(f.name,url,()=>URL.revokeObjectURL(url));return
+ }
  popup('<h2>'+esc(f.name)+'</h2>');let m=document.createElement(f.type.startsWith('image')?'img':f.type.startsWith('audio')?'audio':'video')
  m.src=url;m.controls=true;m.style.width='100%';dialog.append(m);dialog.onclose=()=>{m.remove();URL.revokeObjectURL(url)};return
  }
  if(k.startsWith('resume'))return openRow(rows.find(r=>r.src===get('history')[n].src))
- if(k==='prev'||k==='next'){const l=picks.map((_,i)=>i).filter(i=>activeKind==='All'||picks[i][1]===activeKind);pos=(pos+l.length+(k==='prev'?-1:1))%l.length;hero(l[pos]);by('banner').querySelector('[data-x='+k+']').focus();return}
+ if(k==='prev'||k==='next'){const l=heroIds();pos=(pos+l.length+(k==='prev'?-1:1))%l.length;hero(l[pos]);sections.forEach(paintPicks);by('banner').querySelector('[data-x='+k+']').focus();return}
  if(k.startsWith('like')){const l=get('list');save('list',l.includes(n)?l.filter(i=>i!==n):[...l,n]);hero(n);return}
  if(k.startsWith('pick')||k.startsWith('play')){
  const r=rows.find(r=>!r.sample&&r.title.toLowerCase()===picks[n][0].toLowerCase()&&r.kind===picks[n][1])

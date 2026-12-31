@@ -79,7 +79,7 @@ final class Nexus {
                 c.setInstanceFollowRedirects(false);c.setUseCaches(false);
                 boolean quick=racing||(row.provider.equals(Collections130.SHOWS)&&row.urls!=null&&row.urls.length>1&&src.equals(row.urls[0]));
                 c.setConnectTimeout(quick?5500:12000);c.setReadTimeout(quick?8000:20000);
-                c.setRequestProperty("User-Agent","AllForOneAndroid/4.3.8 (personal media reader)");
+                c.setRequestProperty("User-Agent","AllForOneAndroid/4.3.9 (personal media reader)");
                 c.setRequestProperty("Accept-Encoding","identity");
                 if(range!=null)c.setRequestProperty("Range",range);
                 int code=c.getResponseCode();

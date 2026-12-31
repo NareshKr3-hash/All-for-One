@@ -14,6 +14,21 @@ PEERS={'peer':'sepiasearch.org','blender':'video.blender.org','peerTV':'peertube
 DOMAINS={'cinema':['v3-cinemeta.strem.io'],'art':['images.metahub.space'],'maze':['api.tvmaze.com'],'dex':['mangadex.org','mangadex.network'],'open':['api.openverse.org','upload.wikimedia.org','archive.org','musopen.org','freesound.org','jamendo.com','metmuseum.org','europeana.eu','rawpixel.com'],'archive':['archive.org'],'peer':list(PEERS.values())}
 META='https://v3-cinemeta.strem.io/'
 DEX='https://api.mangadex.org/'
+# Only these published collections can be requested directly from a recommendation.
+ALBUMS=frozenset((
+    'loyalty-freak-music-lofi-ambient-songs',
+    'OpenGoldbergVariations',
+    'Komiku-Poupis_incredible_adventures',
+    'LoyaltyFreakMusic-ROLLERDISCODANCEDANCE',
+    'musopen-chopin',
+    'Komiku-TaleOnTheLate',
+    'LoyaltyFreakMusicMELODIESWITHABEAT2018030251947223',
+    'bach-well-tempered-clavier-book-1',
+    'komiku-animal-summer-music-camp',
+    'loyalty-freak-music-chill-for-real',
+    'pandacd-715-js-bach-the-art-of-the-fugue-kunst-der-fuge-bwv-1080',
+    'Komiku-ItsTimeForAdventureVol2',
+))
 BLOCK=256*1024
 MIB=1024*1024
 def check_url(group,url):
@@ -284,6 +299,10 @@ class Engine:
                     result.append(dict(row,kind='Anime'))
                 elif kind=='All':result.append(row)
             return dict(rows=result)
+        if op=='auto' and key=='album':
+            if kind!='Music' or term not in ALBUMS:raise ValueError()
+            if not self.active['archive']:return dict(rows=[],off=True)
+            return self.memo('archive',('album',term),600,lambda:dict(rows=self.recordings('',album=term)))
         if op=='auto' and key=='audio' and self.active['archive']:
             def alternate():
                 return self.memo('archive',('recordings',term),600,lambda:self.recordings(term))
@@ -409,10 +428,13 @@ class Engine:
                 rows.append(dict(name=x.get('name'),duration=x.get('duration'),embedPath=x.get('embedPath'),account=dict(host=(x.get('account') or {}).get('host'))))
         elif g=='archive':return self.archive(kind,term)
         return dict(rows=rows)
-    def recordings(self,term):
+    def recordings(self,term,album=None):
         words=' '.join(re.findall(r'\w+',term))
-        if not words:return []
-        if 'bach' in words.casefold() or 'ishizaka' in words.casefold():
+        if album is not None:
+            if album not in ALBUMS:raise ValueError()
+            ids=[album]
+        elif not words:return []
+        elif 'bach' in words.casefold() or 'ishizaka' in words.casefold():
             ids=['bach-well-tempered-clavier-book-1']
         else:
             params={'q':f'(title:({words}) OR creator:({words})) AND mediatype:audio','fl[]':'identifier,licenseurl','rows':24,'output':'json'}
@@ -428,11 +450,11 @@ class Engine:
             for f in data['files']:
                 name=f.get('name','')
                 if f.get('private') or not re.fullmatch(r'[^/\\]{1,225}\.mp3',name,re.I):continue
-                title=name[:-4]
+                title=(str(f.get('title') or name[:-4]) if album else name[:-4])
                 if term.casefold() not in title.casefold():title=str(meta.get('creator',''))+' '+str(meta.get('title',''))+' · '+title
                 link=self.issue('archive','https://archive.org/download/'+ident+'/'+quote(name,safe=''),'audio')
                 out.append(dict(title=title[:180],creator='Internet Archive',provider='Internet Archive',license='cc0' if license[1]=='zero' else 'pdm',src=link))
-                if len(out)>=4:break
+                if len(out)>=(150 if album else 4):break
         return out
     def archive(self,kind,term):
         rows=[]

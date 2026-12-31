@@ -47,8 +47,8 @@ body.owner,body.ex{margin:0!important;padding:0 3vw 5vh max(255px,21vw)!importan
 .health{justify-content:space-between;margin-top:26px}
 .health>div{flex:1;min-width:110px}
 .health i{background:var(--lit)}
-#sheet,.ex dialog{background:#211325;color:white;border-radius:22px;border:1px solid var(--edge);padding:24px;max-width:min(92vw,530px)}
-#sheet::backdrop,.ex dialog::backdrop{background:#050309b0;backdrop-filter:blur(6px)}
+#sheet,.ex dialog:not(.watchDialog){background:#211325;color:white;border-radius:22px;border:1px solid var(--edge);padding:24px;max-width:min(92vw,530px)}
+#sheet::backdrop,.ex dialog:not(.watchDialog)::backdrop{background:#050309b0;backdrop-filter:blur(6px)}
 .owner .login{max-width:560px;margin:12vh auto;padding:35px}
 #tabs{display:none}
 body.loginOnly{padding:18px!important}
@@ -279,3 +279,212 @@ body.owner.loginOnly{padding:clamp(12px,3vw,36px)!important}
 @media(max-width:620px){.flow433 .ticks438{font-size:10px}.flow433 .chart433 .trace438{height:144px}.cursor438 .tooltip438{font-size:11px;padding:4px 5px}}
 @media(max-width:390px){.ticks438 span:nth-child(even){display:none}.flow433 .ticks438{font-size:11px}}
 
+
+/* Playback owns a viewport. Keep the small dialog limits for forms only. */
+body dialog.watchDialog[open]{
+ position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;
+ width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;
+ overflow:auto;overscroll-behavior:contain;color:#fff;
+ background:radial-gradient(ellipse at 12% 65%,var(--paper),transparent 75%),#09090f;
+ font:16px/1.45 "Segoe UI",system-ui,sans-serif;
+ --pad:clamp(18px,3vw,80px);
+ --movie-width:min(70vw,calc((100vh - 120px)*1.77778));
+}
+@supports(height:100dvh){
+ body dialog.watchDialog[open]{--movie-width:min(70vw,calc((100dvh - 120px)*1.77778))}
+}
+.watchDialog::backdrop{background:#07070b;backdrop-filter:none}
+.watchLayout{display:grid;min-height:100%;align-content:start;grid-template-columns:minmax(0,1fr);padding:0 var(--pad) var(--pad)}
+.watchTop{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:16px 0}
+.watchTop button:first-child{margin-right:auto}
+.watchDialog button,.watchDialog select{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;float:none;
+ color:white;background:#ffffff0d;font:600 15px/1.3 "Segoe UI",system-ui,sans-serif;
+ border:1px solid #ffffff26;border-radius:12px;width:auto;height:auto;min-height:44px;
+ margin:0;padding:10px 16px;cursor:pointer;white-space:nowrap;letter-spacing:normal
+}
+.watchDialog select{display:block;width:100%;font-size:16px;background:#201c27;margin-top:6px}
+.watchDialog button:hover,.watchDialog select:hover{color:white;border-color:var(--gold);background:#ffffff18}
+.watchDialog :is(button,select):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.watchDialog .watchTop button:first-child{background:transparent;border-color:transparent;padding-left:0}
+.watchDialog .watchTop button:first-child:hover{color:var(--gold)}
+.watchTop .watchOptions,.watchTop .watchJump,.watchScreen .watchShrink{display:none}
+.watchScreen{position:relative;align-self:center;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;box-shadow:0 16px 52px #0005}
+.watchFrame,.watchFrame iframe,.watchFrame video{
+ display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ background:#000;object-fit:contain;border:0;margin:0;padding:0;border-radius:0
+}
+.watchInfo{align-self:center;min-width:0;padding:28px 0;display:grid;gap:16px;align-content:center}
+.watchMeta,.watchDialog .watchLabel{font:700 13px/1.4 system-ui,sans-serif;color:var(--gold);letter-spacing:.11em;text-transform:uppercase}
+.watchInfo strong{font-size:clamp(24px,2.4vw,52px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+.watchPicks,.watchSources{display:flex;gap:12px}
+.watchPicks:empty,.watchDialog .watchTools p:empty{display:none}
+.watchPicks label{flex:1;min-width:0;font-size:14px;color:var(--dim);font-weight:600}
+.watchDialog .watchLabel{letter-spacing:.04em;text-transform:none;color:var(--dim);font-size:14px;margin-bottom:8px}
+.watchSources{flex-wrap:wrap;gap:9px}
+.watchDialog .watchSources button[aria-pressed=true]{background:var(--cta);color:var(--btn);border-color:transparent}
+.watchSources button[aria-pressed=true]::before{content:'';border:solid currentColor;border-width:0 2px 2px 0;width:5px;height:10px;transform:translateY(-1px) rotate(45deg)}
+.watchDialog .watchTools p{max-width:44ch;color:var(--dim);font-size:14px;line-height:1.5;margin:12px 0 0}
+@media(min-width:1150px) and (min-height:570px) and (min-aspect-ratio:3/2){
+ .watchLayout{grid-template-columns:minmax(0,1fr) var(--movie-width);column-gap:var(--pad);grid-template-rows:auto 1fr;padding-bottom:28px}
+ .watchScreen{grid-column:2;grid-row:2}
+ .watchInfo{grid-column:1;grid-row:2;justify-self:end;width:100%;max-width:560px;gap:clamp(15px,2.7vh,32px)}
+ .watchTop{margin-left:max(0px,calc(100% - var(--movie-width) - var(--pad) - 560px))}
+}
+@media(min-width:851px) and (max-aspect-ratio:3/2){
+ .watchInfo{grid-template-columns:minmax(0,1fr) minmax(225px,31%);column-gap:28px}
+ .watchInfo strong,.watchMeta,.watchPicks{grid-column:1}
+ .watchTools{grid-column:2;grid-row:1/4}
+ .watchPicks{max-width:350px}
+}
+@media(max-width:850px),(pointer:coarse) and (max-width:1100px){
+ .watchLayout{padding:0 0 env(safe-area-inset-bottom)}
+ .watchScreen{border-radius:0;align-self:start}
+ .watchTop{padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+ .watchInfo{padding:24px 20px;gap:18px}
+ .watchInfo strong{font-size:clamp(24px,6vw,32px)}
+ .watchTop button{padding:10px 12px}
+ .watchSources button{flex:1}
+}
+@media(orientation:landscape) and (max-height:540px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ .watchLayout{display:block;padding:0}
+ .watchScreen{position:absolute;inset:0;height:100%;border-radius:0;aspect-ratio:auto}
+ .watchTop{position:absolute;z-index:2;inset:0 0 auto;pointer-events:none;
+  padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+ .watchDialog .watchTop button,.watchDialog .watchTop button:first-child{
+  display:flex;pointer-events:auto;padding:8px;min-width:44px;min-height:44px;
+  background:#05050999;border-color:#ffffff33;opacity:.72
+ }
+ .watchDialog .watchTop .watchJump{display:none}
+ .watchTop button:hover,.watchTop button:focus-visible{opacity:1}
+ .watchTop button span{display:none}
+ .watchTop .watchOptions{order:1}
+ .watchInfo{display:none}
+ .watchDialog.showInfo .watchInfo{
+  position:absolute;inset:0 0 0 auto;z-index:1;display:grid;align-content:start;
+  max-width:70%;width:370px;overflow:auto;background:#0e0b13f7;
+  padding:calc(62px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 22px 18px
+ }
+}
+.watchDialog.expanded .watchScreen,.watchScreen:fullscreen{
+ position:fixed;inset:0;z-index:4;width:100%;height:100%;aspect-ratio:auto;border-radius:0
+}
+.watchDialog.expanded .watchTop,.watchDialog.expanded .watchInfo{visibility:hidden}
+.watchDialog.expanded{overflow:hidden}
+.watchDialog.expanded .watchScreen .watchShrink{
+ display:flex;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+ min-width:44px;background:#0009;opacity:.5;padding:8px
+}
+.watchScreen .watchShrink span{display:none}
+.watchDialog.expanded .watchScreen .watchShrink:is(:hover,:focus-visible){opacity:1;background:#000d}
+
+/* Keep the video anchored while the discovery column scrolls. */
+.watchSide{display:contents}
+.watchBrowse,.watchServers[hidden]{display:none}
+.watchServers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:18px}
+.watchServers .watchLabel{grid-column:1/-1;margin:0 0 2px}
+.watchServers button{min-height:37px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:14px;padding:8px}
+.watchServers button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#ffc14f15}
+.watchServers button[aria-pressed=true]:before{content:'✓'}
+@media(min-width:1150px) and (min-height:570px) and (min-aspect-ratio:3/2){
+ body dialog.watchDialog[open]{--pad:clamp(18px,2.15vw,60px)}
+ .watchLayout{height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);padding-bottom:28px}
+ .watchTop{margin:0}
+ .watchTop .watchJump{display:inline-flex}
+ .watchTop button:first-child{margin-right:6px}
+ .watchTop .watchJump{margin-right:auto}
+ .watchSide{grid-column:1;grid-row:2;display:block;overflow:auto;min-width:0;padding:4px 10px 4px 2px;scrollbar-width:thin;scrollbar-color:#ffffff32 transparent}
+ .watchSide .watchInfo{max-width:none;align-self:center;gap:13px;padding:0 0 24px;min-width:0}
+ .watchSide #watchTitle{font-size:clamp(22px,2.1vw,48px)}
+ .watchDialog .watchSources button{flex:1;font-size:14px;padding:9px 10px}
+ .watchDialog .watchTools p{font-size:13px;line-height:1.42}
+ .watchSide .watchBrowse{display:flex;flex-direction:column;gap:13px;min-width:0;min-height:360px;padding:18px 0 0;border-top:1px solid #ffffff23}
+ .watchBrowse h2{font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:0}
+ .watchDialog .browseSearch{display:flex;align-items:center;padding:3px;border-radius:14px;background:#ffffff0b;border:1px solid #ffffff26;gap:3px}
+ .watchDialog .browseSearch:focus-within{border-color:var(--gold)}
+ .watchDialog .browseSearch input{flex:1;width:0;min-width:0;background:transparent;color:#fff;border:none;outline:none;font:15px/1.3 "Segoe UI",sans-serif;padding:9px 0 9px 10px;height:40px;border-radius:10px}
+ .browseSearch input::placeholder{color:#c1b7c3}
+ .watchDialog .browseSearch button{background:var(--cta);color:var(--btn);border:none;width:40px;min-height:40px;padding:0;border-radius:11px}
+ .browseTabs{display:flex;gap:clamp(10px,1.2vw,22px);flex-wrap:wrap;border-bottom:1px solid #ffffff18}
+ .watchDialog .browseTabs button{padding:0 1px 9px;background:none;color:#c9c1d0;border-radius:0;border:none;border-bottom:2px solid transparent;font-size:14px;min-height:34px}
+ .watchDialog .browseTabs button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+ .browseStatus{color:var(--dim);font-size:14px}
+ .browseStatus:empty{display:none}
+ .browseResults{display:grid;align-content:start;gap:10px;scrollbar-width:thin;scrollbar-color:#ffffff35 transparent}
+ .watchDialog .browseCard{position:relative;min-width:0;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;justify-content:start;gap:12px;white-space:normal;text-align:left;border-radius:12px;background:transparent;border:none;padding:0;margin:0}
+ .watchDialog .browseCard:disabled{opacity:.65}
+ .browseText{display:flex;flex-direction:column;gap:4px;min-width:0}
+ .watchDialog .browseText b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#f8f6fa;font-size:16px;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+ .browseText>span{color:#bcb4c2;font-size:13px;font-weight:500}
+ .browseCover{display:grid;place-items:center;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,var(--wash),#191223);width:100%;aspect-ratio:2/3}
+ .watchDialog .browseCover img{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:cover;margin:0}
+ .browseInitial{font-size:28px;color:var(--gold)}
+ .browsePlay{display:grid;place-items:center;position:absolute;bottom:8px;right:7px;height:26px;width:26px;border-radius:50%;background:#090613ce;color:white;font-size:11px}
+ .watchDialog .browseCard:is(:hover,:focus-visible) .browsePlay,.browseCard[aria-current=true] .browsePlay{background:var(--cta);color:var(--btn)}
+ .browseCard[aria-current=true] .browsePlay{width:auto;right:3px;padding:0 6px;border-radius:7px}
+ .watchDialog .browseCard:is(:hover,:focus-visible,[aria-current=true]) .browseText b{color:var(--gold)}
+ .watchDialog.expanded .watchSide{visibility:hidden}
+}
+@media(min-width:1570px) and (min-aspect-ratio:23/10) and (min-height:570px){
+ .watchSide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,2.4vw,70px);grid-template-rows:minmax(0,1fr);overflow:hidden;padding:0}
+ .watchSide .watchBrowse{grid-column:1;grid-row:1;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(160deg,#ffffff0e,#ffffff03);padding:clamp(14px,1.25vw,30px);gap:18px;min-height:0}
+ .watchSide .watchInfo{grid-column:2;grid-row:1;align-content:start;padding:5px 6px;overflow:auto;scrollbar-width:thin;max-height:100%;gap:clamp(14px,2vh,24px)}
+ .watchBrowse h2{font-size:clamp(24px,1.4vw,36px)}
+ .browseResults{grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));grid-auto-rows:max-content;gap:22px 14px;overflow-y:auto;overscroll-behavior:contain;padding:5px 7px 8px 5px;margin:-5px -7px 0 -5px}
+ .watchDialog .browseCard{display:flex;min-height:min-content;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px}
+ .browseCover{flex:none}
+ .browsePlay{width:32px;height:32px;right:10px;bottom:10px;font-size:12px}
+ .browseCard[aria-current=true] .browsePlay{right:8px;padding:0 10px}
+ .watchDialog .browseCard:is(:hover,:focus-visible) .browseCover{outline:2px solid var(--gold);outline-offset:1px}
+}
+
+/* External players and the recommendation carousel share the selected theme. */
+.watchServers button[data-via] {flex-wrap:wrap;column-gap:6px;row-gap:2px}
+.watchServers .serverHint{font-size:11px;color:var(--dim);font-weight:500}
+.watchRecovery{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.watchDialog .watchRecovery button{padding:7px 10px;min-height:36px;font-size:13px;flex:1;white-space:normal}
+.watchDialog .watchRecovery button[aria-pressed=true]{color:var(--gold);background:var(--wash);border-color:var(--edge)}
+.watchPosition{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.watchPosition:empty{display:none}
+.pickHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 12px}
+.ex .shelf .pickHeader h2{margin:0}
+.rotateActions:not([hidden]){display:flex;align-items:center;gap:6px}
+.ex .shelf .rotateActions button{font-size:24px;line-height:1;min-width:38px;min-height:38px;padding:5px 9px;color:var(--dim);border-radius:12px;background:#ffffff0c;border:1px solid var(--edge)}
+.ex .shelf .rotateActions .togglePicks{font-size:14px}
+.ex .shelf .rotateActions button:is(:hover,:focus-visible){color:var(--gold);border-color:var(--gold)}
+@media(max-width:580px){
+ .ex .shelf .pickHeader h2{font-size:18px}
+ .pickHeader{gap:6px}
+ .rotateActions:not([hidden]){gap:4px}
+ .ex .shelf .rotateActions button{min-width:34px;min-height:36px;padding:5px}
+}
+
+.ex .shelf .ocard.albumPick{aspect-ratio:auto;padding:0 0 11px;border-radius:14px;align-self:flex-start;justify-content:flex-start;background:var(--tone)}
+.ex .albumPick:before{display:none}
+.ex .albumPick .album{position:relative;width:100%;aspect-ratio:1;z-index:0;display:block;margin-bottom:10px}
+.ex .albumPick .album img{object-fit:contain;object-position:center}
+.ex .shelf .albumPick b,.ex .shelf .albumPick small{padding:0 11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.45}
+.ex .shelf .albumPick small{color:var(--dim)!important;font-weight:400;font-size:13px}
+.ex .shelf .ohero .actual:is(.album,.manga){left:0;mask:none;background:linear-gradient(125deg,#201025,#382645 50%,#152c44)}
+.ex .ohero .actual:is(.album,.manga) img{object-fit:contain;object-position:90% center}
+.ex .shelf .ohero:has(.album,.manga) strong{font-size:clamp(30px,3.65vw,64px);max-width:60%}
+.ex .shelf .ohero:has(.album,.manga) small{max-width:60%}
+.ex .trackList{display:grid;grid-column:1/-1;gap:6px;margin:0 0 20px}
+.ex :is(#resultsTV,#internet29) .trackList button{display:grid;grid-template-columns:3ch 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;color:white;background:var(--tone);border:1px solid var(--edge);border-radius:12px;padding:13px 16px;font:inherit;min-height:50px}
+.ex .trackList strong{font-weight:600;overflow-wrap:anywhere}
+.ex .trackList button span{color:var(--gold);font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ .ex .ohero .actual:is(.album,.manga) img{object-position:100% center}
+ .ex .shelf .ohero:has(.album,.manga):before{background:linear-gradient(90deg,#100916f5,#1009165c),linear-gradient(0deg,#100916bf,transparent)}
+ .ex .shelf .ohero:has(.album,.manga) :is(small,strong){max-width:95%}
+}
+
+/* Keep all six category choices visible on the phone, including Music. */
+@media(max-width:580px){
+ body.ex #navSlot nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible}
+ body.ex #navSlot nav button{min-width:0;width:100%;padding:11px 4px;font-size:15px;line-height:20px}
+}
+.ex dialog.bookReader:not(.watchDialog){width:min(92vw,850px);max-width:92vw;max-height:94vh;padding:12px 18px 18px;overscroll-behavior:contain}
+.ex dialog.bookReader #close{position:sticky;top:0;z-index:1;background:var(--tone);color:white;border:1px solid var(--edge)}
+.ex dialog.bookReader h2{font-size:18px;line-height:1.4;margin:8px 0 18px;max-width:calc(100% - 100px)}
+.ex dialog.bookReader img{display:block;width:100%;max-width:780px;height:auto;max-height:none;min-height:50vh;object-fit:contain;margin:0 auto 5px}

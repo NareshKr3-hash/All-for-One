@@ -1,8 +1,14 @@
-# First setup · All for One 4.3.8
+# First setup · All for One 4.3.9
 
 For a source checkout, start with the [Windows setup in the README](README.md). Once the launcher opens, continue from step 2 under Windows. The installer choices below apply to packaged builds.
 
-[Follow the illustrated guide](SETUP.md) · [Download v4.3.8](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.8)
+[Follow the illustrated guide](SETUP.md) · [Download v4.3.9](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9)
+
+## Updating from v4.3.8
+
+- **Windows** · Finish any playback, then stop hosting from **Server console → Overview → Power**. Keep the old EXE as a backup and replace it with the verified v4.3.9 EXE. Start AFO under the same Windows account. Keep `%LOCALAPPDATA%\AFO-Explorer` intact to retain your library settings and pairings. The built-in player uses Microsoft Edge WebView2 and has its own browser storage. You may need to select a profile again.
+- **Phone and TV** · Install the matching APK over the previous AFO app. Keep the existing installation and data. If Android reports a signing mismatch, stop and verify the file and signer before changing the installation.
+- **Browser** · Reopen the host address or refresh the page after upgrading the server. Save your position first if a third-party player has no resume support.
 
 ## Choose one host
 
@@ -13,6 +19,10 @@ For a source checkout, start with the [Windows setup in the README](README.md). 
 3. The **Server console** opens on the PC. On first launch choose your own admin password (8–160 characters), confirm it and select **Set up server**. There is no default password. Save it privately. The console takes you to **Devices**. Review the suggested limits under **Performance** when ready.
 4. Put media into the matching subfolder under `%LOCALAPPDATA%\AFO-Explorer\Library`. Use Movies, TV, Anime, Manga or Music. Refresh the library. Create viewers under **Profiles & roles**. A viewer PIN can contain 6–8 digits.
 5. While the server runs, open **http://127.0.0.1:8878/** on the PC for playback, or **http://127.0.0.1:8878/admin** for the console. These addresses work only on the server PC. Other devices use the displayed Wi-Fi address instead.
+
+### Where did the Windows window go?
+
+Closing a packaged player or console window hides it while hosting continues. In the Windows notification area, check **Show hidden icons**, then right-click the AFO icon for **Open All for One**, **Server console** or **Minimize to tray**. Launching the EXE again reopens the running app. If the embedded window cannot start, check Microsoft Edge WebView2 or open [the player](http://127.0.0.1:8878/) on the host.
 
 ### Where do I get the 8-digit code?
 
@@ -25,7 +35,7 @@ The optional 6-digit TV remote number is entered on a paired phone. A viewer PIN
 
 ### Android phone
 
-1. Install **All-for-One-v4.3.8.apk**. During an upgrade keep the existing app installed. Approve installation only for a file whose origin you trust.
+1. Install **All-for-One-v4.3.9.apk**. During an upgrade keep the existing app installed. Approve installation only for a file whose origin you trust.
 2. Open **Browse & play** and create a media profile. Under **Library** select only the folders or files you want viewers to access. Selected library media is shared among authorized profiles.
 3. On the host phone, open **Server → Set up server** or **Server console**. Create and confirm a separate admin password if prompted. Press Android Back to return to **Server**. Viewers use the profile name and password from **Browse & play → Sign in → Create profile**. Android hosts do not issue PC pairing codes. On small screens use **More** to reach Performance and Security.
 4. Choose **Server → Host on Wi-Fi**. Keep the host connected and review Android's battery and notification settings if it stops while idle. Use **Connection details** to verify the HTTPS fingerprint. Legacy HTTP is unencrypted. Leave it off for regular use.
@@ -33,6 +43,23 @@ The optional 6-digit TV remote number is entered on a paired phone. A viewer PIN
 ## Player controls
 
 When you connect to a Windows host, tap the video or move the pointer to show the player controls. Drag the timeline to seek or use the arrows to skip 10 seconds. The speed menu is at the top right. Use the top-left arrow to return to the library. On a keyboard, Space toggles playback, M toggles mute and F switches full screen.
+
+### Browse while watching
+
+On a wide screen, use the left panel to search or browse without interrupting the current video. Use **Full screen** to focus on playback. On a phone, rotate the device or use the full-screen control. Embedded players can supply their own playback controls.
+
+For supported online video, **Auto switch** tries another direct server after a reported error or a detectable stall. Use **Next server** if the picture freezes without a status signal. In the desktop browser, **MoonFlix** lists eight choices. Vidora, Nitno and Hexon open directly. For a choice marked **In player**, use **Choose servers** inside the provider window to finish switching. No browser extension is required.
+
+Automatic resume needs both a reported position and a player that accepts a start time. When automatic seeking is unavailable, use the displayed timestamp to seek manually. Keep the same tab open. Provider availability, menus and ads can change.
+
+### Find manga and music
+
+On Home from a Windows server, browse **Recommended for You**, **Recommended Manga** and **Recommended Music**. Use the arrows to move through each row, or **Pause** and **Rotate** to control it. Rows advance about every 20 seconds when idle. Hovering over a row or moving keyboard focus to it pauses rotation. Reduced motion starts rotation paused.
+
+- **Manga** · Choose a title, then pick a chapter. Use the page controls to move forward or back. Chapter availability depends on the catalog and language.
+- **Music** · Choose an album, then select a track. Use the playback timeline to seek. Browsing the recommendations alone does not start the music.
+
+These rows come from the Windows host. Updating only the phone or TV APK leaves an older server’s page unchanged. The Android phone can still host independently using its own interface.
 
 ## Connect a phone, computer or TV
 

@@ -30,7 +30,7 @@ final class Live {
             HttpURLConnection c=(HttpURLConnection)new URL(endpoint).openConnection();
             c.setInstanceFollowRedirects(false);c.setUseCaches(false);
             c.setConnectTimeout(directory?3500:8000);c.setReadTimeout(directory?5000:12000);
-            c.setRequestProperty("User-Agent","AllForOneAndroid/4.3.8 (personal archive search; Android)");
+            c.setRequestProperty("User-Agent","AllForOneAndroid/4.3.9 (personal archive search; Android)");
             int delay=2+attempt*2;
             try{
                 int code=c.getResponseCode();

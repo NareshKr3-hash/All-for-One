@@ -2,25 +2,35 @@
 
 # All for One
 
-**AFO · v4.3.8 preview**
+**AFO · v4.3.9 preview**
 
 A home media server for Windows and Android. Keep your library on one computer or a spare phone, then watch, read or listen from another screen on the same Wi-Fi.
 
 [First setup](START-HERE.md) · [What's new](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build guide](MAINTAINERS.md)
 
-## Download v4.3.8
+## Download v4.3.9
 
 | Device | Download | Use |
 | --- | --- | --- |
-| Windows x64 | [AFO-Explorer.exe](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/AFO-Explorer.exe) | Portable server and player |
-| Android 8+ phone or tablet | [Phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-v4.3.8.apk) | ARM phone server and player |
-| Android TV or Google TV 8+ | [TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-TV-v4.3.8.apk) | TV client |
+| Windows x64 | [AFO-Explorer.exe](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/AFO-Explorer.exe) | Portable server and player |
+| Android 8+ phone or tablet | [Phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/All-for-One-v4.3.9.apk) | ARM phone server and player |
+| Android TV or Google TV 8+ | [TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/All-for-One-TV-v4.3.9.apk) | TV client |
 
-[Illustrated setup guide](SETUP.md) · [83-second video, MP4](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [SHA-256 checksums](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/SHA256.txt) · [Release notes](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.8)
+[Illustrated setup guide](SETUP.md) · [83-second setup video from v4.3.8](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [SHA-256 checksums](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/SHA256.txt) · [Release notes](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9)
 
 This preview is for private home networks. The Windows EXE is unsigned. Both APKs use the existing AFO development signer. [Review the security checks and limitations](SECURITY.md) before installing. GitHub’s source archives contain code only.
 
 [![All for One device selection. Open the illustrated setup guide.](docs/setup/gate.png)](SETUP.md)
+
+## New in v4.3.9
+
+**Keep watching while you browse.** On a Windows host, the desktop player puts search and recommendations beside the video. Switch to full screen for an unobstructed view. On phones, the player adapts to the smaller screen.
+
+**Pick a chapter or a track.** Home now rotates separate rows for video, manga and music. Pause a row to browse at your own pace. Opening an album shows its track list. Choose a track to start playback.
+
+**Reopen a running server.** Close the packaged Windows window to hide it in the notification area. Click the AFO tray icon or launch the EXE again to return. Use the server console to stop hosting.
+
+[Upgrade and player instructions](START-HERE.md) · [Third-party notices](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/NOTICE.txt)
 
 ## What can I do with AFO?
 

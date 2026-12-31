@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>All for One</title><style>.settings2{background:linear-gradient(120deg,#15241e,#101416 75%);padding:0 17px 16px;color:#fafdfb;border:1px solid #355047;border-radius:19px;width:min(96vw,490px);max-height:90vh;overflow:auto}
 .settings2::backdrop{background:#000b}
 .settings2 .top2,.opt2,.choice2,.episodes2{display:flex;align-items:center;gap:9px}
@@ -352,7 +352,7 @@ body #internet{margin:12px auto 24px;border:0;background:none;padding:0;max-widt
 <div class="row"><button id="viewer32" hidden>Profiles</button><button id="tvButton" class="primary" hidden>TV remote</button><a class="cast300" href="/cast-tv" hidden>Cast to TV</a><button id="account">Sign in</button><button class="open" id="open">＋ Open files</button><input id="files" type="file" accept="audio/*,video/*,image/*" multiple hidden></div></header>
 <main>
 <section hidden id="core">
-<small>AFO CORE &nbsp; / &nbsp; 4.3.8</small>
+<small>AFO CORE &nbsp; / &nbsp; 4.3.9</small>
 <div class="bar"><h2>Media library</h2><button id="rescan">Rescan</button></div>
 <div id="summary" class="sub"></div>
 <div id="sections"></div>
@@ -591,4 +591,44 @@ body header nav svg{display:block;width:21px;height:21px}
 body #internet h2{margin:14px 0}body main{padding-bottom:80px}
 body:has(#modal[open]) header nav{visibility:hidden}
 }
-#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style><script src="app.js"></script><script src="picture.js"></script><script src="playback.js"></script><script src="host-links.js"></script><script src="studio.js"></script><script src="core.js"></script><script src="release.js"></script><script src="options.js"></script><script src="recovery.js"></script><script src="titles.js"></script><script src="nexus.js"></script><script src="remote.js"></script><script src="profiles.js"></script><script src="themes.js"></script></html>
+#tryStreams,#labPack,#checks400,section.hero{display:none!important}</style><style>
+/* Only video uses a dedicated viewing screen. Books, music and settings keep their own layout. */
+body dialog.videoView[open],body dialog.serverDialog[open]{
+ position:fixed;inset:0;margin:0;width:100%;height:100vh;height:100dvh;
+ max-width:none;max-height:none;border:0;border-radius:0;box-sizing:border-box;
+ padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+ overscroll-behavior:contain;overflow:auto;background:var(--base,#0b0c12);color:white
+}
+body #modal.videoView[open]{padding-left:0;padding-right:0}
+body .publisherPlayer .pictureBox{margin:0 -16px 16px}
+body .pictureBox .serverScreen,body .pictureBox .localPicture{min-height:0;max-height:none;aspect-ratio:16/9}
+body .pictureBox .pictureStage>iframe{aspect-ratio:auto;min-height:0}
+body .pictureBox .pictureBar{gap:8px;padding:10px 12px;background:var(--panel,#131920)}
+body .pictureBox .pictureBar button,.videoView button,.serverDialog button{min-height:44px}
+body .pictureBox .videoMenuToggle,body .pictureBox .leaveVideo{display:none}
+body .pictureBox.cinema{
+ display:block;position:fixed;inset:0;width:100%;height:100%;margin:0;
+ z-index:50;overflow:hidden;background:black
+}
+body .pictureBox.cinema .pictureStage{
+ width:100%;height:100%!important;max-height:none;aspect-ratio:auto!important
+}
+body .pictureBox .leaveVideo,body .pictureBox .videoMenuToggle{
+ position:absolute;z-index:3;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+ min-width:44px;min-height:44px;background:#06060a9c;color:white;font-size:18px
+}
+body .pictureBox.cinema .leaveVideo{display:block}
+body .pictureBox.cinema .videoMenuToggle{display:none}
+@media(orientation:landscape) and (max-height:600px),(orientation:landscape) and (pointer:coarse) and (max-width:1100px){
+ body .pictureBox:not(.cinema) .videoMenuToggle{display:block}
+ body .pictureBox:not(.cinema):not(.videoMenu){
+  position:fixed;inset:0;margin:0;z-index:30;overflow:hidden;background:black
+ }
+ body .pictureBox:not(.videoMenu) .pictureStage{height:100%!important;aspect-ratio:auto!important;max-height:none}
+ body .pictureBox.videoMenu:not(.cinema) .videoMenuToggle{position:static;display:block;margin:10px auto;font-size:14px}
+ body .pictureBox.videoMenu:not(.cinema){display:flex;flex-direction:column}
+ body .pictureBox.videoMenu:not(.cinema) .videoMenuToggle{order:-1}
+ body .pictureBox.videoMenu:not(.cinema) .pictureStage{height:42vh!important;aspect-ratio:auto!important}
+}
+</style>
+<script src="app.js"></script><script src="picture.js"></script><script src="playback.js"></script><script src="host-links.js"></script><script src="studio.js"></script><script src="core.js"></script><script src="release.js"></script><script src="options.js"></script><script src="recovery.js"></script><script src="titles.js"></script><script src="nexus.js"></script><script src="remote.js"></script><script src="profiles.js"></script><script src="themes.js"></script></html>

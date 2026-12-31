@@ -4,7 +4,7 @@ sys.path.insert(0,'AFO-Central')
 from blocks import Disk
 import sqlite3
 if '--source-only' not in sys.argv:
- files=['All-for-One-v4.3.8.apk','All-for-One-TV-v4.3.8.apk']
+ files=['All-for-One-v4.3.9.apk','All-for-One-TV-v4.3.9.apk']
  with sqlite3.connect('AFO-Central/installers.sqlite') as db:
   for f,n in zip(files,['phone.apk','tv.apk']):
    with zipfile.ZipFile(f) as z:

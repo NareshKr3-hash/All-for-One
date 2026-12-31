@@ -92,6 +92,7 @@ function stop(){
  const old=v;old?.save433?.();v=book=null
  if(old){old.pause();old.removeAttribute('src');old.load()}
  if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{})
+ $('library').inert=false
  document.body.classList.remove('playing431')
  stage.className='';stage.hidden=true
  page=0;mode=title='';$('screen').textContent='';notice('')
@@ -142,6 +143,7 @@ function load(c){
  if(!c.pos)c.pos=window.viewerPos?.(c.paths[0].slice(3))||0
  const focus=stage.hidden?document.activeElement:priorFocus
  stop();priorFocus=focus;stage.hidden=false;title=c.title;$('name').textContent=title
+ $('library').inert=true
  document.body.classList.add('playing431')
  const reading=c.type==='image'
  stage.classList.toggle('reading',reading)
@@ -193,7 +195,7 @@ function action(op){
  if(['back','forward'].includes(op)&&Number.isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+(op==='back'?-10:10)))
 }
 for(const b of bar431.querySelectorAll('[data-op]'))b.onclick=()=>action(b.dataset.op)
-window.afoBack431=()=>{if(stage.hidden)return false;stop();return true}
+window.afoBack431=()=>{if(window.afoWatchBack?.())return true;if(stage.hidden)return false;stop();return true}
 for(const k of Object.keys(labels))button(document.querySelector('nav'),labels[k],()=>filter(k))
 $('leave').onclick=async()=>{stopped=true;stop();try{await post('sync',{leave:true})}finally{location.reload()}}
 document.onkeydown=e=>{
@@ -312,11 +314,11 @@ const tvChapters=bindDiscover({
   if(!r.chapters)return load({title:r.title,type:r.type,paths:(r.pics||[r]).map(p=>'/tv'+p.src)})
   const g=$('resultsTV');g.textContent=''
   for(const ch of r.chapters){
-   const b=button(g,'Chapter '+ch.chapter,async()=>{
+   const b=button(g,ch.label,async()=>{
     try{
      b.disabled=true
      const pics=await tvChapters(ch)
-     if(b.isConnected)load({title:r.title,type:'image',paths:pics.map(p=>'/tv'+p.src)})
+     if(b.isConnected)load({title:r.title+' · '+ch.label,type:'image',paths:pics.map(p=>'/tv'+p.src)})
     }catch{$('msgTV').textContent='Chapter unavailable. Try another chapter.'}
     finally{b.disabled=false}
    })

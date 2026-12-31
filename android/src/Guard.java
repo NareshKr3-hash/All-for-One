@@ -7,11 +7,11 @@ import java.net.IDN;
 import java.util.Locale;
 
 /** Exact domain and subdomain rules from the bundled AdGuard DNS filter snapshot. */
-final class Guard {
+public final class Guard {
     private static SharedPreferences prefs;
     private static volatile Rules rules;
 
-    static synchronized void init(Context c) {
+    public static synchronized void init(Context c) {
         prefs=c.getSharedPreferences("afo",0);
         if(rules==null)try(DataInputStream in=new DataInputStream(
                 new BufferedInputStream(c.getAssets().open("adguard.bin")))){
@@ -21,7 +21,7 @@ final class Guard {
     static boolean enabled(){return rules!=null && prefs.getBoolean("adguard",true);}
     static void enable(boolean value){prefs.edit().putBoolean("adguard",value).apply();}
     static int count(){return rules==null?0:rules.offsets.length-1;}
-    static boolean blocked(String host){
+    public static boolean blocked(String host){
         return enabled() && rules.matches(host);
     }
     static final class Rules {

@@ -107,7 +107,7 @@ public final class Shield extends Activity {
         if(inspect)Toast.makeText(this,"USB inspection active until you leave Browse & play",Toast.LENGTH_LONG).show();
         CookieManager.getInstance().setCookie(Host.HOME+"/central","afoCentral="+Central.gate+"; Path=/central; HttpOnly; SameSite=Strict");
         CookieManager.getInstance().setCookie(Host.HOME+"/control","afoCentral="+Central.gate+"; Path=/control; HttpOnly; SameSite=Strict");
-        web.loadUrl(Host.HOME+(getIntent().getBooleanExtra("console",false)?"/admin":"/?build=4308a"+getIntent().getStringExtra("route")));
+        web.loadUrl(Host.HOME+(getIntent().getBooleanExtra("console",false)?"/admin":"/?build=4309a"+getIntent().getStringExtra("route")));
     }
     protected void onActivityResult(int req,int result,android.content.Intent data){
         super.onActivityResult(req,result,data);

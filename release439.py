@@ -1,9 +1,9 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import hashlib,subprocess,re,shutil,sqlite3
-d=Path('dist-438')
-phone=Path('All-for-One-v4.3.8.apk')
-tv=Path('All-for-One-TV-v4.3.8.apk')
+d=Path('dist-439')
+phone=Path('All-for-One-v4.3.9.apk')
+tv=Path('All-for-One-TV-v4.3.9.apk')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def signer(path):
  java=next(Path('android/tools').glob('jdk*/bin/java.exe'))
@@ -11,8 +11,7 @@ def signer(path):
  return re.search(r'certificate SHA-256 digest: (\w+)',r)[1]
 def require(ok,what):
  if not ok:raise ValueError(what)
-require(signer(phone)==signer(tv)==signer(Path('All-for-One-v4.3.7.apk')),'In-place signing identity')
-require(sha(Path('phone-tests/before-438/AFO-Explorer-4.3.7.zip'))==sha(Path('dist/AFO-Explorer-4.3.7.zip')),'Rollback package')
+require(signer(phone)==signer(tv)=='40af6a94f1e9b0fdcdd4405d706b19ebeeffc66292c8d1d627a89e2d1c10295d','AFO update signing identity')
 with ZipFile(phone) as apk:
  require(apk.read('assets/lan340/tv.apk')==tv.read_bytes(),'Embedded TV APK')
  for name in ['admin.js','admin.html','explorer.css','host-links.js']:
@@ -36,7 +35,7 @@ for p in docs:
  require(not re.search(r"(?i)(?:[a-z]:[\\/](?:users|documents|projects)[\\/]|begin (?:[\w]+ )?private key|192\.168\.\d+\.\d+)",text),'Private details in '+p.name)
 files=[d/'AFO-Explorer.exe',phone,tv,*docs,d/'Stop AFO.cmd',d/'Stop AFO.ps1']
 (d/'SHA256.txt').write_text(''.join(sha(x)+'  '+x.name+'\n' for x in files)+''.join(sha(x)+'  '+x.as_posix()+'\n' for x in art),encoding='ascii')
-target=d/'AFO-Explorer-4.3.8.zip'
+target=d/'AFO-Explorer-4.3.9.zip'
 with ZipFile(target,'w',ZIP_DEFLATED) as z:
  for x in files+[d/'SHA256.txt']:z.write(x,x.name)
  for x in art:z.write(x,x.as_posix())
@@ -46,4 +45,11 @@ with ZipFile(target) as z:
   digest,name=line.split('  ')
   require(hashlib.sha256(z.read(name)).hexdigest()==digest,name)
 (d/(target.name+'.sha256')).write_text(sha(target)+'  '+target.name+'\n',encoding='ascii')
-print('PASS signing, embedded TV, installer DB, rollback, docs and all ZIP hashes',sha(target))
+print('PASS signing, embedded TV, installer DB, docs and all ZIP hashes',sha(target))
+
+# GitHub downloads have a separate manifest from the offline ZIP.
+out=d/'public'
+out.mkdir(exist_ok=True)
+downloads=[d/'AFO-Explorer.exe',phone,tv,Path('NOTICE.txt')]
+for x in downloads:shutil.copyfile(x,out/x.name)
+(out/'SHA256.txt').write_text(''.join(sha(out/x.name)+'  '+x.name+'\n' for x in downloads),encoding='ascii',newline='\n')

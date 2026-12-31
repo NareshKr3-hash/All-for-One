@@ -87,7 +87,7 @@ class Television:
             s['busy']=s.get('busy',0)+1
         try:
             op,key=d.get('action'),d.get('provider')
-            if (op,key) not in {('auto','shows'),('auto','films'),('auto','maze'),('auto','tmdb'),('art','poster'),('episodes','archive'),('nexus','archive'),('auto','audio'),('auto','dex'),('auto','dexFeed'),('auto','dexPages'),('auto','peer'),('peerFile','peer')}:
+            if (op,key) not in {('auto','shows'),('auto','films'),('auto','maze'),('auto','tmdb'),('art','poster'),('episodes','archive'),('nexus','archive'),('auto','audio'),('auto','album'),('auto','dex'),('auto','dexFeed'),('auto','dexPages'),('auto','peer'),('peerFile','peer')}:
                 return h.reply(403)
             result=self.engine.query(dict(action=op,provider=key,term=d['term'],kind=d['kind']))
             paths=set()

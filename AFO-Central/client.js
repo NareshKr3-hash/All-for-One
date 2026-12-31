@@ -4,20 +4,39 @@ function item(parent,tag,name){const el=document.createElement(tag);el.textConte
 const labels={All:'All',Movie:'Movies',Series:'TV',Anime:'Anime',Manga:'Manga',Music:'Music'}
 const modal=$('dialog'),content=$('dialog div')
 $('#close').onclick=()=>modal.close()
-function flush433(){content.querySelector('video,audio')?.save433?.()}
+function flush433(){(document.querySelector('.watchFrame video')||content.querySelector('audio'))?.save433?.()}
 window.addEventListener('pagehide',flush433)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush433()})
-modal.onclose=()=>{flush433();content.replaceChildren();window.exDraw?.()}
-function show(r){
- $('dialog h2').textContent=r.title
- modal.showModal()
- if(r.type==='image'){
-  for(const p of r.pics){const img=item(content,'img','');img.loading='lazy';img.src=p.src;img.alt=r.title}
- }else{
-  const el=item(content,r.type,'');el.controls=true;el.src=r.src
+modal.onclose=()=>{flush433();content.replaceChildren();modal.classList.remove('bookReader');window.exDraw?.()}
+function showPages(title,pages){
+ modal.classList.add('bookReader')
+ $('dialog h2').textContent=title
+ content.replaceChildren()
+ pages.forEach((p,i)=>{
+  const img=item(content,'img','')
+  img.loading='lazy';img.src=p.src;img.alt=title+' · Page '+(i+1)
+ })
+ modal.scrollTop=0
+ $('#close').focus({preventScroll:true})
+}
+function trackMedia(el,r){
   el.onloadedmetadata=()=>{const n=Number(window.viewerPos?.(r.src)||0);if(n>0&&n<el.duration)el.currentTime=n}
   el.save433=el.onpause=el.onended=el.onseeked=()=>{if(el.isConnected)window.trackExplorer?.(r.src,el.currentTime,el.duration,true)}
   el.ontimeupdate=()=>{window.trackExplorer?.(r.src,el.currentTime,el.duration)}
+}
+function show(r,replace=false){
+ if(r.type==='video'){
+  if(!replace&&document.querySelector('.watchDialog[open]'))return
+  trackMedia(window.afoVideo(r.title,r.src,()=>window.exDraw?.()),r)
+  return
+ }
+ $('dialog h2').textContent=r.title
+ modal.showModal()
+ if(r.type==='image'){
+  showPages(r.title,r.pics)
+ }else{
+  const el=item(content,r.type,'');el.controls=true;el.src=r.src
+  trackMedia(el,r)
   const cast=item(content,'button','Cast to TV')
   const note=item(content,'p','')
   cast.onclick=async()=>{
@@ -68,20 +87,19 @@ $('#metrics').onclick=()=>settings29()
 const chapterPages=bindDiscover({
  input:$('#query'),go:$('#lookup29'),area:$('#internet29'),status:$('#message29'),kind:()=>tab,
  reset:[$('nav'),$('#refresh')],card:(r,label)=>mediaCard($('#internet29'),r,label,r.kind),
- play:r=>{
-  if(!r.chapters)return show(r)
+ play:(r,replace=false)=>{
+  if(!r.chapters)return show(r,replace)
   $('dialog h2').textContent=r.title
   modal.showModal()
   for(const ch of r.chapters){
-   const b=item(content,'button','Chapter '+ch.chapter)
+   const b=item(content,'button',ch.label)
    b.onclick=async()=>{
     try{
      b.disabled=true
      const pics=await chapterPages(ch)
      if(!modal.open||!b.isConnected)return
-     content.replaceChildren()
-     for(const p of pics){const img=item(content,'img','');img.loading='lazy';img.src=p.src;img.alt=r.title}
-    }catch{b.disabled=false;b.textContent='Retry chapter '+ch.chapter}
+     showPages(r.title+' · '+ch.label,pics)
+    }catch{b.disabled=false;b.textContent='Retry '+ch.label}
    }
   }
  }

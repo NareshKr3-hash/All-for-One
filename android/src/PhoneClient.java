@@ -1,5 +1,6 @@
 package app.allforone.link;
 import android.app.*;
+import app.allforone.host.Guard;
 import android.os.Bundle;
 import android.webkit.*;
 import android.widget.*;
@@ -45,6 +46,7 @@ public final class PhoneClient extends Activity {
     }
     public void onCreate(Bundle b){
         super.onCreate(b);
+        if(!getPackageName().endsWith(".tv"))Guard.init(this);
         EditText field=new EditText(this);
         field.setSingleLine(true);
         field.setText(getPreferences(0).getString("last","allforone.local"));
@@ -105,6 +107,15 @@ public final class PhoneClient extends Activity {
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 if(r.isForMainFrame())return !same(r.getUrl().toString());
                 return !"https".equals(r.getUrl().getScheme())&&!"about:blank".equals(r.getUrl().toString());
+            }
+            public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r){
+                Uri u=r.getUrl();
+                if(!r.isForMainFrame() && "https".equals(u.getScheme()) && !same(u.toString())
+                        && Guard.blocked(u.getHost())){
+                    return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",
+                        java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                return null;
             }
             public void onReceivedSslError(WebView w,SslErrorHandler h,SslError e){
                 try{

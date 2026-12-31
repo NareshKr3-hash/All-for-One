@@ -9,8 +9,9 @@
 !/CHANGELOG.md
 !/MAINTAINERS.md
 !/NOTICE.txt
-!/package438.ps1
-!/release438.py
+!/package439.ps1
+!/build-tray.ps1
+!/release439.py
 !/refreshdb.py
 !/sample-hashes.json
 !/regression.py
@@ -18,6 +19,7 @@
 !/AFO-Central/
 /AFO-Central/*
 !/AFO-Central/*.py
+!/AFO-Central/Tray.cs
 !/AFO-Central/*.html
 !/AFO-Central/*.css
 !/AFO-Central/*.js

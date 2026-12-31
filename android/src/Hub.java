@@ -82,7 +82,7 @@ class Hub extends NanoHTTPD {
         }
         boolean bundled=uri.matches("/[a-zA-Z0-9._-]+\\.(png|jpg|js|gz)")&&r.getStatus().getRequestStatus()==200;
         if(bundled){
-            String tag="\"afo-4308a-"+uri.substring(1)+"\"";
+            String tag="\"afo-4309a-"+uri.substring(1)+"\"";
             if(tag.equals(s.getHeaders().get("if-none-match"))){
                 try{r.close();}catch(IOException ignored){}
                 r=newFixedLengthResponse(NOT_MODIFIED,null,new ByteArrayInputStream(new byte[0]),0);

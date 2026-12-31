@@ -18,12 +18,12 @@ $banner.Save("$PWD\res\drawable-xhdpi\banner.png",[System.Drawing.Imaging.ImageF
 $g.Dispose();$font.Dispose();$icon.Dispose();$banner.Dispose()
 Invoke-TVTool "$bt\aapt2.exe" compile --dir res -o build/res.zip
 Invoke-TVTool "$bt\aapt2.exe" link -I $sdk --manifest AndroidManifest.xml --java build -o build/base.apk build/res.zip
-Invoke-TVTool "$jdk\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath $sdk -classpath "$bt\core-lambda-stubs.jar" -d build/classes build/app/allforone/tv/R.java Television.java ../android/src/PhoneClient.java
+Invoke-TVTool "$jdk\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath $sdk -classpath "$bt\core-lambda-stubs.jar" -d build/classes build/app/allforone/tv/R.java Television.java ../android/src/PhoneClient.java ../android/src/Guard.java
 Invoke-TVTool "$jdk\jar.exe" cf build/app.jar -C build/classes .
 Invoke-TVTool "$jdk\java.exe" -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib $sdk --output build/dex build/app.jar
 Invoke-TVTool "$jdk\jar.exe" uf build/base.apk -C build/dex classes.dex
 Invoke-TVTool "$bt\zipalign.exe" -f 4 build/base.apk build/aligned.apk
-$apk="../All-for-One-TV-v4.3.8.apk"
+$apk="../All-for-One-TV-v4.3.9.apk"
 Invoke-TVTool "$jdk\java.exe" -jar "$bt\lib\apksigner.jar" sign --ks ../android/signing/test.jks --ks-pass file:../android/signing/test.pass --out $apk build/aligned.apk
 Invoke-TVTool "$jdk\java.exe" -jar "$bt\lib\apksigner.jar" verify $apk
 Get-FileHash $apk

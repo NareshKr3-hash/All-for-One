@@ -29,11 +29,36 @@ function picturePanel(stage,video=null){
   toggle.setAttribute('aria-expanded',String(!panel.hidden))
  })
  toggle.setAttribute('aria-expanded','false')
+ // The same video surface stays attached on rotation, including prebuffered players.
+ const owner=box.closest('dialog')
+ owner?.classList.add('videoView')
+ function fit(){
+  box.classList.remove('cinema')
+  if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{})
+ }
+ function changed(){if(!document.fullscreenElement)fit()}
+ document.addEventListener('fullscreenchange',changed)
  const full=btn(bar,'Full screen',async()=>{
-  try{if(document.fullscreenElement===box)await document.exitFullscreen();else await box.requestFullscreen()}
-  catch{full.textContent='Use system fullscreen'}
+  box.classList.add('cinema')
+  try{await box.requestFullscreen?.()}catch{} // Keep the viewport fallback.
  })
- if(!box.requestFullscreen)full.hidden=true
+ const leave=btn(box,'⤢',fit)
+ leave.className='leaveVideo'
+ leave.setAttribute('aria-label','Exit full screen')
+ const menu=btn(box,'☰',()=>{
+  const shown=box.classList.toggle('videoMenu')
+  menu.setAttribute('aria-expanded',String(shown))
+  menu.textContent=shown?'Back to video':'☰'
+  if(owner)owner.scrollTop=0
+ })
+ menu.className='videoMenuToggle'
+ menu.setAttribute('aria-label','Player controls')
+ menu.setAttribute('aria-expanded','false')
+ function cancel(ev){
+  if(box.classList.contains('cinema')){ev.preventDefault();fit()}
+  else if(menu.offsetWidth&&box.classList.contains('videoMenu')){ev.preventDefault();menu.click()}
+ }
+ owner?.addEventListener('cancel',cancel)
  const line=child(panel,'div','Aspect ratio','pictureLine')
  const value=child(line,'strong','Original')
  const row=child(panel,'div','','pictureRatios')
@@ -82,7 +107,12 @@ function picturePanel(stage,video=null){
  const observer=new MutationObserver(draw)
  observer.observe(stage,{childList:true})
  draw()
- return {bar,draw,position(t){position=t},reset(){range.value=100;ratio='Original';draw()},dispose(){resize?.disconnect();observer.disconnect();video?.removeEventListener('loadedmetadata',draw)}}
+ return {bar,draw,position(t){position=t},reset(){range.value=100;ratio='Original';draw()},dispose(){
+  document.removeEventListener('fullscreenchange',changed)
+  owner?.removeEventListener('cancel',cancel)
+  owner?.classList.remove('videoView')
+  if(stage.parentElement===box)box.replaceWith(stage)
+  resize?.disconnect();observer.disconnect();video?.removeEventListener('loadedmetadata',draw)}}
 }
 
 function autoControl(parent){

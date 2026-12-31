@@ -1,4 +1,4 @@
-# AFO data and privacy · 4.3.8 preview
+# AFO data and privacy · 4.3.9 preview
 
 ## At home
 
@@ -9,6 +9,8 @@ Windows keeps server state under `%LOCALAPPDATA%\AFO-Explorer`. The profile data
 Browsers and embedded players can store cookies, playback information, local lists, themes and settings. Trusted devices can reconnect for up to 90 days. Owner sessions have a one-hour lifetime. Saved player preferences and third-party history may outlast an AFO session.
 
 The host samples local workload information for buffering decisions. The admin console shows available CPU or thermal readings, including battery temperature on Android. AFO stores the Economy preference locally. CPU and thermal readings stay local and are not archived.
+
+The Windows tray player stores its WebView2 profile under `%LOCALAPPDATA%\AFO-Explorer\WebView`, separately from your usual browser. The Windows-hosted interface keeps rotation and automatic switching preferences in local browser storage for the selected profile. Supported embedded playback positions use tab session storage, separated by profile, title and episode. A new tab or another device may require manual seeking.
 
 ## Online features
 
@@ -32,7 +34,7 @@ A server with disk caching enabled stores aggregate minute totals and peak downl
 
 The Network panel uses only server transfer counters. Viewing it makes no request to a speed test service. The total includes incoming provider data and outgoing player delivery.
 
-Loading recommendations requests title-specific artwork from MetaHub. On PC hosts, disable MetaHub under Sources for text-only recommendations. The Android launcher requests only the fixed featured IDs on unmetered networks with Data Saver off. The launcher's Settings switch disables those image requests. The provider sees the requesting host's network address and the requested artwork IDs.
+On Windows hosts, loading recommendations can request video artwork from MetaHub, manga covers from MangaDex and album art from Internet Archive before a search. The host requests covers using title or catalog IDs. Review the corresponding providers under Sources to control those requests. Rotation can bring more covers into view. The Android launcher requests only the fixed featured IDs on unmetered networks with Data Saver off. The launcher's Settings switch disables those image requests. The provider sees the requesting host's network address and the requested artwork IDs.
 
 ## Player delivery
 
