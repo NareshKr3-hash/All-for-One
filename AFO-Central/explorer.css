@@ -494,3 +494,61 @@ body dialog.watchDialog[open]{
 .ex dialog.bookReader #close{position:sticky;top:0;z-index:1;background:var(--tone);color:white;border:1px solid var(--edge)}
 .ex dialog.bookReader h2{font-size:18px;line-height:1.4;margin:8px 0 18px;max-width:calc(100% - 100px)}
 .ex dialog.bookReader img{display:block;width:100%;max-width:780px;height:auto;max-height:none;min-height:50vh;object-fit:contain;margin:0 auto 5px}
+
+#tabs .compactBrand,#tabs [data-x=layout]{display:none}
+.ex #sheet:has(.layoutChoices){width:min(96vw,570px);max-width:96vw;padding:clamp(14px,3vw,24px)}
+#sheet .layoutChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.ex #sheet .layoutChoices button{display:flex;align-items:stretch;flex-direction:column;gap:5px;min-width:0;margin:0;text-align:left;padding:10px;background:#ffffff07;border:1px solid #ffffff20;border-radius:16px;line-height:1.2}
+.ex #sheet .layoutChoices button:is(:hover,.current440){border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,#19141e)}
+.layoutChoices .current440 b:after{content:' ✓';color:var(--gold)}
+.layoutChoices small{font-size:12px;color:var(--dim);letter-spacing:normal}
+.preview440{display:grid;position:relative;grid-template-columns:repeat(4,1fr);grid-template-rows:1.7fr 1fr;aspect-ratio:1.95;gap:4px;padding:8px 8px 8px 24%;border-radius:10px;background:#0c0b13;margin-bottom:3px}
+.preview440:before{content:'';grid-column:1/-1;border-radius:5px;background:radial-gradient(circle at 70% 46%,#ffe793 0 9%,transparent 10%),linear-gradient(128deg,#251931,#97396e,#f98f59)}
+.preview440:after{content:'';position:absolute;inset:8px 80% 8px 6px;background:linear-gradient(#493250 0 14%,transparent 14% 23%,#755abc 23% 34%,transparent 34%),repeating-linear-gradient(0deg,#272339 0 4px,#191426 4px 10px);border-radius:4px}
+.preview440 i{border-radius:4px;background:linear-gradient(140deg,#705698,#382a52)}
+.preview440 i:nth-child(even){background:linear-gradient(140deg,#307382,#28334f)}
+.preview440.Orbit:before{margin:0 6%;box-shadow:0 0 12px #9c5bff}
+.preview440.Orbit i{border-radius:50%;aspect-ratio:1;max-height:28px;align-self:center;justify-self:center;width:75%}
+.preview440.Cinema{grid-template-rows:1fr 1.4fr;padding-left:14%}
+.preview440.Cinema:after{right:89%}
+.preview440.Immersive{grid-template-columns:repeat(2,1fr);grid-template-rows:2.8fr 1fr;padding:5px}
+.preview440.Immersive:after,.preview440.Immersive i:nth-child(n+3){display:none}
+@media(min-width:851px){
+ body.ex[data-view=Cinema]{padding:12px clamp(20px,4vw,88px) 6vh clamp(114px,10vw,178px)!important;background:linear-gradient(160deg,#191421,transparent 65%),var(--paper)!important}
+ body.ex[data-view=Cinema] #tabs{position:fixed;inset:0 auto 0 0;width:88px;flex-direction:column;align-items:center;background:#0e0c15f5;border-right:1px solid var(--edge);z-index:5;padding:20px 0;margin:0;gap:6px;overflow-y:auto}
+ body.ex:is([data-view=Cinema],[data-view=Immersive]) #tabs :is(.compactBrand,[data-x=layout]){display:block}
+ .compactBrand img{width:40px;border-radius:12px;display:block}
+ body.ex[data-view=Cinema] .compactBrand{margin-bottom:18px}
+ body.ex[data-view=Cinema] #tabs button{border:0;width:76px;text-align:center;padding:11px 1px;background:none;line-height:1.5;font-size:12px}
+ body.ex[data-view=Cinema] #tabs button i{font:24px "Segoe UI Symbol";display:block;margin-bottom:2px}
+ body.ex:is([data-view=Cinema],[data-view=Immersive]) #tabs [data-x=profile]{display:none}
+ body.ex[data-view=Cinema] #tabs [data-x=layout]{margin-top:auto}
+ body.ex[data-view=Cinema] #tabs .sel,body.ex[data-view=Immersive] #tabs .sel{background:#ffffff0e;color:var(--gold)}
+ body.ex[data-view=Cinema] .shelf #banner{min-height:clamp(215px,23vh,320px);margin:8px 0 16px;padding:clamp(20px,2.3vw,44px);gap:10px}
+ body.ex[data-view=Cinema] .shelf #banner strong{font-size:clamp(32px,3.6vw,62px)}
+ body.ex[data-view=Cinema] .shelf #banner .backdrop{left:30%}
+ body.ex[data-view=Cinema] #navSlot nav{justify-content:center;padding:0;border-bottom:1px solid var(--edge);gap:18px}
+ body.ex[data-view=Cinema] #navSlot nav button{flex:none;background:none!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0;padding:12px 14px}
+ body.ex[data-view=Cinema] #navSlot nav button:is(.active,[aria-pressed=true]){background:transparent!important;color:var(--gold)!important;border-bottom:3px solid var(--gold)!important}
+ body.ex[data-view=Immersive]{padding:0 4vw 6vh!important;background:var(--paper)!important}
+ body.ex[data-view=Immersive] #tabs{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 0}
+ body.ex[data-view=Immersive] #tabs button{border:0;border-radius:32px;background:none;color:var(--dim);padding:12px clamp(6px,1.35vw,28px)}
+ body.ex[data-view=Immersive] #tabs button i{display:none}
+ body.ex[data-view=Immersive] #tabs .compactBrand{margin-right:auto}
+ body.ex[data-view=Immersive] #tabs [data-x=layout]{margin-left:auto}
+ body.ex[data-view=Immersive] #banner{padding:5vh 4vw;min-height:clamp(365px,55vh,790px);justify-content:flex-end;border:0;border-radius:0;margin:10px -4vw 0;width:calc(100% + 8vw);max-width:none}
+ body.ex[data-view=Immersive] #banner strong{font-size:clamp(48px,6vw,112px);max-width:80%;text-wrap:balance}
+ body.ex[data-view=Immersive] #banner .backdrop{left:0;mask:none}
+ body.ex[data-view=Immersive] #banner:before{background:linear-gradient(0deg,var(--paper),transparent 60%),linear-gradient(90deg,#0a0814cd,transparent 78%)}
+ body.ex[data-view=Immersive] #navSlot nav{justify-content:center}
+ body.ex[data-view=Immersive] #navSlot nav button{flex:none;border-radius:34px;padding:12px clamp(12px,2.7vw,60px);background:#ffffff09}
+}
+body.ex[data-view=Immersive] .pickTrack .ocard.pick433:has(.backdrop){aspect-ratio:16/9;width:max(clamp(220px,24vw,440px),calc((100% + 12px) / var(--slots) - 12px));padding:18px}
+body.ex[data-view=Immersive] .shelf .pick433:has(.backdrop):before{background:linear-gradient(0deg,#05030ce8,transparent 75%)}
+body.ex[data-view=Immersive] .shelf .pick433:has(.backdrop) b{font-size:clamp(16px,1.25vw,25px)}
+@media(max-width:850px){
+ body.ex[data-view=Immersive] #banner{min-height:44vh;justify-content:flex-end;margin:14px -15px 18px;border-radius:0}
+ body.ex[data-view=Immersive] #banner .backdrop{left:0}
+ body.ex[data-view=Cinema] #banner{min-height:198px}
+ .ex #sheet .layoutChoices button{padding:7px}
+}

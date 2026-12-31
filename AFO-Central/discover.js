@@ -9,6 +9,8 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
   b.type='button';b.textContent=label;b.onclick=action
   help.replaceChildren(document.createTextNode(message+' '),b);help.hidden=false
  }
+ const videoSearch=r=>query('channelSongs',r.title.slice(0,100),'Music',undefined,r.artist.slice(0,120))
+ window.AfoMusic?.setVideoSearch?.(r=>input.dataset.only?Promise.resolve({off:true,reason:'local'}):videoSearch(r))
  const catalog=catalogPlayer(area,paired,query,play)
  const labels={Video:'Video',Movie:'Movie',Series:'TV',Music:'Music',Anime:'Anime',Manga:'Manga'}
  const tasks=new Set()
@@ -31,13 +33,20 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
   const timer=setTimeout(()=>c.abort(),ms)
   try{
    const r=await fetch(path,{...options,signal:c.signal})
-   if(!r.ok)throw Error('unavailable')
+   if(!r.ok)throw Object.assign(Error('unavailable'),{status:r.status})
    return options.method==='HEAD'?r:await r.json()
   }finally{clearTimeout(timer);tasks.delete(c)}
  }
- function query(provider,term,kind){
+ function query(provider,term,kind,audioSource,artist){
   const action=provider==='poster'?'art':provider==='episodes'?'episodes':provider==='archive'?'nexus':provider==='peerFile'?'peerFile':'auto'
-  return send(paired?'/tv/search':'/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:provider==='episodes'?'archive':provider==='peerFile'?'peer':provider,action,term,kind})})
+  const read=()=>send(paired?'/tv/search':'/online',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:provider==='episodes'?'archive':provider==='peerFile'?'peer':provider,action,term,kind,audioSource,artist}),priority:['tmdb','dexFeed','dexPages','itunes'].includes(provider)?'high':'auto'})
+  const seq=generation
+  return read().catch(async err=>{
+   if(!paired||generation!==seq||!['tmdb','dexFeed','dexPages'].includes(provider)||err.status&&![502,504].includes(err.status))throw err
+   await new Promise(resolve=>setTimeout(resolve,350))
+   if(generation!==seq)throw err
+   return read()
+  })
  }
  // Resolve only the selected edition. Browsing the shelves requests covers,
  // never chapter pages or audio. The normal search lifecycle cancels stale results.
@@ -91,10 +100,13 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
     icon.textContent='▶'
     button.append(number,text,icon)
     button.setAttribute('aria-label','Listen to '+r.title)
-    button.onclick=()=>play({...r,type:'audio',kind:'Music'})
-    list.append(button)
+    button.onclick=()=>AfoMusic.play(items.map(x=>({...x,artist:x.artist||artist,album:title})),i,paired)
+    const row=document.createElement('div')
+    row.className='music440 albumChoice440'
+    row.append(button);list.append(row)
+    AfoMusic.directSource(row,button,{...r,artist:r.artist||artist},'archive')
    })
-   list.firstElementChild.focus({preventScroll:true})
+   list.querySelector('button').focus({preventScroll:true})
   }catch{
    if(seq!==generation)return
    status.textContent=''
@@ -103,11 +115,24 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
    if(seq===generation)area.removeAttribute('aria-busy')
   }
  }
+ window.afoAdded=async ()=>{
+  clear()
+  const seq=generation
+  status.textContent='Loading discovered videos…'
+  try{
+   const d=await query('discovered','*','All')
+   if(seq!==generation)return
+   status.textContent=d.off?'PeerTube is paused in Sources.':d.rows.length?'Discovered videos':'No additions yet. An admin can scan in Source Discovery.'
+   for(const row of d.rows)if(valid(row.src))card(row,row.provider).onclick=()=>play(row)
+   status.scrollIntoView({block:'center'})
+  }catch{if(seq===generation)status.textContent='Discovery is unavailable on this server.'}
+ }
  go.onclick=()=>search(false)
  async function search(literal){
   clear()
   const raw=input.value.trim(),spec=AfoTitles.parse(raw,kind(),literal)
-  const seq=generation,q=spec.q,k=spec.kind,seen=new Set()
+  const seq=generation,q=spec.q,k=spec.kind,seen=new Set(),tracks=[]
+  if(k==='Music')AfoMusic.addResults([])
   if(spec.display)notice('Showing results for “'+spec.display+'”.','Search “'+raw+'” instead',()=>search(true))
   if(!q){status.textContent='Enter a title.';input.focus();return}
   const current=()=>seq===generation
@@ -125,6 +150,23 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
   const selected=k==='All'?Object.keys(labels).filter(x=>x!=='Video'):[k]
   const jobs=[]
   const only=input.dataset.only
+  if(k==='Music'&&!only)AfoMusic.directory(area,q,()=>query('itunes',q,k),async(title,match,source)=>{
+   if(source==='local'||source==='auto'){
+    const hit=rows.find(r=>r.type==='audio'&&!r.sample&&valid(r.src)&&match(r))
+    if(hit||source==='local')return hit
+   }
+   const fits=r=>valid(r.src)&&['cc0','pdm'].includes(r.license)&&match(r)&&
+    (source==='auto'||source===(r.provider==='Internet Archive'?'archive':'open'))
+   const found=tracks.find(fits)
+   if(found)return found
+   const d=await query('audio',title,'Music',source==='auto'?undefined:source)
+   if(d.off)return {off:true}
+   return d.rows.find(fits)
+  },current,paired,{
+   known:match=>rows.find(r=>r.type==='audio'&&!r.sample&&valid(r.src)&&match(r))||
+    tracks.find(r=>valid(r.src)&&['cc0','pdm'].includes(r.license)&&match(r)),
+   channel:videoSearch
+  })
   const indexed=only?Promise.resolve():catalog.search(spec,k,current,title=>{
    if(current()&&!literal&&!spec.display)notice('Did you mean',title,()=>{
     input.value=title+(spec.year?' '+spec.year:'');input.dispatchEvent(new Event('input'));search(false)
@@ -133,16 +175,25 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
   let failed=0,disabled=0
   status.textContent='Checking available sources…';area.setAttribute('aria-busy','true')
   async function add(r,source){
-   if(!current()||!relevant(r)||!valid(r.src)||!r.title||!matches(r.title)||seen.has(r.src))return
+   if(!current()||!relevant(r)||!valid(r.src)||!r.title||!matches(r.kind==='Music'?AfoTitles.musicText(r):r.title)||seen.has(r.src))return
    if(r.type==='image'&&(!r.pics?.length||r.pics.some(p=>!valid(p.src))))return
    seen.add(r.src)
-   const head=await send((paired?'/tv':'')+r.src,{method:'HEAD'},10000)
-   if(!head.headers.get('content-type')?.startsWith(r.type+'/')||head.headers.get('content-length')==='0')throw Error('invalid')
+   // HEAD on Central can retrieve the first media block. Do not download
+   // sound while browsing a catalog. The audio player checks it on selection.
+   if(r.type!=='audio'){
+    const head=await send((paired?'/tv':'')+r.src,{method:'HEAD'},10000)
+    if(!head.headers.get('content-type')?.startsWith(r.type+'/')||head.headers.get('content-length')==='0')throw Error('invalid')
+   }
    if(!current())return
    const label=labels[r.kind]+' · '+source
+   if(k==='Music'&&r.type==='audio'){
+    tracks.push({...r,artist:r.artist||r.creator||source})
+    if(AfoMusic.addResults(tracks)){status.textContent='';return}
+   }
    catalog.add(r)
    const b=card(r,label)
-   b.onclick=()=>play(r)
+   if(r.type==='video'&&r.kind==='Movie')b.dataset.warm440=r.src
+   b.onclick=()=>r.type==='audio'?AfoMusic.play([r],0,paired):play(r)
    status.textContent=''
   }
   async function group(provider,category,process){
@@ -150,7 +201,7 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
    const d=await query(provider,q,category)
    if(!current())return
    if(d.off){disabled++;return}
-   const jobs=d.rows.filter(x=>matches(x.title||x.name)).slice(0,provider==='peer'||provider==='dex'?3:6).map(process)
+   const jobs=d.rows.filter(x=>matches(category==='Music'?AfoTitles.musicText(x):x.title||x.name)).slice(0,provider==='audio'?24:provider==='peer'||provider==='dex'?3:6).map(process)
    for(const result of await Promise.allSettled(jobs))if(result.status==='rejected')failed++
   }
   for(const category of selected){
@@ -166,6 +217,7 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
    }))
   }
   if(k==='Anime')jobs.push(group('episodes',k,r=>add(r,'Internet Archive')))
+  if(!only&&k==='All')jobs.push(group('discovered','All',r=>add(r,r.provider)))
   if(selected.some(x=>['Movie','Anime','Series'].includes(x)))jobs.push(group('peer',k,async r=>{
    const id=(r.embedPath||'').split('/').pop()
    if(!/^[a-zA-Z0-9-]{10,64}$/.test(id))return
@@ -177,7 +229,7 @@ window.bindDiscover=function({input,go,area,status,kind,reset,card,play,paired=f
   await indexed
   if(!current())return
   area.removeAttribute('aria-busy')
-  if(catalog.has())status.textContent=''
+  if(catalog.has()||tracks.length||area.querySelector('.directory440'))status.textContent=''
   else if(!area.childElementCount)status.textContent=disabled===jobs.length?'Online sources are disabled.':failed?'No playable match verified. Some sources did not respond.':'No playable online matches for “'+q+'”.'
  }
  return async function chapter(ch){
@@ -393,7 +445,7 @@ function catalogPlayer(area,paired,query,play){
   servers.hidden=!names.length
   mirrorMenu()
  }
- new MutationObserver(mirrorMenu).observe(dialog,{attributes:true,attributeFilter:['class','open']})
+ new MutationObserver(()=>{if(dialog.open)AfoMusic.pause();mirrorMenu()}).observe(dialog,{attributes:true,attributeFilter:['class','open']})
  window.addEventListener('resize',mirrorMenu)
  const clearFrame=()=>{
   servers.hidden=true;servers.replaceChildren();delete servers.dataset.key
@@ -418,6 +470,8 @@ function catalogPlayer(area,paired,query,play){
   servers.after(tools)
   const toggle=el(tools,'button')
   toggle.type='button'
+  const retry=el(tools,'button','Retry source')
+  retry.type='button';retry.onclick=()=>{tried.clear();start(server)}
   const next=el(tools,'button','Next server →')
   next.type='button'
   const time=el(tools,'span','','watchPosition')
@@ -513,7 +567,7 @@ function catalogPlayer(area,paired,query,play){
    f.onload=()=>{
     if(f!==frame||!current||current.failed||current.loaded)return
     current.loaded=true
-    if(!current.playing)note.textContent=promptFor(server)||'Press Play if the video does not start.'
+    if(!current.playing)note.textContent=promptFor(server)||'Press Play to start. If the player blocks embedded playback, choose Next server.'
    }
    f.onerror=()=>{if(frame===f)fail()}
    f.src=url
@@ -628,8 +682,14 @@ function catalogPlayer(area,paired,query,play){
    picker('Season',season)
    syncEpisode=picker('Episode',episode)
   }
-  open(row.title,tag(),()=>{recovery?.stop();recovery=null;clearFrame();attempt=null})
+  let retryTools
+  open(row.title,tag(),()=>{retryTools?.remove();recovery?.stop();recovery=null;clearFrame();attempt=null})
   if(browserMenu)recovery=browserSession(row,id,()=>[s,e])
+  else{
+   retryTools=el(controls.parentNode,'div','','watchRecovery');servers.after(retryTools)
+   const retry=el(retryTools,'button','Retry source')
+   retry.type='button';retry.onclick=()=>attempt(activeIndex)
+  }
   attempt=index=>{
    clearFrame()
    activeIndex=index
@@ -646,7 +706,7 @@ function catalogPlayer(area,paired,query,play){
    f.onload=()=>{
     if(frame!==f)return
     if(index===1)moonMessage('afo:moon-query')
-    if(note.textContent)note.textContent='If the video doesn’t start, tap Play or switch sources.'
+    if(note.textContent)note.textContent='Tap Play to start. If the player blocks embedded playback, switch sources.'
    }
    f.onerror=()=>{if(frame===f){if(!index)attempt(1);else note.textContent='This player could not load.'}}
    timer=setTimeout(()=>{if(frame===f&&note.textContent.startsWith('Checking')){if(!index)attempt(1);else note.textContent='This player is taking longer than expected.'}},12000)
@@ -892,7 +952,11 @@ function catalogPlayer(area,paired,query,play){
    const start=el(body,'button','▶  Play','primary watchNow')
    start.setAttribute('aria-label','Play '+row.title+' ('+row.year+')')
    const numbers=()=>[Number(season?.value||1),Number(episode?.value||1)]
-   const refresh=()=>{message.textContent=match(row,...numbers())?'Direct stream available':'2 players · checked on Play'}
+   const refresh=()=>{
+    const directMovie=match(row,...numbers())
+    message.textContent=directMovie?'Direct stream available':'2 players · checked on Play'
+    if(!row.tv&&directMovie)start.dataset.warm440=directMovie.src
+   }
    card.updateDirect=refresh
    function select(label){
     const wrap=el(picks,'label',label)

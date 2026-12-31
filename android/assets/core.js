@@ -135,7 +135,7 @@ function edit(card,r){
  kind.value=r.kind
  field('year','Year',r.year)
  let art=r.art||'',about=r.about||''
- if(r.type==='audio'){field('artist','Artist',r.artist);field('album','Album',r.album)}
+ if(r.type==='audio'){field('artist','Artist',r.artist);field('album','Album',r.album);field('genre','Genre',r.genre);field('language','Language',r.language)}
  else{
   field('season','Season',r.season||1,'number');field('episode','Episode',r.episode||1,'number')
   const toggle=()=>values.season.hidden=values.episode.hidden=kind.value==='Movie'

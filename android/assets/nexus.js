@@ -5,6 +5,8 @@ let priorMode='Home',category='All',liveSeq=0,liveReady=false,currentSearch=null
 function modeOf(k){return k==='Manga'?'image':k==='Music'?'audio':'video'}
 function nexusView(){
  const root=$('internet')
+ AfoMusic.context('android-'+(window.profile320?.id()||profile||'guest'))
+ $('phoneMusic440')?.remove()
  root.hidden=!liveReady||!['Home','Watch','Listen','Read'].includes(filter)
  if(root.hidden){discard250();return}
  if(filter==='Home'&&priorMode!=='Home'){category='All';resetLive()}
@@ -18,6 +20,36 @@ function nexusView(){
   tab.dataset.kind=k;tab.setAttribute('aria-pressed',String(category===k))
  }
  $('internetFind').placeholder=examples[category]
+ if(category==='Music'&&!currentSearch){
+  const node=make('section');node.id='phoneMusic440';node.className='music440'
+  $('tips260').after(node)
+  const banner=make('div');banner.className='station440';banner.innerHTML=AfoMusic.skyline('song440')+'<small>ALL FOR ONE　 /　 MUSIC</small><strong>On repeat</strong>'
+  node.append(banner)
+  const search=t=>{$('internetFind').value=t;searchAcross(t,'Music')}
+  const display=enabled=>AfoMusic.mount(node,{canLink:()=>!device270(),songs:[...items,...centralRows280].filter(r=>r.src&&!r.demo&&!r.sample&&r.type==='audio'),
+   albums:!enabled||device270()||online290()?[]:AfoMusic.collections.map(r=>({...r,cover:'https://archive.org/services/img/'+r.id})),search,
+   choose:async r=>{
+    if(device270()||online290())return
+    const token=++resolving
+    const notice=child(node,'p','Loading tracks…')
+    try{
+     const tracks=await api('album440',{id:r.id})
+     if(!node.isConnected||device270()||online290()||token!==resolving)return
+     if(!tracks.length)throw Error()
+     notice.remove();node.querySelector('.songs440')?.remove()
+     const chooser=child(node,'div','','songs440')
+     child(chooser,'h3',r.title)
+     for(const [i,x] of tracks.entries()){
+      const row=child(chooser,'div','','music440 albumChoice440')
+      const pick=btn(row,'▶ '+x.title,()=>AfoMusic.play(tracks,i))
+      AfoMusic.directSource(row,pick,{...x,artist:x.artist||r.artist},'archive',()=>!device270())
+     }
+     chooser.scrollIntoView({block:'start'})
+    }catch{notice.textContent='Tracks unavailable. Try another album.'}
+   }})
+  if(device270()||online290())display(false)
+  else api('album440',{}).then(v=>{if(node.isConnected)display(v.enabled)}).catch(()=>{if(node.isConnected)display(false)})
+ }
  if(!currentSearch){$('liveStatus').textContent='';loadPicks()}
 }
 function resetLive(){
@@ -116,6 +148,10 @@ const broadType=r=>['Podcast','Artist'].includes(r.kind)?'Music':r.kind||(r.type
 const tagFor=r=>[typeNames[r.kind]||r.kind||typeNames[broadType(r)],r.channel,r.year].filter(Boolean).join(' · ')
 const {typoCount,seeds:spellingSeeds,key:spellingKey}=AfoTitles
 const learnedTitles=new Set()
+function scoped440(k=category){
+ const rows=[...centralRows280,...items,...list(),...history260()].filter(x=>k==='All'||broadType(x)===k)
+ return AfoTitles.pool(k,rows.flatMap(x=>broadType(x)==='Music'?[x.title,x.artist,x.album,x.genre,x.language]:[x.title]))
+}
 function titles260(more=[]){
  let cached=[]
  try{cached=JSON.parse(localStorage.getItem('afo2.titles')||'[]').filter(x=>x.until>Date.now()).map(x=>x.title)}catch{}
@@ -315,6 +351,18 @@ function loadPicks(){
   ['Anime','Morevna · Episode 3','Morevna','morevna-ep3'],
   ['Manga','Hokusai manga','Hokusai','hokusaimangav4katsa']
  ]
+ if(category==='All'){
+  const extra=child(wrap,'div','','pickLine')
+  btn(extra,'Discovered videos',async()=>{
+   try{
+    const rows=await api('additions',{})
+    if(!extra.isConnected||device270())return
+    extra.replaceChildren()
+    if(!rows.length)extra.textContent='No additions yet. An admin can scan in Source Discovery.'
+    for(const r of rows)btn(extra,'▶ '+r.provider+' · '+r.title,()=>openItem({...r,type:'video',resolved:true,external:true}))
+   }catch{extra.textContent='Could not load discovered sources.'}
+  })
+ }
  const list=picks.filter(([kind])=>category==='All'||category===kind)
  if(!list.length||!['all','partners'].includes($('pool').value))return
  child(wrap,'small','Try a title')
@@ -382,6 +430,7 @@ function showDirect(session){
  for(const el of session.catalog.querySelectorAll('.inside'))el.updateSources()
 }
 async function searchAcross(raw,kind,discover=false,literal=false,refresh=false){
+ if(raw.trim())$('phoneMusic440')?.remove()
  const offline=device270()
  const scope=offline?'index':discover?'all':$('pool').value
  const term=raw.trim()
@@ -393,7 +442,7 @@ async function searchAcross(raw,kind,discover=false,literal=false,refresh=false)
  input.value=term
  const spelling=$(discover?'discoverSpelling':'spelling')
  const originalKind=kind
- const spec=AfoTitles.parse(term,kind,literal,offline?titles260():[...spellingSeeds,...learnedTitles])
+ const spec=AfoTitles.parse(term,kind,literal,kind==='All'?(offline?titles260():[...spellingSeeds,...learnedTitles]):scoped440(kind))
  const query=spec.q,proposed=spec.display
  kind=spec.kind
  const rerun=(s,exact)=>searchAcross(s,originalKind,discover,exact)
@@ -403,10 +452,10 @@ async function searchAcross(raw,kind,discover=false,literal=false,refresh=false)
  const catalog=$(discover?'results':'titleResults'),area=$(discover?'matches':'internetResults')
  const status=$(discover?'message':'liveStatus')
  catalog.replaceChildren();catalog.hidden=false;area.replaceChildren()
- const hits=centralRows280.filter(x=>searchKey(x.title).includes(searchKey(query))).concat(localHits(query,false))
+ const hits=centralRows280.filter(x=>searchKey(broadType(x)==='Music'?AfoTitles.musicText(x):x.title).includes(searchKey(query))).concat(localHits(query,false))
  const compact=searchKey(query)
  if(compact)for(const row of items){
-  if(!hits.includes(row)&&searchKey(row.title).includes(compact))hits.push(row)
+  if(!hits.includes(row)&&searchKey(broadType(row)==='Music'?AfoTitles.musicText(row):row.title).includes(compact))hits.push(row)
  }
  const fold=child(area,'details','','otherTitles')
  fold.hidden=true
@@ -423,6 +472,19 @@ async function searchAcross(raw,kind,discover=false,literal=false,refresh=false)
  showDirect(session)
  if(offline||session.direct.some(x=>x.provider==='AFO Central'&&searchKey(x.title)===searchKey(query))){session.busy.clear();catalog.hidden=true;showDirect(session);return}
  if(localOnly)return
+ if(local&&kind==='Music'&&scope==='all'&&$('autoopen').checked){
+  AfoMusic.directory(area,query,()=>api('auto',{provider:'itunes',kind,term:query}),async(title,match,source)=>{
+   if(source==='auto'||source==='local'){
+    const hit=[...items,...centralRows280].find(r=>r.type==='audio'&&!r.demo&&!r.sample&&match(r))
+    if(hit||source==='local')return hit
+   }
+   if(device270()||!$('autoopen').checked)return {off:true}
+   const data=await api('auto',{provider:'audio',kind,term:title})
+   if(data.off)return {off:true}
+   const recording=publisherRows('audio',data.rows,title,kind).map(r=>({...r,src:r.url})).find(match)
+   if(recording&&(centralPath290(recording.src)||await allowMedia(recording.src)))return recording
+  },valid,false,{providers:online290()?['online']:['open'],canLink:()=>!device270()&&$('autoopen').checked})
+ }
  session.auto=(force=false)=>AutoPlay.search(session,kind,scope,refresh||force,valid)
  session.auto()
  const note=child(catalog,'p','Looking up titles…','sub');if(scope==='index')catalog.hidden=true
@@ -460,7 +522,7 @@ async function searchAcross(raw,kind,discover=false,literal=false,refresh=false)
    if(!cards.has(r))cards.set(r,renderDetails(group,r,session))
    ;(i<top?group:extra).append(cards.get(r))
   })
-  if(!pending&&!literal&&!proposed)spellingNotice(spelling,term,suggestionFor(term,ranked.map(x=>x.title)),rerun,false)
+  if(!pending&&!literal&&!proposed)spellingNotice(spelling,term,AfoTitles.suggest(term,[...ranked.map(x=>x.title),...scoped440(kind)]),rerun,false)
  }
  for(const type of catalogs){
   const key='catalog140:'+type+':'+normalized(query)
@@ -719,16 +781,16 @@ function publisherRows(key,rows,query,kind){
   const title=String(x.name||x.title||'').slice(0,180)
   const clean=title.replace(/^(?:Fondation Blender|Blender Foundation|Blender Studio)\s*[-:–—]\s*/i,'')
   const t=searchKey(clean).replace(/[|·–—]/g,'')
-  if(!q||!t.includes(q))continue
+  if(!q||!(key==='audio'?searchKey(AfoTitles.musicText(x)):t).includes(q))continue
   if(key==='audio'||key==='prints'){
    if(online290()&&['cc0','pdm'].includes(x.license)&&centralPath290(x.src)){
-    result.push({title,url:x.src,credit:[x.creator,x.license.toUpperCase(),'via Central'].filter(Boolean).join(' · '),type:key==='audio'?'Recording':'Single print'});continue
+    result.push({title,artist:x.creator,album:x.album,url:x.src,credit:[x.creator,x.license.toUpperCase(),'via Central'].filter(Boolean).join(' · '),type:key==='audio'?'Recording':'Single print'});continue
    }
    if(!['cc0','pdm'].includes(x.license)||key==='prints'&&!t.includes('manga'))continue
    let u
    try{u=new URL(x.url)}catch{continue}
    if(u.protocol!=='https:'||u.port||u.username||u.password||!/(^|\.)(wikimedia\.org|rawpixel\.com|metmuseum\.org|jamendo\.com|freesound\.org|musopen\.org|archive\.org|europeana\.eu)$/i.test(u.hostname))continue
-   result.push({title,url:u.href,credit:[x.creator,x.license.toUpperCase(),u.hostname].filter(Boolean).join(' · '),type:key==='audio'?'Recording':'Single print'})
+   result.push({title,artist:x.creator,album:x.album,url:u.href,credit:[x.creator,x.license.toUpperCase(),u.hostname].filter(Boolean).join(' · '),type:key==='audio'?'Recording':'Single print'})
    continue
   }
   if(!t.startsWith(q)||!(x.duration>=300)||/\b(?:reaction|review|trailer|recap|analysis|gameplay|teaser|reaccion|podcast|versus|odyssey|burning blood|interview|explained|critica|débat|crítica)\b/i.test(title))continue
@@ -1119,7 +1181,7 @@ const AutoPlay=(()=>{
    child(el,'span',row.credit,'sub')
    if(row.episode)list.insertBefore(el,list.querySelector('.publisherHit'))
    const action=row.type==='Recording'?'Listen':row.type==='Single print'?'View print':'Play'
-   btn(el,action,()=>publisherPlayer(row,name),true)
+   btn(el,action,()=>row.type==='Recording'?AfoMusic.play([{...row,src:row.url}]):publisherPlayer(row,name),true)
    const kinds=row.type==='Recording'?['Music']:row.type==='Single print'?['Manga']:kind==='All'?(row.episode?['Anime','Series']:['Movie']):[kind]
    session.releaseMatches.push({element:el,kinds,embed:true})
   }
@@ -1330,7 +1392,7 @@ function home260(){
   const q=input.value.trim()
   if(device270())return
   if(q.length<2||document.activeElement!==input)return
-  for(const {title,cost} of rank260(q,[],true).slice(0,4)){
+  for(const {title,cost} of AfoTitles.rank(q,scoped440(),true).slice(0,4)){
    const b=btn(box,title,()=>searchAcross(title,category,false,true))
    child(b,'small',cost>0&&cost<5?'Correction':'↗')
   }
@@ -1414,7 +1476,7 @@ async function centralLoad280(op='list'){
   const valid=p=>/^\/central\/[a-f0-9]{32}$/.test(p)
   centralRows280=(result.rows||[]).filter(x=>valid(x.src)&&['Series','Anime','Movie','Manga','Music'].includes(x.kind)&&
    !x.sample&&x.type===modeOf(x.kind)&&typeof x.title==='string'&&(x.type!=='image'||x.pics?.length&&x.pics.every(p=>valid(p.src))))
-   .map(x=>({title:x.title,kind:x.kind,type:x.type,src:x.src,sample:!!x.sample,provider:'AFO Central',
+   .map(x=>({title:x.title,artist:x.artist,album:x.album,genre:x.genre,language:x.language,kind:x.kind,type:x.type,src:x.src,sample:!!x.sample,provider:'AFO Central',
      pics:x.type==='image'?x.pics.map(p=>({src:p.src})):undefined}))
   centralName280=result.name||''
   status.textContent=centralName280?centralName280+' · '+centralRows280.length+' titles':'Pair a computer'
@@ -1457,3 +1519,6 @@ const icons330=['M3 10l9-7 9 7v11h-6v-7H9v7H3z','M4 4v16M9 4v16M14 5l5 15','M20 
 document.querySelectorAll('header nav button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="'+icons330[i]+'"/></svg>'))
 const route330=document.querySelector('#route290')
 if(route330)document.querySelector('#centralPanel').appendChild(route330)
+
+$('search').classList.add('suggest440')
+AfoTitles.tips($('query'),()=>$('kind').value,k=>scoped440(k),()=>{ $('search').querySelector('button').click() })

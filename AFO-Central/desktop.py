@@ -158,6 +158,11 @@ if __name__=='__main__':
         import ssl
         ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         assert (root/'art.png').is_file() and (root/'admin.js').is_file()
+        from source_discovery import catalog
+        from tinytag import TinyTag
+        assert len(catalog())>=2
+        for asset in ['worker.min.js','tesseract-core-lstm.wasm.js','tesseract.min.js','eng.traineddata.gz','reader440.js','music440.js','experience440.css']:
+            assert (root/asset).stat().st_size>0,asset
         (central.STATE/'buildcheck.json').write_text(json.dumps(central.Library(central.STATE/'Library').index()))
         sys.exit()
     if '--background' in sys.argv:sign_in();sys.exit()

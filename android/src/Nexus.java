@@ -71,7 +71,7 @@ final class Nexus {
         if(range!=null&&(!request.matches()||range.equals("bytes=-")))throw new IOException("range");
         int retries=0;
         for(int attempt=0;attempt<7;attempt++){
-            if(!"https".equals(url.getProtocol())||Guard.blocked(url.getHost())||!trusted(url.getHost())||url.getUserInfo()!=null||
+            if(!"https".equals(url.getProtocol())||Guard.blocked(url.getHost())||!(trusted(url.getHost())||SourceDiscovery.valid(src)&&url.toString().equals(src))||url.getUserInfo()!=null||
                 (url.getPort()!=-1&&url.getPort()!=443))throw new IOException("origin");
             HttpURLConnection c=(HttpURLConnection)url.openConnection();
             boolean handedOff=false;
@@ -79,7 +79,7 @@ final class Nexus {
                 c.setInstanceFollowRedirects(false);c.setUseCaches(false);
                 boolean quick=racing||(row.provider.equals(Collections130.SHOWS)&&row.urls!=null&&row.urls.length>1&&src.equals(row.urls[0]));
                 c.setConnectTimeout(quick?5500:12000);c.setReadTimeout(quick?8000:20000);
-                c.setRequestProperty("User-Agent","AllForOneAndroid/4.3.9 (personal media reader)");
+                c.setRequestProperty("User-Agent","AllForOneAndroid/4.4.0 (personal media reader)");
                 c.setRequestProperty("Accept-Encoding","identity");
                 if(range!=null)c.setRequestProperty("Range",range);
                 int code=c.getResponseCode();
@@ -91,6 +91,7 @@ final class Nexus {
                     continue;
                 }
                 if(code>=300&&code<400&&c.getHeaderField("Location")!=null){
+                    if(SourceDiscovery.valid(src))throw new IOException("redirect");
                     url=new URL(url,c.getHeaderField("Location"));continue;
                 }
                 if(code==416)throw new IOException("range");

@@ -63,7 +63,7 @@ function art(i,large=false){
  const [,kind,,id]=picks[i]
  const type=id?(kind==='Manga'?'manga':'album'):(large?'backdrop':'poster')
  const path=(guest?'/tv':'')+'/covers/'+type+'/'+(id||covers[i])+'?v='+revision433
- return '<span class="illustration actual '+type+'"><img decoding="async" loading="'+(large?'eager':'lazy')+'" alt="" src="'+path+'"></span>'
+ return '<span class="illustration actual '+type+'"><img decoding="async" fetchpriority="low" loading="'+(large?'eager':'lazy')+'" alt="" src="'+path+'"></span>'
 }
 document.addEventListener('error',e=>{if(e.target.matches?.('.actual img'))e.target.remove()},true)
 const B=(k,t,cl='')=>'<button data-x="'+k+'" class="x '+cl+'">'+t+'</button>'
@@ -87,7 +87,7 @@ if(!guest){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.afoLinks.refresh(connectionCard)})
 }
 document.body.append(dialog)
-root.prepend(rail);root.append(tabs)
+root.prepend(rail,tabs)
 const api=async data=>guest?post('viewer',data):fetch('/viewer',{keepalive:true,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,provider:viewer.session||''})})
 const userKey=()=>location.origin+'-afo-'+(viewer.id||'guest')
 let viewer={},area='Home',pos=0,localFiles=[],activeKind='All',featured=0
@@ -116,7 +116,7 @@ function deck(ids,limit,offset=0){
 const recommended=section=>section.ids.filter(i=>i!==featured&&(activeKind==='All'||picks[i][1]===activeKind))
 function pickContents(i){
  const [title,kind,subtitle]=picks[i]
- return art(i)+'<b>'+esc(title)+'</b>'+(kind==='Music'?'<small>'+esc(subtitle)+'</small>':'')
+ return art(i,document.body.dataset.view==='Immersive'&&['Movie','Series','Anime'].includes(kind))+'<b>'+esc(title)+'</b>'+(kind==='Music'?'<small>'+esc(subtitle)+'</small>':'')
 }
 const pickClass=i=>'ocard pick433'+(picks[i][1]==='Music'?' albumPick':'')
 function showRotation(section){
@@ -266,8 +266,8 @@ function style(){document.body.classList.add('ex');document.body.dataset.view=ge
 function popup(s){dialog.innerHTML=s+(s.includes('id=pass')?'':' '+B('dismiss','Close'));if(!dialog.open)dialog.showModal()}
 function sources(){
  let s=get('sources')
- rail.innerHTML=brand+['Home','Discover','My List','Watch History'].map((x,i)=>B('area'+i,'<i>'+['⌂','⌕','♡','◷','▤'][i]+'</i>'+x,area===x?'sel':'')).join('')+'<small>My sources</small>'+B('area4','<i>▰</i>Local Library')+B('archive','<i>▥</i>Internet Archive')+B('dex','<i>▱</i>MangaDex')+s.map((r,i)=>B('site'+i,'<i>↗</i>'+esc(r.name))).join('')+B('add','＋ Add Source','add')+B('sources','Manage sources')+B('layout','Layout · '+document.body.dataset.view,'last')+B('admin','Server console')
- tabs.innerHTML=['Home','Library','Discover','Sources','Profile'].map((x,i)=>B(['area0','area4','area1','sources','profile'][i],'<i>'+['⌂','▤','⌕','▰','♙'][i]+'</i>'+x)).join('')
+ rail.innerHTML=brand+['Home','Discover','My List','Watch History'].map((x,i)=>B('area'+i,'<i>'+['⌂','⌕','♡','◷','▤'][i]+'</i>'+x,area===x?'sel':'')).join('')+'<small>My sources</small>'+B('area4','<i>▰</i>Local Library')+B('archive','<i>▥</i>Internet Archive')+B('dex','<i>▱</i>MangaDex')+B('added','<i>✧</i>Discovered')+s.map((r,i)=>B('site'+i,'<i>↗</i>'+esc(r.name))).join('')+B('add','＋ Add Source','add')+B('sources','Manage sources')+B('layout','Layout · '+document.body.dataset.view,'last')+B('admin','Server console')
+ tabs.innerHTML='<span class="compactBrand"><img alt="All for One" src="/helmet.png"></span>'+['Home','Library','Discover','Sources','Profile','Layout'].map((x,i)=>B(['area0','area4','area1','sources','profile','layout'][i],'<i aria-hidden="true">'+['⌂','▤','⌕','▰','♙','◫'][i]+'</i>'+x,area===['Home','Local library','Discover'][i]?'sel':'')).join('')
 }
 // The playback rail uses the active viewer's saved titles and local videos.
 window.afoShelf=name=>{
@@ -283,6 +283,63 @@ window.afoShelf=name=>{
   return {title,kind,year:String(year),tv:kind!=='Movie',id:covers[i],poster:poster(i)}
  })
 }
+// One focus target per viewer. Never load a third-party frame speculatively.
+let smartTimer440,smartTask440,smartLast440='',smartAt440=0
+function smartAllowed440(){
+ const c=navigator.connection
+ if(document.hidden||c?.saveData||!get('smart440',true)||root.inert||q('.watchDialog[open]')||
+   Array.from(document.querySelectorAll('audio,video')).some(v=>!v.paused&&!v.ended))return false
+ if(!guest)return true // Central checks its own Wi-Fi and Windows cost profile.
+ return window.afoUnmeteredUntil440>Date.now()&&paired
+}
+function smartReset440(){
+ clearTimeout(smartTimer440)
+ smartTask440?.abort()
+ smartLast440=''
+}
+function smartPost440(term){
+ if(!smartAllowed440()||smartTask440||!term)return
+ const key=userKey()+'|'+term
+ if(smartLast440===key&&Date.now()-smartAt440<20000)return
+ const task=smartTask440=new AbortController()
+ const timeout=setTimeout(()=>task.abort(),10000)
+ fetch(guest?'/tv/search':'/online',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({action:'smart440',provider:'movie',term}),signal:task.signal})
+ .then(r=>r.ok?r.json():null).then(r=>{
+  if(r?.prepared&&!task.signal.aborted){smartLast440=key;smartAt440=Date.now()}
+ }).catch(()=>{}).finally(()=>{clearTimeout(timeout);if(smartTask440===task)smartTask440=null})
+}
+function smartTarget440(node){
+ const n=node.dataset.x?.match(/^(?:pick|play)(\d+)$/)?.[1]
+ if(n===undefined)return node.dataset.warm440
+ const [name,kind]=picks[n]||[]
+ if(kind!=='Movie')return
+ const local=rows.find(r=>!r.sample&&r.type==='video'&&r.kind===kind&&r.title.toLowerCase()===name.toLowerCase())
+ return local?.src||covers[n]
+}
+for(const event of ['pointerover','focusin','pointerdown']){
+ document.addEventListener(event,e=>{
+  const b=e.target.closest('[data-x],[data-warm440]')
+  if(!b||b.contains(e.relatedTarget)||!smartAllowed440())return
+  const term=smartTarget440(b)
+  if(!term)return
+  clearTimeout(smartTimer440)
+  // Touch scroll is not a selection. A tap is handled by the click below.
+  if(e.pointerType==='touch')return
+  smartTimer440=setTimeout(()=>{
+   if(b.isConnected&&(b.matches(':hover')||b.contains(document.activeElement)))smartPost440(term)
+  },event==='pointerdown'?0:420)
+ })
+}
+for(const event of ['pointerout','focusout'])document.addEventListener(event,e=>{
+ const b=e.target.closest('[data-x],[data-warm440]')
+ if(b&&!b.contains(e.relatedTarget))clearTimeout(smartTimer440)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)smartReset440()})
+window.addEventListener('pagehide',smartReset440)
+navigator.connection?.addEventListener('change',smartReset440)
+
+
 function lookup(i){
  const [title,k,detail,id]=picks[i]
  area='Discover'
@@ -298,14 +355,25 @@ function hero(i){
  const [t,k,y]=picks[i],r=rows.find(x=>!x.sample&&x.title.toLowerCase()===t.toLowerCase()&&x.kind===k)
  featured=i
  const action=k==='Manga'?(r?'Read':'View chapters'):k==='Music'?(r?'Listen':'View tracks'):r?'▶ Play':'⌕ Find title'
- h.innerHTML=art(i,true)+'<small>'+k.toUpperCase()+'　•　'+esc(y)+'</small><strong>'+esc(t)+'</strong><div class="orow">'+B('play'+i,action,'primary')+B('like'+i,get('list').includes(i)?'✓ Saved':'＋ My List')+B('prev','‹','push')+B('next','›')+'</div>'
+ h.innerHTML=(k==='Music'?AfoMusic.skyline('station440'):art(i,true))+'<small>'+k.toUpperCase()+'　•　'+esc(y)+'</small><strong>'+esc(t)+'</strong><div class="orow">'+B('play'+i,action,'primary')+B('like'+i,get('list').includes(i)?'✓ Saved':'＋ My List')+B('prev','‹','push')+B('next','›')+'</div>'
 }
-function draw(){
- if(guest&&root.hidden)return
+const musicAlbums=allPicks.filter(i=>picks[i][1]==='Music').map(i=>{
+  const [title,,artist,id]=picks[i]
+  return {title,artist,index:i,genre:AfoMusic.collections.find(x=>x.id===id)?.genre,cover:(guest?'/tv':'')+'/covers/album/'+id+'?v='+revision433}
+ })
+ bar.classList.add('suggest440')
+ AfoTitles.tips(input,()=>guest?selectedKind:tab,k=>[
+  ...picks.filter(p=>k==='All'||p[1]===k).flatMap(p=>p[1]==='Music'?[p[0],p[2]]:[p[0]]),
+  ...rows.filter(r=>!r.sample&&(k==='All'||r.kind===k)).flatMap(r=>[r.title,r.artist,r.album,r.genre,r.language])
+ ],()=>{input.dispatchEvent(new Event('input'));go.click()})
+ function draw(){
+ if(guest&&root.hidden){AfoMusic.close();return}
  style();sources()
  if(activeKind!==(guest?selectedKind:tab)){pos=0;for(const section of sections)section.offset=0}
  activeKind=guest?selectedKind:tab
  const list=get('list'),term=input.value.trim(),cat=activeKind
+ AfoMusic.context(userKey())
+ if(!input.dataset.only)input.placeholder=cat==='Music'?(innerWidth<600?'Song, artist or genre':'Song, artist, album, genre or language'):cat==='All'?'Search all titles':'Search '+(cat==='Series'?'TV':cat)
  const rec=area==='My List'?allPicks.filter(i=>list.includes(i)&&(cat==='All'||picks[i][1]===cat)):heroIds()
  const past=get('history').filter(v=>(area==='Watch History'||v.pos>0)&&rows.some(x=>x.src===v.src))
  const browse=!term&&area!=='Local library'
@@ -315,10 +383,15 @@ function draw(){
  home.innerHTML=(shelf?'<div class="ohero" id="banner"></div>':'')+'<div id="navSlot"></div>'
  by('navSlot').append(nav)
  if(shelf)hero(rec[pos%rec.length])
- if(browse&&past.length&&['Home','Watch History'].includes(area)){
+ if(cat==='Music'&&['Home','Discover'].includes(area)){
+  const node=document.createElement('div');node.className='music440';home.append(node)
+  AfoMusic.mount(node,{term,songs:rows.filter(r=>!r.sample&&r.kind==='Music'),albums:musicAlbums,paired:guest,choose:r=>lookup(r.index),
+   search:t=>{input.value=t;input.dispatchEvent(new Event('input'));go.click()}})
+ }
+ if(browse&&(cat!=='Music'||area==='Watch History')&&past.length&&['Home','Watch History'].includes(area)){
  home.insertAdjacentHTML('beforeend','<h2>'+(area==='Home'?'Continue Watching':'Watch History')+'</h2><div class="ogrid">'+past.map((v,i)=>B('resume'+get('history').findIndex(x=>x.src===v.src),art(picks.findIndex(x=>x[0]===v.title),true)+'<b>'+esc(v.title)+'</b><span class="meter"><i style="width:'+v.percent+'%"></i></span>','ocard')).join('')+'</div>')
  }
- if(shelf){
+ if(shelf&&cat!=='Music'){
   for(const section of sections)if(recommended(section).length)appendShelf(section)
   wakeShelves()
  }else if(browse&&area==='My List'){
@@ -329,8 +402,8 @@ function draw(){
  const matches=AfoTitles.library(term,cat)
  const visible=rows.filter(x=>(cat==='All'||cat===x.kind)&&matches(x))
  ;[...grid.children].forEach((b,i)=>b.hidden=!!visible[i]?.sample&&area!=='Local library')
- libraryTitle.hidden=grid.hidden=![...grid.children].some(b=>!b.hidden)
- if(!guest)by('state').hidden=!term
+ libraryTitle.hidden=grid.hidden=!!home.querySelector('.music440')||![...grid.children].some(b=>!b.hidden)
+ if(!guest)by('state').hidden=!term||cat==='Music'
 }
 let writes=Promise.resolve(),lastSave=''
 function record(r,position,duration,force){
@@ -349,6 +422,10 @@ function record(r,position,duration,force){
 }
 window.viewerPos=src=>get('history').find(v=>v.src===src)?.pos||0
 window.trackExplorer=(src,p,d,force=false)=>record(rows.find(x=>x.src===src),p,d,force)
+window.afoFullMusic=(r,pos)=>{
+ if(guest)load({title:r.title,type:'audio',paths:['/tv'+r.src],pos})
+ else show({...r,type:'audio',resume440:pos})
+}
 function openRow(r){
  const p=get('history').find(v=>v.src===r.src)?.pos||0
  if(guest)load({title:r.title,type:r.type,paths:(r.pics||[r]).map(x=>'/tv'+x.src),pos:p})
@@ -361,8 +438,11 @@ async function choose(){
  const res=await api({term:'list'})
  if(!res.ok)return
  const data=await res.json()
- popup('<h2>Profiles</h2><p>'+(data.profiles.length?'Choose who is watching.':'Create your first viewer profile to save watch history and progress.')+'</p><div class="people433">'+data.profiles.map(x=>B('user'+x.id,esc(x.name)+(x.locked?' · Private · PIN':' · Public'),x.locked?'locked433':'')).join('')+'</div><p>'+B('newProfile','＋ Create profile','primary')+'</p>'+B('area3','Watch history')+B('guest','Guest')+B('layout','Layout')+B('admin','Admin')+'<p id=err role=alert></p>')
+ popup('<h2>Profiles</h2><p>'+(data.profiles.length?'Choose who is watching.':'Create your first viewer profile to save watch history and progress.')+'</p><div class="people433">'+data.profiles.map(x=>B('user'+x.id,esc(x.name)+(x.locked?' · Private · PIN':' · Public'),x.locked?'locked433':'')).join('')+'</div><p>'+B('newProfile','＋ Create profile','primary')+'</p>'+B('area3','Watch history')+B('guest','Guest')+B('layout','Layout')+'<label><input type="checkbox" id="smart440" '+(get('smart440',true)?'checked':'')+'> Smart Preloading</label><p>On verified unmetered Wi-Fi, prepare one movie when you select it or pause on its card. External players control their own video buffers.</p>'+B('admin','Admin')+'<p id=err role=alert></p>')
 }
+dialog.addEventListener('change',e=>{
+ if(e.target.id==='smart440'){save('smart440',e.target.checked);smartReset440()}
+})
 dialog.addEventListener('input',()=>{if(by('err'))by('err').textContent=''})
 dialog.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&by('pass')){e.preventDefault();dialog.querySelector('.primary')?.click()}})
 document.addEventListener('click',async event=>{
@@ -379,7 +459,14 @@ document.addEventListener('click',async event=>{
  if(k==='profile')return choose()
  if(k==='admin'){location.href='/admin';return}
  if(k==='dismiss'){dialog.close();return}
- if(k==='layout'){popup('<h2>Interface</h2>'+['Explorer','Orbit','Cinema','Immersive'].map(x=>B('view'+x,x)).join(''));return}
+ if(k==='layout'){
+  const layouts={Explorer:'Sidebar and sources',Orbit:'Spotlight carousel',Cinema:'Compact poster shelves',Immersive:'Panoramic artwork'}
+  popup('<h2>Interface</h2><div class="layoutChoices">'+Object.entries(layouts).map(([name,info])=>
+   B('view'+name,'<span class="preview440 '+name+'" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>'+name+'</b><small>'+info+'</small>',document.body.dataset.view===name?'current440':'')
+  ).join('')+'</div>')
+  for(const choice of dialog.querySelectorAll('.layoutChoices button'))choice.setAttribute('aria-pressed',String(choice.classList.contains('current440')))
+  return
+ }
  if(k.startsWith('view')){save('layout',k.slice(4));dialog.close();draw();return}
  if(k==='newProfile'){
   popup('<h2>Create profile</h2><label>Profile name<input id=person433 maxlength=24 autocomplete=off></label><label>PIN (optional)<input id=pass type=password inputmode=numeric maxlength=8 autocomplete=new-password placeholder="6–8 digits"></label><p>Public profiles open with one tap. Add a PIN to make this profile private.</p><p id=err role=alert></p>'+B('create433','Create and switch','primary')+B('profile','Back'))
@@ -390,6 +477,7 @@ document.addEventListener('click',async event=>{
   by('pass').focus();return
  }
  if(k==='guest'||k==='create433'||k.startsWith('user')){
+ smartReset440()
  const pin=by('pass')?.value||'',name=by('person433')?.value.trim()
  if(k==='create433'&&!name){by('err').textContent='Enter a name.';return}
  if(k==='create433'&&pin&&!/^[0-9]{6,8}$/.test(pin)){by('err').textContent='Use 6 to 8 digits for the PIN.';return}
@@ -397,7 +485,7 @@ document.addEventListener('click',async event=>{
  dialog.dataset.busy='1'
  let x
  try{
-  await writes
+  AfoMusic.close();await writes
   const request=k==='create433'?{term:'create',item:{name,pin}}:k==='guest'?{term:'exit'}:{term:'enter',item:{id:k.slice(4),pin}}
   const res=await api(request)
   if(!res.ok)throw Error()
@@ -413,11 +501,16 @@ document.addEventListener('click',async event=>{
  }
  if(k.startsWith('area')){if(dialog.open)dialog.close();area=['Home','Discover','My List','Watch History','Local library'][n];input.value='';nav.children[0].click();input.dispatchEvent(new Event('input'));draw();if(n===1)input.focus();return}
  if(k==='add')return add()
- if(k==='sources')return popup('<h2>My Sources</h2>'+B('layout','Layout')+B('archive','Internet Archive')+B('dex','MangaDex')+get('sources').map((r,i)=>'<p>'+B('site'+i,esc(r.name))+B('remove'+i,'Remove')+'</p>').join('')+'<p>'+B('add','＋ Add Source','primary')+'</p>'+localFiles.map((f,i)=>B('file'+i,esc(f.name))).join(''))
+ if(k==='sources')return popup('<h2>My Sources</h2>'+B('layout','Layout')+B('archive','Internet Archive')+B('dex','MangaDex')+B('added','Discovered')+get('sources').map((r,i)=>'<p>'+B('site'+i,esc(r.name))+B('remove'+i,'Remove')+'</p>').join('')+'<p>'+B('add','＋ Add Source','primary')+'</p>'+localFiles.map((f,i)=>B('file'+i,esc(f.name))).join(''))
+ if(k==='added'){
+  if(dialog.open)dialog.close()
+  area='Discover';input.value='';nav.children[0].click();input.dispatchEvent(new Event('input'))
+  return window.afoAdded()
+ }
  if(k==='archive'||k==='dex'){dialog.close();nav.children[k==='dex'?4:0].click();input.focus();input.dataset.only=k;input.placeholder=k==='dex'?'Search MangaDex':'Search Internet Archive';return}
  if(k==='store'){
  let f=[...by('files').files]
- if(f.length){localFiles.push(...f);tabs.querySelector('[data-x=sources]').click();return}
+ if(f.length){localFiles.push(...f);AfoMusic.addDeviceFiles(f);tabs.querySelector('[data-x=sources]').click();return}
  try{
  let url=new URL(by('siteUrl').value),name=by('siteName').value.trim()
  if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!name)throw Error()
@@ -441,11 +534,12 @@ document.addEventListener('click',async event=>{
  if(k.startsWith('pick')||k.startsWith('play')){
  const r=rows.find(r=>!r.sample&&r.title.toLowerCase()===picks[n][0].toLowerCase()&&r.kind===picks[n][1])
  if(r)return openRow(r)
+ if(picks[n][1]==='Movie')smartPost440(covers[n])
  lookup(n)
  }
 })
 if(tv)home.addEventListener('focusin',e=>{if(e.target.dataset.x?.startsWith('pick'))hero(+e.target.dataset.x.slice(4))})
-nav.addEventListener('click',()=>{delete input.dataset.only;input.placeholder='Search all titles'})
+nav.addEventListener('click',()=>{delete input.dataset.only;draw()})
 window.exDraw=draw
 if(!guest){draw();if(location.hash==='#add')add()}
 else new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['hidden']})

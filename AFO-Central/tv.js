@@ -87,7 +87,9 @@ function sync431(){
 }
 window.addEventListener('pagehide',()=>v?.save433?.())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)v?.save433?.()})
+let stopReader440
 function stop(){
+ window.AfoReader?.close();stopReader440=null
  clearTimeout(timeout);dragging=false
  const old=v;old?.save433?.();v=book=null
  if(old){old.pause();old.removeAttribute('src');old.load()}
@@ -101,7 +103,7 @@ function stop(){
  priorFocus=null
 }
 function hide431(){
- if(dragging||!book&&(!v||v.paused||v.ended||v.tagName==='AUDIO'))return
+ if(book||dragging||!book&&(!v||v.paused||v.ended||v.tagName==='AUDIO'))return
  bar431.hidden=true;stage.classList.add('quiet')
 }
 function controls(){
@@ -155,6 +157,10 @@ function load(c){
   book=c.paths;mode='Reading';const img=document.createElement('img');img.id='page';img.alt=title
   img.onerror=()=>{if(img.isConnected)notice('Page unavailable')};img.onload=()=>{if(img.isConnected)notice('')}
   $('screen').appendChild(img);turn(c.pos||0)
+  stopReader440=window.AfoReader?.mount($('screen'),null,()=>img,()=>{
+   if(page>=book.length-1)return false
+   turn(page+1);return true
+  })
  }else{
   const el=v=document.createElement(c.type);mode='Loading'
   el.playsInline=true;el.preload='auto';rate.value='1'
@@ -185,7 +191,7 @@ function action(op){
  controls()
  if(op==='stop'){stop();return}
  if(op==='full'){fullscreen431();return}
- if(book){if(['previous','back','next','forward'].includes(op))turn(page+(['previous','back'].includes(op)?-1:1));return}
+ if(book){stopReader440?.();$('screen').scrollTop=0;if(['previous','back','next','forward'].includes(op))turn(page+(['previous','back'].includes(op)?-1:1));return}
  if(!v)return
  if(op==='toggle')op=v.paused||v.ended?'play':'pause'
  if(op==='pause')v.pause()
@@ -195,13 +201,14 @@ function action(op){
  if(['back','forward'].includes(op)&&Number.isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+(op==='back'?-10:10)))
 }
 for(const b of bar431.querySelectorAll('[data-op]'))b.onclick=()=>action(b.dataset.op)
-window.afoBack431=()=>{if(window.afoWatchBack?.())return true;if(stage.hidden)return false;stop();return true}
+window.afoBack431=()=>{if(window.AfoMusic?.back()||window.afoWatchBack?.())return true;if(stage.hidden)return false;stop();return true}
 for(const k of Object.keys(labels))button(document.querySelector('nav'),labels[k],()=>filter(k))
 $('leave').onclick=async()=>{stopped=true;stop();try{await post('sync',{leave:true})}finally{location.reload()}}
 document.onkeydown=e=>{
  if(!paired||document.querySelector('dialog[open]'))return
  if(!stage.hidden){
   if(['Escape','Backspace','GoBack'].includes(e.key)){e.preventDefault();stop();return}
+  if(e.target.closest('.reader440')&&!e.key.startsWith('Arrow')||e.target.tagName==='SELECT')return
   if((e.target===rate||e.target===scrub||e.target===volume)&&!bar431.hidden){controls();return}
   const tv=screenMode==='TV'
   if(e.key===' '||e.key==='MediaPlayPause'||e.key==='Enter'&&bar431.hidden){
@@ -215,17 +222,17 @@ document.onkeydown=e=>{
   }
   if(e.key.startsWith('Arrow')){
    e.preventDefault();controls()
-   const buttons=Array.from(bar431.querySelectorAll('button')).filter(b=>b.getClientRects().length)
+   const buttons=Array.from(stage.querySelectorAll('.reader440 button,.reader440 select,#bar button')).filter(b=>b.getClientRects().length)
    const next=buttons.indexOf(document.activeElement)+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)
    buttons[Math.max(0,Math.min(buttons.length-1,next))]?.focus()
   }
   return
  }
- if(e.target.tagName==='SELECT')return
+ if(e.defaultPrevented||e.target.tagName==='SELECT'||e.target.type==='range')return
  if(!paired||!e.key.startsWith('Arrow'))return
  if(e.target===$('findTV')&&['ArrowRight','ArrowLeft'].includes(e.key))return
  e.preventDefault()
- const buttons=[...document.querySelectorAll($('stage').hidden?'#rail button,#library [data-x],#leave,#lookButton,#findTV,#searchTV,.titleHelp button,.catalogCard select,.catalogCard button,#resultsTV button,nav button,#feature331,#grid button':'#bar button')].filter(b=>!b.hidden&&b.getClientRects().length)
+ const buttons=[...document.querySelectorAll($('stage').hidden?'#rail button,.music440 button,.music440 select,.dock440 button,#library [data-x],#leave,#lookButton,#findTV,#searchTV,.titleHelp button,.catalogCard select,.catalogCard button,#resultsTV button,nav button,#feature331,#grid button':'#bar button')].filter(b=>!b.hidden&&b.getClientRects().length)
  const i=buttons.indexOf(document.activeElement),cols=getComputedStyle($('grid')).gridTemplateColumns.split(' ').length
  const first=buttons.findIndex(b=>b.parentElement===$('grid'))
  const side=document.body.dataset.look==='Midnight'&&innerWidth>960

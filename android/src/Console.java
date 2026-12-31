@@ -77,6 +77,7 @@ final class Console {
     String salt=Hub.random();JSONObject b=test(h);
     if(h.prefs.getInt("disk400",0)==0)TransferMeter.reset();
     h.prefs.edit().putString("admin400",salt+":"+encode(password,salt)).putString("bench400",b.toString()).putInt("disk400",b.getInt("disk")).putString("config400",cfg(h).put("streams",b.getInt("streams")).toString()).commit();
+    if(d.optBoolean("scanSetup"))SourceDiscovery.command(h,"setup",d);
    }else{
     String[] parts=secret.split(":");
     if(!cmd.equals("login")||!MessageDigest.isEqual(encode(password,parts[0]).getBytes("UTF-8"),parts[1].getBytes("UTF-8"))){
@@ -90,6 +91,7 @@ final class Console {
    Response r=h.json(OK,"{}");r.addHeader("Set-Cookie",key+"="+grant+"; Max-Age=3600; Path=/; HttpOnly; SameSite=Strict"+(host?"":"; Secure"));return r;
   }
   if(sid==null||!tokens.containsKey(key+sid))return h.json(UNAUTHORIZED,new JSONObject().put("setup",host&&secret==null));
+  if(cmd.endsWith("440"))SourceDiscovery.command(h,cmd,d);
   if(cmd.equals("traffic"))return h.json(OK,NetworkUsage.current(false).toString());
   if(cmd.equals("logout")||cmd.equals("logoutAll")){
    if(cmd.equals("logoutAll"))tokens.clear();else tokens.remove(key+sid);
@@ -175,7 +177,7 @@ final class Console {
    if(k.startsWith("trust400/")&&!ids.contains(k.substring(9)))devices.put(new JSONObject().put("id",k.substring(9)).put("name",h.prefs.getString(k,"")).put("connected",false));
   }
   ActivityManager.MemoryInfo mem=new ActivityManager.MemoryInfo();h.context.getSystemService(ActivityManager.class).getMemoryInfo(mem);
-  return h.json(OK,out.put("people",people).put("devices",devices).put("active",active).put("ram",100-100*mem.availMem/mem.totalMem));
+  return h.json(OK,out.put("sourceDiscovery",SourceDiscovery.snapshot(h)).put("people",people).put("devices",devices).put("active",active).put("ram",100-100*mem.availMem/mem.totalMem));
  }
 }
 

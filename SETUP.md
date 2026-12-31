@@ -2,7 +2,7 @@
 
 [Download the v4.3.8 setup walkthrough, 83 seconds](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [Get v4.3.9](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9) · [Troubleshooting](START-HERE.md)
 
-The screenshots and video show the v4.3.8 setup flow. For the new tray, recommendations and playback controls see [the v4.3.9 guide](START-HERE.md).
+The screenshots and video show the v4.3.8 setup flow. Download links refer to v4.3.9. For the local v4.4.0 build use the matching files supplied with the package and follow [the updated guide](START-HERE.md).
 
 Use one device as the host. It holds your media library and stays on while other screens play. You can also watch on the host itself. The screens below use a test library and an example address. Use the address displayed on your own server.
 
@@ -68,3 +68,51 @@ In **Server console → Overview → Network**, switch between **Profiles** and 
 To remove a trusted device, use **Devices → Revoke**. When finished hosting, use **Overview → Power** on the PC or **Server → Stop server** on Android.
 
 [First setup and troubleshooting](START-HERE.md) · [Security and release checks](SECURITY.md) · [Privacy](PRIVACY.md)
+
+## Smart Preloading
+
+On a Windows host, open Profiles and turn Smart Preloading on or off for this viewer on this device. It starts enabled. AFO checks the Windows Wi-Fi cost profile. Paired Android clients also check their own Wi-Fi, Data Saver and thermal state. Paired browsers without a verified network signal skip speculative requests. AFO skips warm-up during active server streams, elevated load or economy mode.
+
+A short hover, keyboard focus or recommendation selection can look up one movie ID through the existing catalog before Play. Embedded players still control their video buffers. For supported direct sources AFO targets about six seconds, up to 4 MiB within cache limits. Unknown durations get one initial block. Local files use the operating system's file cache. Speculative reads use data and can contact the enabled catalog or direct source. They do not record watch progress. The standalone Android host uses its existing single-match player preparation setting, now limited to unmetered Wi-Fi.
+
+## Music search
+
+Select **Music** and search for a song or artist. **Audio results** contains playable candidates. The Apple Music India catalog provides up to 100 records with title, artist and album details. Filter by genre or select **Show more**. A catalog entry alone does not grant access to the recording.
+
+Select a song title or **Check & play** to start a search. **Auto** normally checks the library and enabled audio sources first. Switch on **YouTube first** above the catalog to try matching videos first and fall back to audio. AFO remembers that preference for this profile on this device. Picking an individual source overrides Auto. **Local library** checks the server library and files opened in this tab. If no match is found, **Open file** lets you play your copy in a browser with a file picker. **Retry** remains available for temporary connection failures. Standalone Android supports Openverse and the paired audio service. If the paired miniplayer fails to start, AFO tries the full player.
+
+On Windows the administrator can disable Apple in the provider settings. Android standalone uses the online audio preference. Local-only searches skip the catalog.
+
+### Freefy mini browser
+
+Open **Music → Freefy** to browse the Freefy website in a floating window. Use its own search and player controls. No AFO YouTube key is needed to open the site. Drag the header or focus it and use the arrow keys. Expand or restore the window without reloading the page. The circular arrow returns to Freefy home. In a desktop browser the outward arrow opens a separate window if the site needs one, starting at its homepage.
+
+Closing the window, switching profiles or starting AFO playback ends the embedded session. The external site controls its catalog, login, playback and availability. AFO cannot guarantee that any particular track plays in a browser frame.
+
+### Play your own music without a key
+
+- In Music, choose **Open audio files** in a desktop browser and select one or more audio files. The first plays immediately. Use **Queue** for the rest. Files opened through **My Sources** are also available in Music.
+- For a lasting family library on Windows, put audio in `%LOCALAPPDATA%\AFO-Explorer\Library\Music` with the server's default storage location and refresh AFO. Set title and artist tags or use a filename such as `Artist - Title.mp3` so the catalog can match it.
+- Apple Music catalog rows provide song information. A catalog entry or YouTube search key alone supplies no playable recording.
+
+### Connect a YouTube library
+
+Use videos you own or have permission to play. You can search public YouTube metadata without connecting a personal YouTube channel.
+
+- **Import a list on this device.** In Music, search for an artist, expand **Connect a YouTube library** above the catalog, then paste three tab-separated spreadsheet columns without a header (song title, artist, HTTPS YouTube URL) or select a TSV or JSON file. Select **Import**. JSON accepts an array of objects with title, artist and either url or videoId. The limit is 1 MiB per import and 2,500 entries per profile on this device. **Clear list** removes imports. Individual links take priority.
+
+#### One shared playlist for the household
+
+1. The Windows server owner enables [YouTube Data API v3](https://developers.google.com/youtube/v3/getting-started) in their Google Cloud project. Restrict a key to that API. Keep the key private and out of source control.
+2. Open **Edit environment variables for your account** in Windows. Add a user variable named **AFO_YOUTUBE_API_KEY** with your key on the account running AFO.
+3. To connect a collection, set **AFO_YOUTUBE_PLAYLIST_ID** to the ID after list= in the playlist address, starting with PL. Use a public or unlisted playlist of videos you own or have permission to play and share with the household. Private playlists require additional sign-in and are unsupported. Anyone with library access may see matching entries, including unlisted video IDs.
+4. Stop AFO using the tray menu and relaunch from the updated environment. Leave the Apple song catalog enabled. In **Music**, search for an artist and look for **YouTube · Home playlist**. **YouTube first** defaults on with a connected playlist or channel. Leave the song’s source on **Auto** and select its title. AFO starts a unique match in a visible YouTube player. To force a YouTube-only check, choose **YouTube** and select the title.
+5. When a playlist is configured, AFO searches up to 500 entries from that playlist by title and artist. The first lookup can take longer. The index refreshes on demand after ten minutes. Remove the variable and restart to disconnect it.
+
+An authorized channel can also be selected by setting **AFO_YOUTUBE_CHANNEL_ID** to its 24-character ID beginning with UC. When both variables are set, the channel narrows the playlist. Without either filter, a key enables public metadata search. The key stays on the server. The paired clients use the server for lookups. Standalone Android uses imports and saved links.
+
+Choose **YouTube** beside a song, then **Search video** or **Open video**. AFO searches by title and artist if no saved match exists. A public search can match a video already in your imported collection even when its saved title differs. Other public results are informational only. A configured, authorized channel can supply a unique playable match. Ambiguous results require a different source or **Add video link**. The visible YouTube player requests playback for the selected match. Press Play if the browser requires another tap. Embedding must be allowed. Closing or hiding the player stops it. **Edit video link** changes or removes individual links. Audio queues and **Play all** use audio tracks.
+
+### Choose the home layout
+
+Open **Layout** or **Profiles → Layout**. Cinema uses a dock and compact poster rows on desktop. Immersive uses a wide backdrop, top navigation and larger landscape cards.

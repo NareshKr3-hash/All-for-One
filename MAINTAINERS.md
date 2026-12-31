@@ -17,11 +17,19 @@ After installing the dependencies in the [README](README.md), run the following 
 node test-buffer.cjs
 .\.venv\Scripts\python.exe AFO-Central/test_desktop.py
 node AFO-Central/test_player.js
+node test440.cjs
+.\.venv\Scripts\python.exe test440.py
 ```
 
 The optional player test requires Node.js with Playwright and Chrome. It uses simulated provider frames for switching, resume, shelf motion, reduced motion and responsive layout checks.
 
 The tests use isolated identities and synthetic bytes. They cover pairing, concurrent requests, profile isolation, cache behavior, range delivery and history expiry. They do not measure real-world Wi-Fi capacity or playback quality. The full `regression.py` run also checks signed installer payloads and requires local build outputs.
+
+## Source catalog and reader
+
+Keep the two copies of sources440.json identical. Signature verification covers the base64-decoded catalog bytes using ECDSA P-256 with SHA-256. Changes require a reviewed release, signing the new data and updating the public key and host allowlists in both implementations. Keep any signing keys out of the source tree. The source checks use stub probes. The browser tests use real English OCR and simulate the voice. The source checkout omits the English language data. Without it, `test440.cjs` reports the image-to-speech check as skipped and still runs the reader and playback tests. For full coverage, set `AFO_OCR_ASSETS` to a directory containing `eng.traineddata.gz`, `tesseract.min.js`, `worker.min.js` and `tesseract-core-lstm.wasm.js`. Setting that variable makes a missing asset a test failure.
+
+Install TinyTag from the server requirements. Windows packaging also needs the same local Tesseract worker, LSTM WASM loader, English data and license files used by the Android host.
 
 ## Private files
 
@@ -49,16 +57,16 @@ The public checkout can run the Windows Python server and browser UI without the
 - The Android scripts expect a JDK under `android/tools/jdk*`, the platform JAR under `android/tools/android-35`, and build tools under `android/tools/android-15`. See `android/build.ps1` for the paths to NanoHTTPD, ZXing, SLF4J, JmDNS and libtorrent4j including the native libraries.
 - Provide your own private signing identity under `android/signing`. The scripts expect `test.jks` and `test.pass`. Use a separate development device for builds signed with a different identity.
 - Use the standard **Connect to server** screen for a new installation. Public builds require no preconfigured server certificate. The older Central shortcut is limited to private builds with a configured host.
-- Full packages also require the local LG and Samsung launcher artifacts in both `AFO-Central/Clients` and `android/assets/lan340`. Supply the OCR language data and filter files with their notices. Keep personal files and test media out of the public build directory. The phone packager includes the entire assets folder.
+- Full packages also require the local LG and Samsung launcher artifacts in both `AFO-Central/Clients` and `android/assets/lan340`. Supply the OCR language data and filter files with their notices. Keep personal files and test media out of the public build directory. Ordinary Android builds stage explicit resource and asset lists. Keep those lists in sync when adding UI files. Only the optional private build switch includes legacy resources and personal host bindings. Never distribute a private build.
 - The packaged Windows tray uses the .NET Framework C# compiler and Microsoft WebView2 SDK 1.0.4402.50. `build-tray.ps1` checks the NuGet archive digest and Microsoft signatures. The installed player requires the WebView2 Runtime.
 
-### Build order for v4.3.9
+### Build order for v4.4.0
 
 1. Run `./AndroidTV/build.ps1`. Use `Push-Location` and `Pop-Location` around each Android script to return to the project root.
 2. Copy the signed TV APK to `android/assets/lan340/tv.apk`, then run `./android/build.ps1`.
-3. Run `python refreshdb.py` to build the installer database and update the package checksums. Run `python verify.py`, `python regression.py` and the buffer and thermal tests.
-4. Run `./package439.ps1` to build and self-test the Windows executable.
-5. The release maintainer runs `python release439.py` to check the expected AFO update signer, nested installers, notices, links and offline ZIP hashes. A private fork needs its own signer fingerprint for this check.
-6. Review the files in `dist-439/public`. Publish the three binaries, `NOTICE.txt` and their separate `SHA256.txt`. Verify the public downloads against those hashes. The offline ZIP has its own manifest.
+3. Copy the phone and TV packages into `AFO-Central/Clients` as phone.apk and tv.apk. Run `python refreshdb.py` to build the installer database and update the package checksums. Run `python verify.py`, `python regression.py` and the buffer and thermal tests.
+4. Run `./package440.ps1` to build and self-test the Windows executable.
+5. The release maintainer runs `python release440.py` to check the expected AFO update signer, nested installers, notices, links and offline ZIP hashes. A private fork needs its own signer fingerprint for this check.
+6. Review the files in `dist-440/public`. Publish the three binaries, `NOTICE.txt` and their separate `SHA256.txt`. Verify the public downloads against those hashes. The offline ZIP has its own manifest.
 
 Publishing source and distributing binaries are separate steps. Review bundled components, notices and installer origins before distributing a package. Keep security reports private.

@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 ROOT=Path(__file__).resolve().parent
 NAMES=('allforone.local','allforone.athome','allforone.home.arpa')
-BUILDS={'phone': ('4.3.9', 'e6b33c3e0a5f4278cf6e2c1be94a66f81141962f8532a80d735fa21d817cd801'), 'tv': ('4.3.9', '35f648a0ee4109f2dd5bbbace1f6fe5f9327010b91643a7a10b22b4f3d93e6b4')}
+BUILDS={'phone': ('4.4.0', '6f52a4bf16e5f0012f74f9867d64a57a1c7021aa52ff026bb12179a5d34fd24c'), 'tv': ('4.4.0', '49a0522c87a4c47697bffe6db75f413e04bde69f79df0616225c77104a840370')}
 def fingerprint(c):return c.fingerprint(hashes.SHA256()).hex()
 def host_context(state,server):
     path=state/'dns.pem'

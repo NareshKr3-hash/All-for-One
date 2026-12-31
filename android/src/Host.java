@@ -10,6 +10,12 @@ public class Host extends Service {
     static volatile boolean up;
     static volatile String shared="", error="";
     Hub local, lan;
+    private final android.os.Handler discovery=new android.os.Handler(android.os.Looper.getMainLooper());
+    private void checkCatalog(){
+        if(!up||local==null)return;
+        SourceDiscovery.tick(local);
+        discovery.postDelayed(this::checkCatalog,300000);
+    }
     static volatile PhonePortal portal;
     static volatile boolean starting;
     private int generation;
@@ -97,7 +103,7 @@ public class Host extends Service {
             if(local==null){
                 local=new Hub(this,"127.0.0.1",true);
                 local.start(15000,false);
-                up=true;NetworkUsage.start();Engine.get(this).start();new Thread(()->Spool.init(getApplicationContext())).start();
+                up=true;discovery.postDelayed(this::checkCatalog,10000);NetworkUsage.start();Engine.get(this).start();new Thread(()->Spool.init(getApplicationContext())).start();
             }
             if(!getSharedPreferences("afo",MODE_PRIVATE).contains("admin400")&&
                ((intent.getBooleanExtra("portal",false)&&portal==null&&!starting)||intent.getBooleanExtra("share",false))){
@@ -141,6 +147,7 @@ public class Host extends Service {
         return START_NOT_STICKY;
     }
     public void onDestroy(){
+        discovery.removeCallbacksAndMessages(null);
         stopPortal();up=false;shared="";synchronized(Console.class){Console.tokens.clear();Console.power=0;}
         if(lan!=null)lan.stop();
         if(local!=null)local.stop();

@@ -82,7 +82,7 @@ class Hub extends NanoHTTPD {
         }
         boolean bundled=uri.matches("/[a-zA-Z0-9._-]+\\.(png|jpg|js|gz)")&&r.getStatus().getRequestStatus()==200;
         if(bundled){
-            String tag="\"afo-4309a-"+uri.substring(1)+"\"";
+            String tag="\"afo-4400f-"+uri.substring(1)+"\"";
             if(tag.equals(s.getHeaders().get("if-none-match"))){
                 try{r.close();}catch(IOException ignored){}
                 r=newFixedLengthResponse(NOT_MODIFIED,null,new ByteArrayInputStream(new byte[0]),0);
@@ -187,6 +187,11 @@ class Hub extends NanoHTTPD {
                 catch(Exception|LinkageError ex){return error(BAD_REQUEST,data.optString("mode").equals("NZB")?
                     "Check the NZB, news account and available direct yEnc articles.":"Check torrent metadata, playable files, peers and free space.");}
             }
+            if(path.equals("/album440")&&(local||who!=null)){
+                if(!data.has("id"))return json(OK,new JSONObject().put("enabled",MusicAlbums.available(this)));
+                try{return json(OK,MusicAlbums.tracks(this,data.getString("id")).toString());}
+                catch(Exception e){return error(SERVICE_UNAVAILABLE,"Album unavailable.");}
+            }
             if(path.equals("/auto")&&local){
                 try{return json(OK,AutoSources.find(nexus(),data));}
                 catch(Exception e){return error(SERVICE_UNAVAILABLE,"Release search unavailable.");}
@@ -202,7 +207,10 @@ class Hub extends NanoHTTPD {
             if(path.equals("/index")&&local)return json(OK,AfoIndex.get(context).manage(data));
             if(path.equals("/transport")&&local){
                 android.net.ConnectivityManager cm=context.getSystemService(android.net.ConnectivityManager.class);
-                return json(OK,new JSONObject().put("metered",cm==null||cm.isActiveNetworkMetered()).put("defer",Thermal.level()>0));
+                android.net.NetworkCapabilities caps=cm==null?null:cm.getNetworkCapabilities(cm.getActiveNetwork());
+                boolean restricted=caps==null||!caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                    ||cm.isActiveNetworkMetered()||cm.getRestrictBackgroundStatus()==android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED;
+                return json(OK,new JSONObject().put("metered",restricted).put("defer",Thermal.level()>0));
             }
             if(path.equals("/guard")){
                 if(data.has("enabled")){
@@ -223,6 +231,7 @@ class Hub extends NanoHTTPD {
                 try{return json(OK,Titles.find(data.getString("kind"),data.getString("term")));}
                 catch(Exception e){return error(SERVICE_UNAVAILABLE,"Title service unavailable.");}
             }
+            if(path.equals("/additions")&&(local||who!=null))return json(OK,SourceDiscovery.browse(this).toString());
             if(path.equals("/nexus")&&(local||who!=null)){
                 try{
                     String scope=data.optString("scope"),kind=data.getString("kind"),term=Titles.normalize(data.getString("term"));

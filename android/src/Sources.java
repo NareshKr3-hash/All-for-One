@@ -52,7 +52,7 @@ final class Sources {
                 c.setRequestProperty("Accept-Encoding","identity");
                 if(validator!=null)c.setRequestProperty("If-Range",validator);
             }
-            c.setInstanceFollowRedirects(false);c.setRequestProperty("User-Agent","AllForOneAndroid/4.3.9");
+            c.setInstanceFollowRedirects(false);c.setRequestProperty("User-Agent","AllForOneAndroid/4.4.0");
             c.setConnectTimeout(12000);c.setReadTimeout(20000);
             int code;
             try{code=c.getResponseCode();}catch(IOException e){c.disconnect();throw e;}

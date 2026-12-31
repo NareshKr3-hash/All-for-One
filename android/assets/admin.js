@@ -7,13 +7,14 @@ const art=i=>'<div class="illustration" style="--p:'+(i%4*33.333)+'% '+Math.floo
 const meter=n=>'<span class="meter"><i style="width:'+Math.min(100,n)+'%"></i></span>'
 const brand='<div class="brand"><img src="/helmet.png">All for One</div>'
 let d,page=location.hash==='#devices'?'Devices':'Overview',timer,setup=false,busy=false,codeTimer,firstVisit=false
-const sections={'Overview':'⌂','Profiles & roles':'♙','Devices':'▣','Security':'◇','Storage & cache':'▤','Performance':'↗','Sources':'◉','Client apps':'⇩','Diagnostics':'⚙'}
+const sections={'Overview':'⌂','Profiles & roles':'♙','Devices':'▣','Security':'◇','Storage & cache':'▤','Performance':'↗','Sources':'◉','Source Discovery':'✧','Client apps':'⇩','Diagnostics':'⚙'}
 const nav=k=>btn(icon(sections[k]||'•••',k),'go:'+k,page===k?'sel':'')
 const modes=['Trusted devices','Open','Private']
 function select(id,items,current){return '<select id="'+id+'">'+items.map(x=>'<option '+(current===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'}
 function pop(html){sheet.innerHTML=html+' '+btn('Cancel','dismiss');sheet.showModal()}
 function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+body+'</section>'}
 function clearOwnerView(){
+ document.body.classList.remove('sdMode')
  clearInterval(codeTimer);firstVisit=false;d=null;el('rail').replaceChildren();el('tabs').replaceChildren()
  if(sheet.open)sheet.close()
  sheet.replaceChildren()
@@ -28,7 +29,7 @@ function login(){
   (setup?'<p>Choose a password for this server. You’ll use it to manage devices and settings. There’s no default password.</p>':
    '<p>This server already has an admin password. Use the one its owner created during setup.</p>')+
   field('pw',setup?'New password · 8–160 characters':'Admin password')+
-  (setup?field('repeat','Confirm password'):'')+
+  (setup?field('repeat','Confirm password')+'<label><input type="checkbox" checked id="scanSetup"> Check public video catalogs now and weekly. Add reviewed sources after a successful check.</label>':'')+
   '<p id="hint" role="alert"></p><button class="primary">'+(setup?'Set up server':'Sign in')+'</button>'+
   '<p class="setupNote">'+(setup?'Save this password privately. Next, you can connect your first device.':'Just watching? Ask the owner for access. Keep the admin password private.')+'</p>'+
   '<div class="host-links" hidden></div></form>'
@@ -44,7 +45,7 @@ function login(){
    el('repeat').focus();return
   }
   el('hint').textContent=setup?'Saving your password…':'Signing in…'
-  request(setup?'setup':'login',{password:pw})
+  request(setup?'setup':'login',{password:pw,scanSetup:!!el('scanSetup')?.checked})
  }
 }
 function pairingPanel(){
@@ -103,9 +104,10 @@ async function request(cmd='list',extra={}){
   if(!res.ok)throw Error(res.status===403?'Access denied. Check your password.':res.status===429?'Too many attempts. Wait a minute.':'Check the limits, available space and profile details.')
   if(cmd==='setup'){page='Devices';firstVisit=true;scrollTo(0,0)}
   if(['login','setup','logout','logoutAll'].includes(cmd)){busy=false;return request()}
-  d=await res.json();repaint438(render)
+  d=await res.json();repaint438(()=>render(cmd))
   if(cmd==='issue'&&el('codeBox'))el('codeBox').scrollIntoView({block:'nearest'})
-  if(['save','wifiAdmin','mode','providers','bandwidth'].includes(cmd)&&el('hint'))el('hint').textContent='Changes saved.'
+  if(['schedule440','save','wifiAdmin','mode','providers','bandwidth'].includes(cmd)&&el('hint'))el('hint').textContent='Changes saved.'
+  if(page==='Source Discovery'&&d.sourceDiscovery?.running)timer=setTimeout(pollSources440,2400)
   if(page==='Performance')timer=setTimeout(refreshWorkload,5000)
   if(['Devices','Overview'].includes(page))timer=setTimeout(()=>{if(!sheet.open&&!document.hidden)request();else if(!sheet.open)timer=setTimeout(()=>request(),5000)},5000)
  }catch(e){if(el('hint'))el('hint').textContent=e.message;else main.textContent=e.message}
@@ -352,8 +354,143 @@ function workload(){
  const reason=['Full buffering available.','Extra buffering is limited.','Background buffering is paused.','New streams are paused. Existing streams can continue.'][level]
  return '<section class="load420 level'+level+'"><div class="orow"><b>'+esc(state)+'</b><span class="push">'+(p.economy&&!p.cooling?'Economy':'Automatic')+'</span></div><div class="facts420">'+stats.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div><small>'+reason+(p.readAhead?' Video read-ahead up to '+p.readAhead+(p.readAhead===1?' block.':' blocks.'):'')+'</small></section>'
 }
-function render(){
+
+let scannerStyle440='circuit'
+try{if(localStorage.getItem('afo-scanner440')==='atlas')scannerStyle440='atlas'}catch{}
+function scannerMode440(){
+ const dashboard=main.querySelector('.sd440')
+ if(!dashboard)return
+ dashboard.dataset.mode=scannerStyle440
+ for(const button of dashboard.querySelectorAll('[data-design]'))button.setAttribute('aria-pressed',String(button.dataset.design===scannerStyle440))
+ if(scannerStyle440==='atlas'){
+  const mount=dashboard.querySelector('.sdMap')
+  if(!mount.firstElementChild)drawAtlas440(mount)
+ }
+}
+main.addEventListener('click',e=>{
+ const button=e.target.closest('.sd440 [data-design]')
+ if(!button)return
+ scannerStyle440=button.dataset.design
+ try{localStorage.setItem('afo-scanner440',scannerStyle440)}catch{}
+ scannerMode440()
+})
+// Natural Earth 1:110m land (public domain). Decorative map, no location data.
+function drawAtlas440(mount){
+ const rings=atob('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')
+ let pos=0
+ function read(){
+  let n=0,shift=0,b
+  do{b=rings.charCodeAt(pos++);n|=(b&127)<<shift;shift+=7}while(b&128)
+  return (n>>>1)^-(n&1)
+ }
+ const canvas=document.createElement('canvas')
+ canvas.width=1440;canvas.height=600
+ const m=canvas.getContext('2d')
+ if(!m)return
+ const grad=m.createLinearGradient(0,0,1440,420)
+ grad.addColorStop(0,'#4c69ad');grad.addColorStop(.6,'#8e98fd');grad.addColorStop(1,'#4bb4e4')
+ m.fillStyle=grad;m.beginPath()
+ while(pos<rings.length){
+  let x=0,y=0
+  for(let n=read(),i=0;i<n;i++){
+   x+=read();y+=read()
+   if(i)m.lineTo(720+.4*x,343-.4*y)
+   else m.moveTo(720+.4*x,343-.4*y)
+  }
+  m.closePath()
+ }
+ m.fill('evenodd')
+ m.fillStyle='#0a113a44'
+ for(let x=0;x<1440;x+=9)m.fillRect(x,0,1,600)
+ for(let y=0;y<600;y+=9)m.fillRect(0,y,1440,1)
+ m.lineWidth=2
+ for(const [x,y] of [[310,205],[1120,200],[435,390],[1016,258],[1290,458],[800,370]]){
+  m.beginPath();m.moveTo(756,151);m.quadraticCurveTo((x+756)/2,10,x,y);m.strokeStyle='#becfffbe';m.stroke()
+  for(const r of [29,15,7]){m.fillStyle=r===7?'#fff':'#80efff5f';m.beginPath();m.arc(x,y,r,0,Math.PI*2);m.fill()}
+ }
+ mount.append(canvas)
+}
+const circuit440='<svg class="wires" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">'+
+ [0,1].map(i=>'<g transform="'+(i?'translate(300 0) scale(-1 1)':'translate(0 0)')+'">'+
+ [-3,-2,-1,0,1,2,3].map(n=>'<path d="M0 '+(100+n*25)+'h'+(38-Math.abs(n)*5)+'l'+(Math.abs(n)*16)+' '+(-n*16)+'H150"/><circle cx="'+(38-Math.abs(n)*5)+'" cy="'+(100+n*25)+'" r="2"/>').join('')+'</g>').join('')+'</svg>'
+function sourceIcon440(i){
+ return '<svg aria-hidden="true" viewBox="0 0 60 60" class="sdLogo">'+(i%2?
+ '<path d="M29 4 54 24 45 52 19 56 6 29Z" fill="#a380ff20" stroke="#a58aff" stroke-width="3"/><path d="M21 23 36 16 44 30 30 44 17 35Z" fill="#ac8aff"/><circle cx="30" cy="29" r="6" fill="#301c66"/>':
+ '<path d="M30 4 54 14 50 37Q44 51 30 56Q16 51 10 37L6 14Z" fill="#208dd042" stroke="#57eaff" stroke-width="3"/><path d="M24 18 42 30 24 42Z" fill="#91faff"/>')+'</svg>'
+}
+function scannerTop440(s,rows,checks,pending,top,message,next){
+ const added=rows.filter(x=>x.added).length,bad=rows.filter(x=>x.at&&!x.ok).length,ok=checks.filter(x=>x.ok).length
+ const cells=[[rows.length,'Catalogs'],[added,'Added'],[pending,'To review'],[bad,'Unavailable'],[checks.length,'Checks · 7d'],[ok,'Passed · 7d']]
+ const ring=(n,total,name,color)=>'<div class="sdDonut"><div style="--fill:'+color+';--pct:'+(total?100*n/total:0)+'%"><b>'+n+' / '+total+'</b></div><span>'+name+'</span></div>'
+ return '<div class="sdToolbar"><div class="sdView">'+['Circuit','Atlas'].map(v=>'<button data-design="'+v.toLowerCase()+'">'+v+'</button>').join('')+'</div>'+
+ '<small>'+esc(next)+'</small>'+(!rows.length?'':s.running?'<span class="sdLaunch">Scanning…</span>':btn('Scan now','scan440','sdLaunch'))+'</div>'+
+ '<div class="sdStats">'+cells.map(([n,label],i)=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
+ '<div class="sdAtlas"><section><h2>Catalog network</h2><div class="sdMap" aria-hidden="true"></div><small>Illustration · no location tracking</small></section>'+
+ '<section><h2>Scan results</h2><div class="sdRings">'+ring(ok,checks.length,'Passed · 7 days','#67d8ff')+ring(added,rows.length,'Sources added','#bc85ff')+'</div></section></div>'+
+ '<div class="sdHero" role="status"><h2>'+top+'</h2><small>'+esc(message)+'</small></div>'
+}
+
+
+function sourceDashboard(s){
+ if(!s)return panel('Source Discovery','Update the host to v4.4.0 to check for new sources.')
+ const rows=s.items,stamp=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+ const checks=s.history.filter(x=>x.at>Date.now()-604800000)
+ const pending=rows.filter(x=>x.ok&&!x.added&&!x.ignored).length
+ const last=Math.max(0,...rows.map(r=>r.at||0))
+ const points=Array.from({length:7},(_,i)=>{
+  const d=new Date();d.setDate(d.getDate()-6+i)
+  const a=checks.filter(x=>new Date(x.at).toDateString()===d.toDateString())
+  return {day:days[(d.getDay()+6)%7].slice(0,3),ok:a.filter(v=>v.ok).length,n:a.length}
+ })
+ const max=Math.max(1,...points.map(p=>p.n))
+ const coords=k=>points.map((p,i)=>(12+i*56)+','+(76-68*p[k]/max)).join(' ')
+ const graph='<figure aria-label="Successful checks by day"><svg viewBox="0 0 360 84" preserveAspectRatio="none" aria-hidden="true">'+
+  '<defs><linearGradient id="sdFill" x2="0" y2="1"><stop stop-color="#57e2ff" stop-opacity=".45"/><stop offset="1" stop-color="#57e2ff" stop-opacity=".02"/></linearGradient></defs>'+
+  '<polygon fill="url(#sdFill)" points="12,76 '+coords('ok')+' 348,76"/><polyline stroke="#b0a3ff" stroke-width="2" fill="none" points="'+coords('n')+'"/>'+
+  '<polyline fill="none" stroke="#85eaff" stroke-width="2" points="'+coords('ok')+'"/>'+
+  points.map((p,i)=>'<circle cx="'+(12+i*56)+'" cy="'+(76-68*p.ok/max)+'" r="3" fill="#a8f4ff"/>').join('')+
+  '</svg><figcaption>'+points.map(p=>'<span>'+p.day+'<br>'+p.ok+' / '+p.n+'</span>').join('')+'</figcaption></figure>'
+ const check=(id,label,value)=>'<label><input type="checkbox" id="'+id+'" '+(value?'checked':'')+'> '+label+'</label>'
+ const cards=rows.map((x,i)=>{
+  const state=x.ignored?'Ignored':x.added?'Added':x.ok?'Review':x.at?'Unavailable':'Unchecked'
+  const actions=x.added||!x.at?'':x.ignored?btn('Restore','restore440:'+x.host):(x.ok?btn('Add source','approve440:'+x.host,'primary'):'')+btn('Ignore','ignore440:'+x.host)
+  const tests=checks.filter(r=>r.host===x.host)
+  const pass=tests.filter(r=>r.ok).length
+  const bar='<div class="sdBar" title="Successful checks · '+pass+' / '+tests.length+'"><i style="width:'+(tests.length?100*pass/tests.length:0)+'%"></i></div>'
+  return '<article>'+sourceIcon440(i)+'<h3>'+esc(x.name)+'</h3><small>'+esc(x.host)+'</small>'+bar+'<strong data-status="'+state+'">'+state+'</strong><div class="sdCheck">'+
+   (x.at?'<small>'+esc(stamp(x.at))+'</small><small class="'+(x.ok?'ok':'unavailable')+'">'+(x.ok?Math.round(x.ms||0)+' ms':'No response')+'</small>':'<small>Awaiting first scan</small>')+
+   '</div><small>'+(x.reviewed?'Reviewed catalog':'Manual approval')+'</small>'+(actions?'<div class="sdActions">'+actions+'</div>':'')+'</article>'
+ }).join('')
+ const top=!rows.length?'No catalogs available':s.running?'Checking sources…':pending?pending+' awaiting review':!last?'Ready to scan':rows.some(x=>x.at&&!x.ok)?'Check results':'Scan complete'
+ const message=s.note||(s.running?'Testing video access':last?'Last check · '+stamp(last):'Check public video catalogs')
+ const next=!s.enabled?'Weekly checks are off':s.next?'Next scan · '+stamp(s.next):'First scan pending'
+ return '<div class="sd440'+(s.running?' scanning':'')+'">'+scannerTop440(s,rows,checks,pending,top,message,next)+
+  '<section class="sdChecks" aria-label="Source checks"><div class="sdHub" aria-hidden="true">'+circuit440+'<div class="core"><img alt="" src="/helmet.png"></div></div>'+cards+'</section>'+
+  '<details><summary>How checks work</summary><p>AFO tests public access and MP4 headers for up to three videos per signed catalog. Bars show the proportion of successful checks in the last seven days. Your existing sources and order stay unchanged.</p>'+
+  '<p>Find additions in '+(d.phone?'Discovered videos.':'My Sources → Discovered.')+'</p></details>'+
+  '<div class="sdCols"><section class="sdGlass sdSchedule"><h2>Schedule</h2>'+check('weekly440','Scan weekly',s.enabled)+
+   '<div class="sdTime">'+select('day440',days,days[s.day-1]).replace('<select','<select aria-label="Day of week"')+select('hour440',Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+':00'),String(s.hour).padStart(2,'0')+':00').replace('<select','<select aria-label="Hour in server time"')+'</div>'+
+   check('auto440','Auto-add reviewed sources that pass',s.auto)+btn('Save schedule','schedule440','primary')+'</section>'+
+   '<section class="sdGlass sdHistory"><h2>Past seven days</h2><small>Successful / total checks</small>'+graph+'</section></div>'+
+  '<p class="sdNote">Schedules use server time and wait for idle playback. Turning scans off keeps added sources.</p></div>'
+}
+
+main.addEventListener('change',event=>{
+ const form=event.target.closest('.sdSchedule')
+ if(form)form.dataset.edited='1'
+})
+function readSchedule440(){
+ if(el('day440'))return {day:el('day440').selectedIndex+1,hour:el('hour440').selectedIndex,auto:el('auto440').checked,enabled:el('weekly440').checked}
+}
+function pollSources440(){
+ if(page!=='Source Discovery'||!d?.sourceDiscovery?.running)return
+ if(document.hidden||main.querySelector('.sdCols :focus'))timer=setTimeout(pollSources440,1600)
+ else request()
+}
+function render(cmd440){
  document.body.classList.remove('loginOnly')
+ document.body.classList.toggle('sdMode',page==='Source Discovery')
  let c=d.config,b=d.bench,o=d.online,a=d.addr,devices=d.devices,streams=Object.entries(d.active),disk=o.disk
  let address=a.name||a.ip
  el('rail').innerHTML=brand+'<small>Admin console</small>'+Object.keys(sections).map(nav).join('')+'<small>My Sources</small>'+btn(icon('▰','Local library'),'library')+Object.entries(o.enabled).filter(x=>x[1]).slice(0,3).map(([k])=>btn(icon('◉',esc(o.providers[k].split(' · ')[0])),'go:Sources')).join('')+btn('+ Add Source','add','add')+btn('← Back to library','library','last')
@@ -399,12 +536,21 @@ function render(){
  if(page==='Storage & cache'){
  html+=panel('Streaming cache',unit(Math.ceil(disk.size/1048576))+' used'+meter(disk.size/1048576/Math.max(1,disk.limit)*100)+'<label>Cache limit　<b id="amount"></b><input type=range id=limit min=0 max="'+Math.max(disk.limit,Math.min(51200,Math.max(256,b.free-1024)))+'" step=256 value="'+disk.limit+'"></label>'+btn('Clear cache','clear'))+panel('Profile quotas',d.people.map(p=>'<div class="orow">'+esc(p.name)+(p.cached==null?'':' · '+volume433(p.cached)+' used')+'<input class="push quota" data-id="'+esc(p.id)+'" type=number min=0 placeholder="Auto" value="'+(c.quota[p.id]??'')+'"> MB</div>').join('')+'<p id="share"></p><label><input id="borrow" type=checkbox '+(c.borrow?'checked':'')+'> Borrow unused space</label>'+btn('Save changes','save','primary'))
  }
+ if(page==='Source Discovery')html+=sourceDashboard(d.sourceDiscovery)
+ if(page==='Sources')html+=btn('✧ Source Discovery','go:Source Discovery','primary')
  if(page==='Sources'&&d.phone)html+=panel('Media sources','Use Browse & play on the phone to manage sources.')
  if(page==='Sources'&&!d.phone)html+=panel('Online providers',Object.entries(o.providers).map(([k,v])=>'<label><input class="provider" data-id="'+k+'" type=checkbox '+(o.enabled[k]?'checked':'')+'> '+esc(v)+'</label>').join('')+btn('Save providers','providers','primary')+' '+btn('+ Add Source','add'))
  if(page==='Client apps'&&d.phone&&a.ip.includes(':8787'))html+=panel('Client apps','Start Host on Wi-Fi on this phone to share the installers.')
  else if(page==='Client apps')html+=panel('Local installers',['phone.apk','tv.apk','lg.ipk','samsung.zip'].map((n,i)=>'<p><a href="'+esc(a.ip)+'install/'+n+'">'+['Android phone','Android TV / Google TV','LG developer launcher','Samsung project'][i]+'</a></p>').join(''))
  if(page==='Diagnostics')html+=panel('Server diagnostics','<p>Uptime '+Math.floor(d.uptime/60)+' minutes</p><p>Free storage '+unit(b.free)+'</p><p>Discovery · '+esc(a.discovery)+'</p>'+btn('Refresh','list')+' '+btn('Server power','power'))
+ const draft=page==='Source Discovery'&&cmd440!=='schedule440'&&main.querySelector('.sdSchedule[data-edited]')?readSchedule440():null
  main.innerHTML=html
+ if(draft&&el('day440')){
+  main.querySelector('.sdSchedule').dataset.edited='1'
+  el('day440').selectedIndex=draft.day-1;el('hour440').selectedIndex=draft.hour
+  el('auto440').checked=draft.auto;el('weekly440').checked=draft.enabled
+ }
+ if(page==='Source Discovery')scannerMode440()
  if(page==='Overview'||page==='Devices'||page==='Performance')window.afoLinks.show(main.querySelector('.host-links'),a)
  runClock()
  if(el('streams')){
@@ -429,6 +575,8 @@ document.addEventListener('click',ev=>{
  const [cmd,id]=key.split(':')
  if(cmd==='go'||cmd==='library')firstVisit=false
  if(sheet.open)sheet.close()
+ if(cmd==='schedule440')return request(cmd,readSchedule440())
+ if(['approve440','ignore440','restore440','scan440'].includes(cmd))return request(cmd,{id})
  if(cmd==='preset'){
   el('strategy').value='Manual';el('streams').value=id
   el('each').value=Math.min(+id,Math.max(1,+el('each').value))

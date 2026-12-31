@@ -1,3 +1,21 @@
+# 4.4.0 development preview
+
+- Music adds a floating Freefy mini browser. Drag, expand or restore the website while browsing AFO.
+
+- Select a song title to search and play in AFO. YouTube first tries a connected video before falling back to audio. A Windows host can match songs across an authorized home playlist for paired clients.
+
+- Music checks title and artist and starts matching audio in one step. Per-profile source choices, bulk video imports and public YouTube metadata search with an optional channel filter support the in-app player. Missing recordings offer local file playback in compatible browsers. Music accepts multiple selected files and matches audio opened through My Sources.
+- Cinema and Immersive have distinct navigation and artwork sizes with layout previews. The video player adds a retry option while keeping browser sandbox protections.
+
+- Music gained a dedicated cover grid and list view. The queue stays available during browsing. The full player remains accessible. Local audio tags and available online metadata contribute to matches.
+- Movie, TV, anime, manga and music suggestions use category-specific pools, including relevant local titles. Short artist, genre and language suggestions work in Music.
+- Windows and paired readers gained adjustable automatic scrolling and page narration. The Android host keeps its existing scanning and translation controls. The separate TV package remains client-only.
+- An optional setup check, weekly schedule, approval controls and a seven-day graph cover two signed video catalog entries. Checks do not modify the existing source configuration or activate a disabled provider.
+- Source Discovery offers Circuit and Atlas layouts with the same controls and seven-day history. A scan refresh keeps unsaved changes to the schedule.
+- Music now separates artist and song metadata from playback options. Paired devices retry stalled chapter and episode lookups.
+- Smart Preloading prepares one selected movie on verified unmetered Wi-Fi. Direct MP4s have a short, capped read-ahead. Embedded movies get an early title lookup.
+- New offline tests exercise discovery persistence, metadata, mobile and desktop layouts, reader controls, real OCR with simulated speech, and continuous Music playback using silent audio.
+
 # 4.3.9 preview
 
 - Windows Central reopens a running instance and keeps the server available from the tray when its windows close. The packaged player and console use the AFO icon and an isolated WebView2 profile.

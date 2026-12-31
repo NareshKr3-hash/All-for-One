@@ -87,9 +87,14 @@ class Television:
             s['busy']=s.get('busy',0)+1
         try:
             op,key=d.get('action'),d.get('provider')
-            if (op,key) not in {('auto','shows'),('auto','films'),('auto','maze'),('auto','tmdb'),('art','poster'),('episodes','archive'),('nexus','archive'),('auto','audio'),('auto','album'),('auto','dex'),('auto','dexFeed'),('auto','dexPages'),('auto','peer'),('peerFile','peer')}:
+            if (op,key)==('smart440','movie'):
+                h.tv_session=s
+                try:return h.warm_movie(d)
+                finally:h.tv_session=None
+            if (op,key) not in {('auto','shows'),('auto','films'),('auto','maze'),('auto','tmdb'),('art','poster'),('episodes','archive'),('nexus','archive'),('auto','audio'),('auto','itunes'),('auto','channelSongs'),('auto','album'),('auto','dex'),('auto','dexFeed'),('auto','dexPages'),('auto','peer'),('auto','discovered'),('peerFile','peer')}:
                 return h.reply(403)
-            result=self.engine.query(dict(action=op,provider=key,term=d['term'],kind=d['kind']))
+            result=self.engine.query(dict(action=op,provider=key,term=d['term'],kind=d['kind'],
+                                          audioSource=d.get('audioSource'),artist=d.get('artist')))
             paths=set()
             for row in [result]+result.get('rows',[]):
                 for src in [row.get('src')]+row.get('files',[])+[p.get('src') for p in row.get('pics',[])]:

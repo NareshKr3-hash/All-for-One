@@ -10,6 +10,10 @@
 !/MAINTAINERS.md
 !/NOTICE.txt
 !/package439.ps1
+!/package440.ps1
+!/release440.py
+!/test440.py
+!/test440.cjs
 !/build-tray.ps1
 !/release439.py
 !/refreshdb.py
@@ -128,3 +132,5 @@ secrets.*
 !/docs/setup/profile.png
 !/docs/setup/library.png
 !/docs/setup/network.png
+!/AFO-Central/sources440.json
+!/android/assets/sources440.json

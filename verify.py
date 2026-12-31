@@ -39,7 +39,28 @@ if True:
  call('/devices',{},403,True)
  call('/control',{'cmd':'setup','password':'Test-8pw'},403)
  call('/control',dict(cmd='setup',password='1234567'),400,True)
- ctl('setup',password='Test-8pw')
+ # The owner can opt in at setup. Use synthetic catalog responses, even for the asynchronous first scan.
+ from unittest.mock import patch
+ call('/control',dict(cmd='scan440'),403)
+ call('/control',dict(cmd='approve440',id='peertube.debian.social'),401,True)
+ prior=list(net.online.active.items())
+ def discovery_fixture(host):
+  return [dict(title='Example',url='https://'+host+'/static/web-videos/abc-123.mp4')]
+ with patch('source_discovery.probe',side_effect=discovery_fixture):
+  ctl('setup',password='Test-8pw',scanSetup=True)
+  for _ in range(100):
+   if not net.online.discovery.running:break
+   time.sleep(.02)
+  snap=ctl('list')['sourceDiscovery']
+  assert not snap['running'] and snap['enabled'] and snap['day']==7 and snap['hour']==3
+  assert len(snap['history'])==2 and sum(1 for x in snap['items'] if x.get('added'))==1
+  assert 'clips' not in json.dumps(snap)
+  ctl('approve440',id='peertube.debian.social')
+  ctl('schedule440',day=4,hour=12,enabled=False,auto=False)
+  rows=call('/online',dict(action='auto',provider='discovered',kind='All',term='*'),admin=True)['rows']
+  assert len(rows)==2 and all(x['src'].startswith('/central/') and 'url' not in x for x in rows)
+  assert list(net.online.active.items())==prior
+ print('PASS protected discovery setup, first scan, review, opaque playback handles and provider order')
  assert ctl('list')['config']['mode']=='Trusted devices'
  assert 'rx' in ctl('traffic')
  call('/control',dict(cmd='traffic'),403)

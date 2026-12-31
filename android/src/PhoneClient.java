@@ -1,6 +1,7 @@
 package app.allforone.link;
 import android.app.*;
 import app.allforone.host.Guard;
+import app.allforone.host.ReaderVoice;
 import android.os.Bundle;
 import android.webkit.*;
 import android.widget.*;
@@ -10,6 +11,7 @@ import java.net.*;
 import java.security.*;
 import java.util.Locale;
 public final class PhoneClient extends Activity {
+    final ReaderVoice readerVoice=new ReaderVoice();
     WebView view;
     String authority,verified;
     // A private build for a legacy Central server may bundle its public
@@ -75,6 +77,35 @@ public final class PhoneClient extends Activity {
         Uri u=Uri.parse(url);
         return "https".equals(u.getScheme())&&authority.equals(u.getEncodedAuthority());
     }
+    // Signal eligibility only to the verified top-level AFO page. Do not expose a JS interface to frames.
+    final Runnable cost440=new Runnable(){
+        public void run(){
+            if(view==null||isFinishing()||isDestroyed())return;
+            if(same(view.getUrl())){
+                boolean ok=false;
+                try{
+                    android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
+                    android.net.NetworkCapabilities net=cm.getNetworkCapabilities(cm.getActiveNetwork());
+                    ok=net!=null&&net.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                        &&net.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                        &&!cm.isActiveNetworkMetered()
+                        &&cm.getRestrictBackgroundStatus()!=android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+                        &&(android.os.Build.VERSION.SDK_INT<29||getSystemService(android.os.PowerManager.class).getCurrentThermalStatus()<2);
+                }catch(Exception ignored){}
+                view.evaluateJavascript("window.afoUnmeteredUntil440="+(ok?"Date.now()+6000":"0"),null);
+            }
+            view.postDelayed(this,4000);
+        }
+    };
+    @Override protected void onResume(){
+        super.onResume();
+        if(view!=null){view.removeCallbacks(cost440);view.post(cost440);}
+    }
+    @Override protected void onPause(){
+        if(view!=null)view.removeCallbacks(cost440);
+        super.onPause();
+    }
+
     void open(String host){
         if(isFinishing()||isDestroyed())return;
         view=new WebView(this);
@@ -107,6 +138,9 @@ public final class PhoneClient extends Activity {
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 if(r.isForMainFrame())return !same(r.getUrl().toString());
                 return !"https".equals(r.getUrl().getScheme())&&!"about:blank".equals(r.getUrl().toString());
+            }
+            public void onPageFinished(WebView w,String url){
+                if(same(url)){readerVoice.attach(w,"https://"+authority);w.removeCallbacks(cost440);w.post(cost440);}
             }
             public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r){
                 Uri u=r.getUrl();
@@ -172,5 +206,5 @@ public final class PhoneClient extends Activity {
             }
         });
     }
-    public void onDestroy(){leaveFullScreen();if(view!=null)view.destroy();super.onDestroy();}
+    public void onDestroy(){readerVoice.close();leaveFullScreen();if(view!=null){view.removeCallbacks(cost440);view.destroy();}super.onDestroy();}
 }

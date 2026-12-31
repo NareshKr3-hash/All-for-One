@@ -1,12 +1,34 @@
-# First setup · All for One 4.3.9
+# First setup · All for One 4.4.0
 
 For a source checkout, start with the [Windows setup in the README](README.md). Once the launcher opens, continue from step 2 under Windows. The installer choices below apply to packaged builds.
 
 [Follow the illustrated guide](SETUP.md) · [Download v4.3.9](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9)
 
-## Updating from v4.3.8
+## Using the local v4.4.0 build
 
-- **Windows** · Finish any playback, then stop hosting from **Server console → Overview → Power**. Keep the old EXE as a backup and replace it with the verified v4.3.9 EXE. Start AFO under the same Windows account. Keep `%LOCALAPPDATA%\AFO-Explorer` intact to retain your library settings and pairings. The built-in player uses Microsoft Edge WebView2 and has its own browser storage. You may need to select a profile again.
+Use the matching files from the same local distribution. The GitHub links in this guide describe the previously published build. Verify the local files using their accompanying SHA256.txt.
+
+### Music and search
+
+Select a category before typing two or more letters to narrow suggestions. Under Music choose **Covers** or **List**. A heart saves a favorite for this profile on this client. Select an album, choose a track and open **Queue** to change tracks. Keep browsing while music plays. Switching profiles or reloading ends the current queue. Use **Open full player** on supported Central tracks for the original controls.
+
+AFO uses song and artist names, album titles and available genre and language tags. Missing tags limit results. On the Android host, use Library to edit the track metadata. On Windows, edit the file tags and refresh the library.
+
+### Manga
+
+Open a chapter. Select **Auto-scroll** and choose a speed. Touch or scroll the page to take over. **Narrate** reads English text from the current image using local OCR and an installed voice. Pause scrolling before choosing a page to narrate. Install an offline English voice if the device reports that one is missing. A page with decorative lettering, a distant speech balloon or no text may need manual reading. The phone host also retains the existing manual scanning and language tools.
+
+### Source Discovery
+
+The owner can opt out during initial setup. On an upgraded host open **Server console → Source Discovery** and choose **Scan now** or enable **Scan weekly** and save the schedule. New setups default to Sunday at 03:00 in server time. Automatic scans wait for idle playback. Phone hosts also wait for an unmetered connection and normal thermal conditions. A missed check runs when the host is available.
+
+The first catalog includes FSFE Tube and Debian Social. **Auto-add reviewed sources** applies only to reviewed entries that pass. Choose **Add source** for other successful candidates, or **Ignore** to leave them out. **Restore** returns an ignored candidate for review. The graph compares passing checks with total checks over seven days. Each scan samples up to three public MP4 videos per host. It does not crawl the web, install plug-ins or test an entire video.
+
+On Windows and paired clients choose **My Sources → Discovered**. On a phone-hosted library choose **All → Discovered videos**. Turning scheduling off keeps existing additions. On Windows the PeerTube provider switch also gates discovery and playback of these additions.
+
+## Updating from v4.3.9
+
+- **Windows** · Finish any playback, then stop hosting from **Server console → Overview → Power**. Keep the old EXE as a backup and replace it with the verified v4.4.0 EXE. Start AFO under the same Windows account. Keep `%LOCALAPPDATA%\AFO-Explorer` intact to retain your library settings and pairings. The built-in player uses Microsoft Edge WebView2 and has its own browser storage. You may need to select a profile again.
 - **Phone and TV** · Install the matching APK over the previous AFO app. Keep the existing installation and data. If Android reports a signing mismatch, stop and verify the file and signer before changing the installation.
 - **Browser** · Reopen the host address or refresh the page after upgrading the server. Save your position first if a third-party player has no resume support.
 
@@ -35,7 +57,7 @@ The optional 6-digit TV remote number is entered on a paired phone. A viewer PIN
 
 ### Android phone
 
-1. Install **All-for-One-v4.3.9.apk**. During an upgrade keep the existing app installed. Approve installation only for a file whose origin you trust.
+1. Install **All-for-One-v4.4.0.apk**. During an upgrade keep the existing app installed. Approve installation only for a file whose origin you trust.
 2. Open **Browse & play** and create a media profile. Under **Library** select only the folders or files you want viewers to access. Selected library media is shared among authorized profiles.
 3. On the host phone, open **Server → Set up server** or **Server console**. Create and confirm a separate admin password if prompted. Press Android Back to return to **Server**. Viewers use the profile name and password from **Browse & play → Sign in → Create profile**. Android hosts do not issue PC pairing codes. On small screens use **More** to reach Performance and Security.
 4. Choose **Server → Host on Wi-Fi**. Keep the host connected and review Android's battery and notification settings if it stops while idle. Use **Connection details** to verify the HTTPS fingerprint. Legacy HTTP is unencrypted. Leave it off for regular use.

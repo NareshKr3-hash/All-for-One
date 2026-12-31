@@ -8,6 +8,7 @@ import android.widget.*;
 import java.io.ByteArrayInputStream;
 import java.util.Collections;
 public final class Shield extends Activity {
+    final ReaderVoice readerVoice=new ReaderVoice();
     WebView web;
     FrameLayout root;
     View full;
@@ -68,6 +69,9 @@ public final class Shield extends Activity {
         });
         web.setDownloadListener((a,c,d,e,f)->deny("download"));
         web.setWebViewClient(new WebViewClient(){
+            public void onPageFinished(WebView w,String url){
+                if(home(Uri.parse(url)))readerVoice.attach(w,Host.HOME);
+            }
             public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){return filter(r);}
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 Uri u=r.getUrl();
@@ -107,7 +111,7 @@ public final class Shield extends Activity {
         if(inspect)Toast.makeText(this,"USB inspection active until you leave Browse & play",Toast.LENGTH_LONG).show();
         CookieManager.getInstance().setCookie(Host.HOME+"/central","afoCentral="+Central.gate+"; Path=/central; HttpOnly; SameSite=Strict");
         CookieManager.getInstance().setCookie(Host.HOME+"/control","afoCentral="+Central.gate+"; Path=/control; HttpOnly; SameSite=Strict");
-        web.loadUrl(Host.HOME+(getIntent().getBooleanExtra("console",false)?"/admin":"/?build=4309a"+getIntent().getStringExtra("route")));
+        web.loadUrl(Host.HOME+(getIntent().getBooleanExtra("console",false)?"/admin":"/?build=4400b"+getIntent().getStringExtra("route")));
     }
     protected void onActivityResult(int req,int result,android.content.Intent data){
         super.onActivityResult(req,result,data);
@@ -123,11 +127,11 @@ public final class Shield extends Activity {
     }
     public void onBackPressed(){
         if(full!=null)leaveFull();
-        else web.evaluateJavascript("(()=>{const b=document.querySelector('#looks[open] #cancelLook,.serverDialog button,.publisherPlayer button,dialog[open] #close');if(b){b.click();return true}return false})()",out->{if(!"true".equals(out))finish();});
+        else web.evaluateJavascript("(()=>{if(window.AfoMusic?.back())return true;const b=document.querySelector('#looks[open] #cancelLook,.serverDialog button,.publisherPlayer button,dialog[open] #close');if(b){b.click();return true}return false})()",out->{if(!"true".equals(out))finish();});
     }
     protected void onPause(){web.onPause();super.onPause();}
     protected void onResume(){super.onResume();web.onResume();}
-    protected void onDestroy(){
+    protected void onDestroy(){readerVoice.close();
         leaveFull();
         if(inspect)WebView.setWebContentsDebuggingEnabled(false);
         root.removeView(web);web.destroy();super.onDestroy();

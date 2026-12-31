@@ -4,14 +4,15 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
-import hashlib, json, mimetypes, re, threading, time, secrets, os
+import hashlib, json, mimetypes, re, threading, time, secrets, os, html, unicodedata
 from pathlib import Path
 from blocks import Disk
+import source_discovery as extra440
 from performance import Performance
 from http.client import IncompleteRead
-PROVIDERS={'cinema':'Cinemeta · movies and TV','maze':'TVMaze · TV and anime classification','art':'MetaHub · artwork','dex':'MangaDex · books and pages','open':'Openverse · public domain and CC0','archive':'Internet Archive · video and scanned books','peer':'PeerTube · independent video'}
+PROVIDERS={'cinema':'Cinemeta · movies and TV','maze':'TVMaze · TV and anime classification','art':'MetaHub · artwork','dex':'MangaDex · books and pages','open':'Openverse · public domain and CC0','archive':'Internet Archive · video and scanned books','peer':'PeerTube · independent video','itunes':'Apple · song catalog (metadata only)'}
 PEERS={'peer':'sepiasearch.org','blender':'video.blender.org','peerTV':'peertube.tv','miolo':'videos.miolo.org','liberta':'video.liberta.vip','frama':'framatube.org','tilvids':'tilvids.com','uno':'peertube.uno','cemea':'videos.cemea.org','tedomum':'video.tedomum.net','spectra':'spectra.video','domaine':'videos.domainepublic.net','ploud':'video.ploud.fr','tchncs':'tube.tchncs.de','belgium':'peertube.be','infosec':'video.infosec.exchange','hardlimit':'video.hardlimit.com','kockatoo':'tube.kockatoo.org'}
-DOMAINS={'cinema':['v3-cinemeta.strem.io'],'art':['images.metahub.space'],'maze':['api.tvmaze.com'],'dex':['mangadex.org','mangadex.network'],'open':['api.openverse.org','upload.wikimedia.org','archive.org','musopen.org','freesound.org','jamendo.com','metmuseum.org','europeana.eu','rawpixel.com'],'archive':['archive.org'],'peer':list(PEERS.values())}
+DOMAINS={'itunes':['itunes.apple.com'],'cinema':['v3-cinemeta.strem.io'],'art':['images.metahub.space'],'maze':['api.tvmaze.com'],'dex':['mangadex.org','mangadex.network'],'open':['api.openverse.org','upload.wikimedia.org','archive.org','musopen.org','freesound.org','jamendo.com','metmuseum.org','europeana.eu','rawpixel.com'],'archive':['archive.org'],'peer':list(PEERS.values())}
 META='https://v3-cinemeta.strem.io/'
 DEX='https://api.mangadex.org/'
 # Only these published collections can be requested directly from a recommendation.
@@ -34,11 +35,13 @@ MIB=1024*1024
 def check_url(group,url):
     u=urlsplit(url)
     if u.scheme!='https' or not u.hostname or u.username is not None or u.password is not None or u.port not in (None,443) or '\\' in url or len(url)>3000:raise ValueError()
+    if group=="peer" and extra440.valid(u.hostname,url):return url
     if not any(u.hostname==d or u.hostname.endswith('.'+d) for d in DOMAINS[group]):raise ValueError()
     return url
 class Redirect(HTTPRedirectHandler):
     def __init__(self,group):self.group=group
     def redirect_request(self,req,fp,code,msg,headers,newurl):
+        if urlsplit(req.full_url).hostname in extra440.HOSTS or urlsplit(newurl).hostname in extra440.HOSTS:raise ValueError()
         check_url(self.group,newurl)
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 def fetch(group,url,headers=None):
@@ -60,6 +63,9 @@ def getjson(group,url,traffic=None):
         except (URLError,TimeoutError,ConnectionError):
             if attempt:raise
         time.sleep(.25)
+class PreloadRangeRefused(ValueError):
+    pass
+
 class Engine:
     def __init__(self,folder,storage=None):
         self.performance=Performance()
@@ -74,13 +80,16 @@ class Engine:
         self.targets=OrderedDict()
         self.ahead=ThreadPoolExecutor(max_workers=4,thread_name_prefix='media')
         self.prefetch=set()
+        self.catalog_times=[]
+        self.channel_times=[]
+        self.playlist_retry=0
         self.search_pool=ThreadPoolExecutor(max_workers=2,thread_name_prefix='catalog')
         self.active={k:True for k in PROVIDERS}
         self.budget=64
         if self.config.exists():
             cfg=json.loads(self.config.read_text())
             if storage is None:self.disk.configure(cfg.get('disk',1024))
-            self.active={k:bool(cfg['enabled'].get(k,False)) for k in PROVIDERS}
+            self.active={k:bool(cfg['enabled'].get(k,k=='itunes')) for k in PROVIDERS}
             self.budget=cfg['limit'] if cfg['limit'] in (16,32,64,128) else 64
     def status(self):
         with self.lock:
@@ -129,11 +138,14 @@ class Engine:
                 future.set_result(data)
             return data
         except Exception as e:
+            with self.lock:
+                if not isinstance(e,PreloadRangeRefused):self.stats['errors']+=1
+                self.pending.pop(k,None)
             future.set_exception(e)
-            with self.lock:self.stats['errors']+=1
             raise
         finally:
-            with self.lock:self.pending.pop(k,None)
+            with self.lock:
+                if self.pending.get(k) is future:self.pending.pop(k,None)
     def issue(self,g,url,kind):
         check_url(g,url)
         ident=hashlib.sha256((g+'|'+url).encode()).hexdigest()[:32]
@@ -143,7 +155,7 @@ class Engine:
             self.files.move_to_end(ident)
             while len(self.files)>16000:self.files.popitem(last=False)
         return '/central/'+ident
-    def part(self,g,url,family,n):
+    def part(self,g,url,family,n,speculative=False):
         epoch=self.epoch
         stride=MIB if family=='audio' else BLOCK
         key=self.disk.key(g,url,family+'-1m' if family=='audio' else 'video-256k' if family=='video' else family,n)
@@ -208,6 +220,7 @@ class Engine:
                     data=readlimit(r,stride)
                     if len(data)!=hi-lo+1:raise ValueError()
                 elif n==0 and r.status==200:
+                    if speculative:raise PreloadRangeRefused()
                     data=readlimit(r,10*MIB);total=len(data)
                 else:raise ValueError()
                 if not total:raise ValueError()
@@ -216,7 +229,12 @@ class Engine:
                         self.stats['bytes']+=len(data)
                         self.traffic.count(received=len(data))
                 return (data,total,mime,r.headers.get('ETag') or r.headers.get('Last-Modified'))
-        return self.memo(g,('bytes',account,family,url,n),1800,retrieve)
+        key_bytes=('bytes',account,family,url,n)
+        try:return self.memo(g,key_bytes,1800,retrieve)
+        except PreloadRangeRefused:
+            # A real Play request may have joined the speculative request.
+            if speculative or epoch!=self.epoch:raise
+            return self.memo(g,key_bytes,1800,retrieve)
     def schedule(self,g,url,family,n,epoch):
         profile=getattr(self.disk.account,'profile','guest')
         key=(epoch,g,('bytes',profile,family,url,n))
@@ -278,6 +296,106 @@ class Engine:
                 h.wfile.write(chunk);self.traffic.count(sent=len(chunk),player=getattr(h,'player',None));start+=len(chunk)
             if start<=end:h.close_connection=True
         except Exception:h.close_connection=True
+    @staticmethod
+    def youtube_mode():
+        if not os.environ.get('AFO_YOUTUBE_API_KEY','').strip():return 'off'
+        channel=os.environ.get('AFO_YOUTUBE_CHANNEL_ID','').strip()
+        playlist=os.environ.get('AFO_YOUTUBE_PLAYLIST_ID','').strip()
+        if channel and not re.fullmatch('UC[A-Za-z0-9_-]{22}',channel):return 'invalid'
+        if playlist and not re.fullmatch('PL[A-Za-z0-9_-]{10,78}',playlist):return 'invalid'
+        return 'playlist' if playlist else 'channel' if channel else 'public'
+    def youtube_metadata(self,resource,params,timeout=5):
+        # Only these fixed Google API endpoints receive the host key, never a redirect.
+        if resource not in ('search','playlistItems'):raise ValueError()
+        key=os.environ.get('AFO_YOUTUBE_API_KEY','').strip()
+        if not key:raise PermissionError()
+        req=Request('https://www.googleapis.com/youtube/v3/'+resource+'?'+urlencode(params),
+                    headers={'x-goog-api-key':key,'Accept':'application/json'})
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self,*args):return None
+        try:
+            with build_opener(ProxyHandler({}),NoRedirect()).open(req,timeout=timeout) as res:
+                payload=readlimit(res,128*1024)
+                self.traffic.count(received=len(payload))
+            data=json.loads(payload)
+            if not isinstance(data,dict) or not isinstance(data.get('items'),list):raise ValueError()
+            return data
+        except (HTTPError,URLError,TimeoutError,ValueError,OSError,IncompleteRead):
+            raise ConnectionError('YouTube metadata unavailable') from None
+    def playlist_songs(self,playlist,channel,term,artist):
+        # Read a bounded, owner-selected collection once across all paired clients.
+        # Never serialize the playlist ID, pagination token or full index to a viewer.
+        def load():
+            with self.lock:
+                if time.monotonic()<self.playlist_retry:raise ConnectionError('Playlist busy')
+                self.playlist_retry=time.monotonic()+30
+            params=dict(part='snippet,status',playlistId=playlist,maxResults=50,
+                        fields='nextPageToken,items(status/privacyStatus,snippet(title,videoOwnerChannelId,videoOwnerChannelTitle,resourceId/videoId))')
+            rows={}
+            deadline=time.monotonic()+9
+            for page in range(10):
+                wait=deadline-time.monotonic()
+                if wait<=0:raise TimeoutError()
+                data=self.youtube_metadata('playlistItems',params,min(5,wait))
+                for item in data['items'][:50]:
+                    if item.get('status',{}).get('privacyStatus') not in ('public','unlisted'):continue
+                    info=item.get('snippet',{})
+                    video=info.get('resourceId',{}).get('videoId','')
+                    owner=info.get('videoOwnerChannelId','')
+                    if not re.fullmatch('[A-Za-z0-9_-]{11}',video) or not owner or (channel and channel!=owner):continue
+                    title=info.get('title','').strip()
+                    artist=info.get('videoOwnerChannelTitle','').strip()
+                    if title and artist:rows[video]=dict(id=video,title=title[:200],artist=artist[:120])
+                token=data.get('nextPageToken')
+                if not token:break
+                if not isinstance(token,str) or len(token)>512:raise ValueError()
+                params['pageToken']=token
+            with self.lock:self.playlist_retry=0
+            return dict(tracks=list(rows.values()),truncated=bool(token))
+        index=self.memo('itunes',('homePlaylist',playlist,channel),600,load)
+        def compact(s):
+            return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if c.isalnum())
+        name=compact(term)
+        if not name:raise ValueError()
+        # Client also checks exact song and artist before opening the visible player.
+        artists=[compact(a) for a in re.split(r'\s+(?:feat\.?|featuring|&|x|and)\s+|,\s*',artist,flags=re.I)]
+        matches=[x for x in index['tracks'] if name in compact(x['title']) and
+                 any(a and a in compact(x['artist']+' '+x['title']) for a in artists)]
+        return dict(rows=matches[:50],playlist=True,truncated=index['truncated'] or len(matches)>50)
+    def channel_songs(self,term,artist):
+        mode=self.youtube_mode()
+        channel=os.environ.get('AFO_YOUTUBE_CHANNEL_ID','').strip()
+        if mode=='off':return dict(rows=[],off=True,reason='key')
+        if mode=='invalid':return dict(rows=[],off=True,reason='channel')
+        if not isinstance(artist,str) or not 1<=len(artist.strip())<=120:raise ValueError()
+        artist=' '.join(artist.split())
+        if mode=='playlist':
+            return self.playlist_songs(os.environ['AFO_YOUTUBE_PLAYLIST_ID'].strip(),channel,term,artist)
+        def load():
+            with self.lock:
+                now=time.monotonic()
+                self.channel_times=[v for v in self.channel_times if now-v<86400]
+                if len(self.channel_times)>=90 or sum(now-v<60 for v in self.channel_times)>=8:return dict(rows=[],busy=True)
+                self.channel_times.append(now)
+            params=dict(part='snippet',type='video',q=term+' '+artist,
+                        videoEmbeddable='true',videoSyndicated='true',maxResults=8,
+                        fields='items(id(videoId),snippet(title,channelId,channelTitle,liveBroadcastContent))')
+            if channel:params['channelId']=channel
+            items=self.youtube_metadata('search',params)['items']
+            result=[]
+            for item in items[:8]:
+                video=item.get('id',{}).get('videoId','')
+                details=item.get('snippet',{})
+                if not re.fullmatch('[A-Za-z0-9_-]{11}',video):continue
+                owner=details.get('channelId','')
+                if not re.fullmatch('UC[A-Za-z0-9_-]{22}',owner) or (channel and owner!=channel):continue
+                if details.get('liveBroadcastContent','none')!='none':continue
+                result.append(dict(id=video,title=html.unescape(details.get('title',''))[:200],
+                                   artist=html.unescape(details.get('channelTitle',''))[:120]))
+            # Older clients treat rows as pre-approved videos. Keep public results separate.
+            if not channel:return dict(rows=[],publicMatches=result)
+            return dict(rows=result)
+        return self.memo('itunes',('channelSearch',channel,term.casefold(),artist.casefold()),600,load)
     def query(self,d):
         op=d['action'];kind=d.get('kind','All')
         if kind not in ('All','Movie','Series','Music','Manga','Anime'):raise ValueError()
@@ -285,6 +403,14 @@ class Engine:
         if not 1<=len(term)<=100:raise ValueError()
         key=d.get('provider','')
         offset=int(d.get('offset',0))
+        if key=='channelSongs':
+            if op!='auto' or kind!='Music' or offset:raise ValueError()
+            if not self.active['itunes']:return dict(rows=[],off=True)
+            return self.channel_songs(term,d.get('artist'))
+        if key=='itunes' and (op!='auto' or kind!='Music' or len(term)<2 or offset):raise ValueError()
+        if op=='auto' and key=='discovered':
+            if kind!='All' or not hasattr(self,'discovery'):return dict(rows=[])
+            return self.discovery.browse(self,term)
         if op=='episodes' and key=='archive' and kind in ('All','Anime'):
             shows=self.query(dict(action='nexus',provider='archive',term=term,kind='Series'))
             if shows.get('off') or not shows['rows']:return shows
@@ -303,15 +429,23 @@ class Engine:
             if kind!='Music' or term not in ALBUMS:raise ValueError()
             if not self.active['archive']:return dict(rows=[],off=True)
             return self.memo('archive',('album',term),600,lambda:dict(rows=self.recordings('',album=term)))
+        # A manual Music choice must never fall through to a different provider.
+        if op=='auto' and key=='audio' and kind=='Music' and d.get('audioSource'):
+            choice=d['audioSource']
+            if choice=='open':
+                return self.query(dict(d,action='primaryAudio'))
+            if choice!='archive':raise ValueError()
+            if not self.active['archive']:return dict(rows=[],off=True)
+            return dict(rows=self.memo('archive',('recordings',term),600,lambda:self.recordings(term)))
         if op=='auto' and key=='audio' and self.active['archive']:
             def alternate():
                 return self.memo('archive',('recordings',term),600,lambda:self.recordings(term))
-            parallel='bach' in term.casefold() or 'ishizaka' in term.casefold()
+            parallel=kind=='Music' or 'bach' in term.casefold() or 'ishizaka' in term.casefold()
             future=self.search_pool.submit(alternate) if parallel else None
             try:base=self.query(dict(d,action='primaryAudio'))['rows'] if self.active['open'] else []
             except (TimeoutError,URLError,ConnectionError,IncompleteRead,ValueError,KeyError):base=[]
             alt=[]
-            if not base or future:
+            if not base or future or kind=='Music':
                 try:alt=future.result(timeout=2 if base else 7) if future else alternate()
                 except Exception:pass
             if alt and not base:self.stats['failovers']+=1
@@ -346,7 +480,7 @@ class Engine:
                 return self.alternate(g,kind,term)
             return dict(rows=[],off=True)
         if not 0<=offset<=9900:raise ValueError()
-        cachekey=(key,term,offset,kind if key in ('tmdb','archive') else '')
+        cachekey=(key,term.casefold() if key=='itunes' else term,offset,kind if key in ('tmdb','archive') else '')
         def lookup():
             with self.lock:
                 count,until=self.failures.get(key,(0,0))
@@ -366,6 +500,7 @@ class Engine:
         except (TimeoutError,URLError,ConnectionError,IncompleteRead):
             if op=='titles' and kind in ('Series','Anime'):return self.alternate(g,kind,term)
             raise
+        if key=='itunes':return dict(result,youtubeMode=self.youtube_mode())
         if op=='titles' and g=='cinema':
             return dict(rows=[dict(title=x['title'],year=str(x['year'])[:4],provider='Cinemeta',kind='Series' if x['tv'] else 'Movie',url='',about='') for x in result['rows']])
         return result
@@ -380,6 +515,24 @@ class Engine:
     def lookup(self,g,key,kind,term,offset):
         q=quote(term,safe='')
         rows=[]
+        if key=='itunes':
+            # Explicit Music searches only. Neither preview URLs nor media handles
+            # are part of the catalog response. Cached requests cost no quota.
+            with self.lock:
+                now=time.monotonic()
+                self.catalog_times=[t for t in self.catalog_times if now-t<60]
+                if len(self.catalog_times)>=18:raise ValueError('Catalog busy')
+                self.catalog_times.append(now)
+            url='https://itunes.apple.com/search?'+urlencode(dict(term=term,media='music',entity='song',country='IN',limit=100))
+            with fetch('itunes',url,{'Accept':'application/json'}) as response:
+                raw=readlimit(response,3000000)
+                self.traffic.count(received=len(raw))
+            for x in json.loads(raw).get('results',[])[:100]:
+                if x.get('kind')!='song' or not x.get('trackName') or not x.get('artistName'):continue
+                rows.append(dict(title=str(x['trackName'])[:220],artist=str(x['artistName'])[:200],
+                    album=str(x.get('collectionName') or '')[:180],genre=str(x.get('primaryGenreName') or '')[:80],
+                    year=str(x.get('releaseDate') or '')[:4],ms=int(x.get('trackTimeMillis') or 0)))
+            return dict(rows=rows)
         if key in ('films','shows'):
             tv=key=='shows'
             for x in self.metadata(g,META+'catalog/'+('series' if tv else 'movie')+'/top/search='+q+'.json')['metas'][:24]:
@@ -419,7 +572,9 @@ class Engine:
                 if x.get('license') not in ('cc0','pdm'):continue
                 try:
                     src=self.issue(g,x['url'],'audio' if audio else 'image')
-                    rows.append(dict(title=x['title'],src=src,creator=x.get('creator'),license=x['license']))
+                    rows.append(dict(title=x['title'],src=src,creator=x.get('creator'),license=x['license'],
+                                     album=x.get('album'),genre=x.get('genre'),language=x.get('language'),
+                                     tags=[t.get('name','') for t in (x.get('tags') or [])[:10] if isinstance(t,dict)]))
                 except (KeyError,ValueError,TypeError):continue
         elif g=='peer':
             data=self.metadata(g,'https://'+PEERS[key]+'/api/v1/search/videos?count=12&nsfw=false&search='+q)
@@ -437,9 +592,9 @@ class Engine:
         elif 'bach' in words.casefold() or 'ishizaka' in words.casefold():
             ids=['bach-well-tempered-clavier-book-1']
         else:
-            params={'q':f'(title:({words}) OR creator:({words})) AND mediatype:audio','fl[]':'identifier,licenseurl','rows':24,'output':'json'}
+            params={'q':f'(title:({words}) OR creator:({words}) OR subject:({words}) OR language:({words})) AND mediatype:audio AND licenseurl:*publicdomain*','fl[]':'identifier,licenseurl','rows':24,'output':'json'}
             docs=self.metadata('archive','https://archive.org/advancedsearch.php?'+urlencode(params))['response']['docs']
-            ids=[d['identifier'] for d in docs if '/publicdomain/' in str(d.get('licenseurl',''))][:1]
+            ids=[d['identifier'] for d in docs if '/publicdomain/' in str(d.get('licenseurl',''))][:3]
         out=[]
         for ident in ids:
             if not re.fullmatch('[a-zA-Z0-9_][a-zA-Z0-9_.-]{1,149}',ident):continue
@@ -450,11 +605,11 @@ class Engine:
             for f in data['files']:
                 name=f.get('name','')
                 if f.get('private') or not re.fullmatch(r'[^/\\]{1,225}\.mp3',name,re.I):continue
-                title=(str(f.get('title') or name[:-4]) if album else name[:-4])
-                if term.casefold() not in title.casefold():title=str(meta.get('creator',''))+' '+str(meta.get('title',''))+' · '+title
+                title=str(f.get('title') or name[:-4])
+                artist=str(f.get('artist') or meta.get('creator') or '')[:160]
                 link=self.issue('archive','https://archive.org/download/'+ident+'/'+quote(name,safe=''),'audio')
-                out.append(dict(title=title[:180],creator='Internet Archive',provider='Internet Archive',license='cc0' if license[1]=='zero' else 'pdm',src=link))
-                if len(out)>=(150 if album else 4):break
+                out.append(dict(title=title[:180],creator=artist,artist=artist,album=str(meta.get('title',''))[:160],genre=str(f.get('genre') or meta.get('subject') or '')[:120],language=str(meta.get('language',''))[:50],provider='Internet Archive',license='cc0' if license[1]=='zero' else 'pdm',src=link))
+                if len(out)>=(150 if album else 12):return out
         return out
     def archive(self,kind,term):
         rows=[]

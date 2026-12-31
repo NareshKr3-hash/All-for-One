@@ -127,6 +127,7 @@ pages.onscroll=()=>{
  if(i&&i-1!==index)mark(i-1)
 }
 function stop(){
+ window.AfoReader?.cancel()
  epoch++
  if(speaking)synth&&synth.cancel()
  speaking=false;cancelAnimationFrame(raf);raf=0
@@ -154,7 +155,11 @@ $('talk').onclick=()=>{
  if(speaking)return stop()
  stop()
  if(current.scripts)return readScript()
- if(!current.demo)return speakScan()
+ if(!current.demo){
+  if(current.scans?.[index]?.rows?.length&&synth?.getVoices().some(v=>v.lang.toLowerCase().startsWith($('lang').value)))return speakScan()
+  speaking=true;$('talk').textContent='Stop voice'
+  return AfoReader.narrate(pages.children[index].querySelector('img'),Number($('pace').value),note,()=>{speaking=false;$('talk').textContent='Narrate'})
+ }
  const lang=$('lang').value,voice=synth&&synth.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang))
  if(!synth||(!voice&&synth.getVoices().length)){
   note.textContent='No '+readerLanguages[lang]+' voice available. Install a matching speech voice or try another browser.'

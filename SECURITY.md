@@ -1,4 +1,11 @@
-# Security guide · 4.3.9 preview
+# Security guide · 4.4.0 preview
+
+## Local v4.4.0 package
+
+Use the hashes in the accompanying local distribution and verify both APK signers as described below, substituting the local v4.4.0 filenames. The Windows executable remains unsigned. The v4.3.9 links below apply only to that release.
+
+The discovery catalog contains data signed at build preparation time. Both hosts verify the signature and restrict destinations. Only direct same-host public MP4 samples qualify. The scanner rejects redirects and never loads a third-party script. The catalog signature cannot authenticate an altered executable. Existing iframe restrictions remain in place. The Android reader receives a speech-only message port in the host page, with an exact target origin.
+
 
 AFO is designed for a trusted household LAN. Keep remote access, public tunnels and router port forwarding disabled. Use a separate network for untrusted guests. Keep Windows, Android and WebView updated.
 

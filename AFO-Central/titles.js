@@ -2,6 +2,50 @@
 // One matcher for Central, paired browsers and the Android app. No requests while typing.
 ;(function(root){
  const seeds=['Forrest Gump','The Flintstones','The Gods Must Be Crazy','One Piece','Inception','Interstellar','Naruto','Attack on Titan','Demon Slayer','Dragon Ball','Death Note','Jujutsu Kaisen','Bleach','Fullmetal Alchemist','Chainsaw Man','Hunter x Hunter','My Hero Academia','One Punch Man','Solo Leveling','Spirited Away','The Matrix','Avatar','Oppenheimer','The Dark Knight','The Avengers','Spider-Man','Iron Man','Harry Potter','Titanic','Breaking Bad','Stranger Things','Game of Thrones','Dune','Hokusai','Katsudo','Sherlock','Guardians of the Galaxy Vol. 2','The Lego Movie','The Super Mario Bros. Movie','The Lord of the Rings','Cowboy Bebop','Tokyo Ghoul','The Last of Us','The Simpsons','Jurassic Park','The Lion King','Finding Nemo','The Godfather','The Office','Friends','Better Call Saul','Naruto Shippuden','Dragon Ball Z','Fullmetal Alchemist Brotherhood','Black Clover','Sword Art Online','The Batman','Deadpool','The Shawshank Redemption','The Walking Dead','The Big Bang Theory','The Mandalorian','Blue Lock','Vinland Saga','Squid Game','Money Heist']
+ const typed={
+  Series:['Breaking Bad','Stranger Things','Game of Thrones','Sherlock','The Last of Us','The Simpsons','The Office','Friends','Better Call Saul','The Walking Dead','The Big Bang Theory','The Mandalorian','Squid Game','Money Heist','Dark','Severance','Chernobyl','The Flintstones'],
+  Anime:['One Piece','Naruto','Attack on Titan','Demon Slayer','Dragon Ball','Death Note','Jujutsu Kaisen','Bleach','Fullmetal Alchemist','Chainsaw Man','Hunter x Hunter','My Hero Academia','One Punch Man','Solo Leveling','Spirited Away','Cowboy Bebop','Tokyo Ghoul','Naruto Shippuden','Dragon Ball Z','Fullmetal Alchemist Brotherhood','Black Clover','Sword Art Online','Blue Lock','Vinland Saga','Spy x Family'],
+  Music:['Bach','Chopin','Loyalty Freak Music','Komiku','Kimiko Ishizaka','Musopen','Lo-Fi Ambient Songs','The Open Goldberg Variations','Indie','Classical','Jazz','Hindi','Tamil','Punjabi','Telugu']
+ }
+ typed.Movie=seeds.filter(s=>!typed.Series.includes(s)&&!typed.Anime.includes(s)&&s!=='Hokusai').concat(['The Flintstones','Naruto the Movie','One Piece Film: Red','Parasite','Arrival','The Prestige'])
+ typed.Manga=typed.Anime.filter(t=>!['Spirited Away','Cowboy Bebop','Fullmetal Alchemist Brotherhood','Naruto Shippuden'].includes(t)).concat(['Hokusai','Kimi ni Todoke','Slam Dunk!','Silver Spoon','Cross Game','Golden Kamuy','Yotsuba to!'])
+ function pool(kind,extra=[]){
+  const base=kind==='All'?[...seeds,...Object.values(typed).flat()]:typed[kind]||[]
+  return [...new Set([...extra,...base].filter(s=>typeof s==='string'&&s.trim()&&s.length<=128))]
+ }
+ const language=value=>{
+  if(!value)return ''
+  const code=String(value).trim().toLowerCase().split(/[-_]/)[0]
+  if(!/^[a-z]{2,3}$/.test(code))return String(value)
+  try{return new Intl.DisplayNames(['en'],{type:'language'}).of(code)||String(value)}catch{return String(value)}
+ }
+ const musicText=r=>[r.title,r.artist,r.creator,r.album,r.genre,r.language,language(r.language),...(Array.isArray(r.tags)?r.tags.map(x=>x?.name||x):[])].filter(Boolean).join(' ')
+ function tips(input,current,extras,select){
+  const box=document.createElement('div')
+  box.className='tips440';box.hidden=true;box.setAttribute('aria-label','Search suggestions');input.after(box)
+  const close=()=>{box.hidden=true;box.replaceChildren()}
+  function update(){
+   close()
+   if(document.activeElement!==input||input.value.trim().length<2)return
+   const k=current()
+   for(const {title} of rank(input.value,pool(k,extras(k)),true).slice(0,6)){
+    const b=document.createElement('button');b.type='button';b.textContent=title
+    b.onclick=()=>{close();input.value=title;select(title)}
+    box.append(b)
+   }
+   box.hidden=!box.childElementCount
+  }
+  input.addEventListener('input',update);input.addEventListener('focus',update)
+  document.addEventListener('pointerdown',e=>{if(e.target!==input&&!box.contains(e.target))close()},true)
+  document.addEventListener('focusin',e=>{if(e.target!==input&&!box.contains(e.target))close()})
+  document.addEventListener('keydown',e=>{
+   if(box.hidden||e.target!==input&&!box.contains(e.target))return
+   if(e.key==='Escape'){input.focus();close();e.preventDefault()}
+   if(e.key==='Enter'&&e.target===input)close()
+   if(['ArrowDown','ArrowUp'].includes(e.key)){const all=[input,...box.children];e.preventDefault();all[(all.indexOf(e.target)+all.length+(e.key==='ArrowDown'?1:-1))%all.length].focus()}
+  },true)
+  return close
+ }
  const clean=t=>String(t||'').trim().normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'')
  const compact=t=>clean(t).replace(/[^\p{L}\p{N}]/gu,'')
  const key=t=>compact(clean(t).replace(/^(?:the|an|a)\s+/,''))
@@ -49,10 +93,11 @@
   return a.title
  }
  const hints={movie:'Movie',movies:'Movie',film:'Movie',films:'Movie','tv show':'Series','tv series':'Series',series:'Series',tv:'Series',anime:'Anime',manga:'Manga',music:'Music'}
- function parse(raw,kind='All',literal=false,titles=seeds){
+ function parse(raw,kind='All',literal=false,titles=null){
   let q=raw.trim(),year='',hint=''
   const original=q
   if(literal||!q)return {q,kind,year,literal,display:''}
+  const supplied=titles; titles=titles||pool(kind)
   const known=t=>titles.some(v=>compact(v)===compact(t))
   for(let i=0;i<2&&!known(q);i++){
    const dated=!year&&/^(.+?)\s+\(?(19\d\d|20\d\d)\)?$/.exec(q)
@@ -63,7 +108,7 @@
    if(kind!=='All'&&kind!==hint)break
    kind=hint;q=what[1].trim()
   }
-  if(!['Music','Manga'].includes(kind))q=suggest(q,titles)||q
+  if(!['Music','Manga'].includes(kind))q=suggest(q,supplied||pool(kind))||q
   return {q,kind,year,literal,display:q===original&&!year?'':q+(year?' ('+year+')':'')}
  }
  // An exact match always outranks a related series, subtitle or fuzzy result.
@@ -100,12 +145,12 @@
   if(!raw.trim())return ()=>true
   const spec=parse(raw,kind),needle=compact(raw),q=key(spec.q)
   return r=>{
-   const t=compact(r.title)
-   if(needle&&t.includes(needle))return true
    if(spec.kind!=='All'&&spec.kind!==r.kind)return false
+   const t=compact(r.kind==='Music'?musicText(r):r.title)
+   if(needle&&t.includes(needle))return true
    if(spec.year&&!String(r.year||r.title).includes(spec.year))return false
    return !!q&&(t.includes(q)||score(spec,r.title,r.year||spec.year)<99)
   }
  }
- root.AfoTitles={compact,key,typoCount,seeds,rank,suggest,parse,score,library,retry}
+ root.AfoTitles={language,pool,tips,musicText,compact,key,typoCount,seeds,rank,suggest,parse,score,library,retry}
 })(typeof window==='undefined'?globalThis:window)

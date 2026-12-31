@@ -40,7 +40,7 @@ async function fixture(route){
   if(provider==='shows')return json({rows:[{id:'tt1000001',title:'Test series',year:2020,tv:true}]})
  }
  const asset=p==='/'?'index.html':p==='/tv'?'tv.html':p==='/tv/app.js'?'tv.js':p.replace(/^\/(install\/)?/,'')
- if(/^(index\.html|tv\.html|explorer\.css|(client|tv|discover|explorer|host-links|themes|titles)\.js)$/.test(asset)){
+ if(/^(index\.html|tv\.html|experience440\.css|explorer\.css|(client|tv|music440|reader440|discover|explorer|host-links|themes|titles)\.js)$/.test(asset)){
   return route.fulfill({path:path.join(__dirname,asset)})
  }
  return json({rows:[],profiles:[]})
@@ -380,7 +380,8 @@ async function failoverAndRotation(browser){
  }finally{await page.close()}
 }
 
-;(async()=>{
+module.exports={fixture}
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true})
  try{
   await collections(browser,false)

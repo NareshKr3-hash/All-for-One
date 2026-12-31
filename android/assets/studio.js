@@ -85,7 +85,7 @@ async function init(){
  const files=await api('catalog')
  group(files)
  if(filter==='Library')refreshCore()
- $('status').textContent='All for One 4.3.9 · Android   ·   '+(profile?'Signed in as '+profile+'  ·  '+files.length+' shared files':'Guest · Sign in for your library and synced progress')
+ $('status').textContent='All for One 4.4.0 · Android   ·   '+(profile?'Signed in as '+profile+'  ·  '+files.length+' shared files':'Guest · Sign in for your library and synced progress')
 }
 function box(direct=false){
  $('feedback').textContent=''
@@ -235,7 +235,7 @@ function showText(){
  options($('lang'),languages)
  bubble=-1
  const scan=current.scans[index]
- $('focus').disabled=$('talk').disabled=!scan||!scan.rows.length
+ $('focus').disabled=!scan||!scan.rows.length;$('talk').disabled=false
  pages.querySelectorAll('.bubble').forEach(b=>b.remove())
  for(const [i,p] of [...pages.children].entries()){
   const cap=p.querySelector('figcaption'),data=current.scans[i]

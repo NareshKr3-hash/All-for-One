@@ -141,7 +141,7 @@ final class Engine {
         boolean sub=ext.equals("srt")||ext.equals("vtt");
         if(sub)type="text/vtt";
         if(type==null||(!sub&&!type.matches("(video|audio)/[\\w.+-]+|image/(png|jpeg|webp)")))return;
-        String key=id(uri.toString()),sig=name+"|"+size+"|"+changed;
+        String key=id(uri.toString()),sig=name+"|"+size+"|"+changed+(type.startsWith("audio/")?"|tags440":"");
         JSONObject old=get("media",key);
         if(old!=null&&sig.equals(old.optString("sig"))){found.put(key,old);return;}
         String base=stem(name),title=clean(base),kind=sub?"Subtitle":type.startsWith("video/")?"Movie":type.startsWith("audio/")?"Music":"Image";
@@ -169,6 +169,16 @@ final class Engine {
                     if(song!=null&&!song.isEmpty())title=song;
                     o.put("artist",artist==null?"Unknown artist":artist).put("album",album==null?"Singles":album);
                     o.put("track",meta.extractMetadata(0));
+                    o.put("genre",meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE));
+                    android.media.MediaExtractor info=new android.media.MediaExtractor();
+                    try{
+                        info.setDataSource(app,uri,null);
+                        for(int i=0;i<info.getTrackCount();i++){
+                            android.media.MediaFormat track=info.getTrackFormat(i);
+                            String lang=track.getString(android.media.MediaFormat.KEY_LANGUAGE);
+                            if(lang!=null&&!lang.equals("und")){o.put("language",lang);break;}
+                        }
+                    }catch(Exception ignored){}finally{info.release();}
                 }
                 byte[] art=meta.getEmbeddedPicture();
                 Bitmap bmp=null;
@@ -230,7 +240,7 @@ final class Engine {
                 poster=posters.get(folder+("Music".equals(o.optString("kind"))?"cover":"poster"));
             if(poster!=null&&!"Image".equals(o.optString("kind")))o.put("art",poster);
             JSONObject edit=edits.get(key);
-            if(edit!=null)for(String field:new String[]{"title","year","kind","art","about","season","episode","artist","album"})
+            if(edit!=null)for(String field:new String[]{"title","year","kind","art","about","season","episode","artist","album","genre","language"})
                 if(edit.has(field))o.put(field,edit.get(field));
             if(o.getString("type").equals("video")){
                 JSONArray tracks=new JSONArray();

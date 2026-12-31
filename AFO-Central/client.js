@@ -7,7 +7,7 @@ $('#close').onclick=()=>modal.close()
 function flush433(){(document.querySelector('.watchFrame video')||content.querySelector('audio'))?.save433?.()}
 window.addEventListener('pagehide',flush433)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush433()})
-modal.onclose=()=>{flush433();content.replaceChildren();modal.classList.remove('bookReader');window.exDraw?.()}
+modal.onclose=()=>{window.AfoReader?.close();flush433();content.replaceChildren();modal.classList.remove('bookReader');window.exDraw?.()}
 function showPages(title,pages){
  modal.classList.add('bookReader')
  $('dialog h2').textContent=title
@@ -16,11 +16,12 @@ function showPages(title,pages){
   const img=item(content,'img','')
   img.loading='lazy';img.src=p.src;img.alt=title+' · Page '+(i+1)
  })
+ window.AfoReader?.mount(modal,content)
  modal.scrollTop=0
  $('#close').focus({preventScroll:true})
 }
 function trackMedia(el,r){
-  el.onloadedmetadata=()=>{const n=Number(window.viewerPos?.(r.src)||0);if(n>0&&n<el.duration)el.currentTime=n}
+  el.onloadedmetadata=()=>{const n=Number(r.resume440||window.viewerPos?.(r.src)||0);if(n>0&&n<el.duration)el.currentTime=n}
   el.save433=el.onpause=el.onended=el.onseeked=()=>{if(el.isConnected)window.trackExplorer?.(r.src,el.currentTime,el.duration,true)}
   el.ontimeupdate=()=>{window.trackExplorer?.(r.src,el.currentTime,el.duration)}
 }

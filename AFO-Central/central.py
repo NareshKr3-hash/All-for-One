@@ -1,8 +1,19 @@
-"""AFO Central 4.3.9. Paired library and provider server."""
+"""AFO Central 4.4.0. Paired library and provider server."""
 import argparse, base64, datetime, hashlib, ipaddress, json, os, re, secrets, socket, ssl, threading, time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from online import ALBUMS,Engine
+from functools import lru_cache
+@lru_cache(maxsize=4000)
+def music_tags(path,size,mtime):
+    try:
+        from tinytag import TinyTag
+        tag=TinyTag.get(path,duration=False,image=False)
+        tags={k:str(getattr(tag,k) or '')[:150] for k in ('title','artist','album','genre')}
+        tags['language']=str((tag.other.get('language') or [''])[0])[:50]
+        return {k:v for k,v in tags.items() if v}
+    except Exception:
+        return {}
 from television import Television
 from profiles import Profiles
 from portal import Portal,NAMES
@@ -95,6 +106,8 @@ class Library:
                         files[ident]=(file,mime,base,st.st_size,st.st_mtime_ns)
                         title=' / '.join(rel.with_suffix('').parts)[:180]
                         row=dict(title=title,kind=kind,type=family,src=src,sample=sample)
+                        if kind=='Music':
+                            row.update(music_tags(str(file),st.st_size,st.st_mtime_ns))
                         if kind=='Manga':
                             if file.parent not in books:
                                 row.update(title=' / '.join(rel.parent.parts)[:180] or 'Loose pages',pics=[])
@@ -104,7 +117,7 @@ class Library:
             self.files=files;self.rows=rows;self.updated=time.monotonic()
     def index(self):
         self.refresh()
-        return {'name':socket.gethostname()[:64],'version':'4.3.9','rows':self.rows}
+        return {'name':socket.gethostname()[:64],'version':'4.4.0','rows':self.rows}
 class Server(ThreadingHTTPServer):
     daemon_threads=True
     allow_reuse_address=False
@@ -128,7 +141,103 @@ class Server(ThreadingHTTPServer):
         try:super().process_request_thread(req,addr)
         finally:self.release_slot()
     def handle_error(self,request,client_address):pass
+# Single speculative job per host. Normal playback never waits on this lock.
+# Only already authorised opaque media handles and built-in title IDs reach it.
+import subprocess
+_smart_lock=threading.Lock()
+_cost_checked=-60
+_cost_ok=False
+def wifi440():
+    global _cost_checked,_cost_ok
+    now=time.monotonic()
+    if now-_cost_checked<20:return _cost_ok
+    _cost_checked=now
+    _cost_ok=False
+    if os.name!='nt':return False
+    script="""$ErrorActionPreference='Stop'
+$p=[Windows.Networking.Connectivity.NetworkInformation,Windows.Networking.Connectivity,ContentType=WindowsRuntime]::GetInternetConnectionProfile()
+$c=$p.GetConnectionCost()
+if($p.IsWlanConnectionProfile -and $c.NetworkCostType -eq 'Unrestricted' -and !$c.Roaming -and !$c.OverDataLimit -and !$c.ApproachingDataLimit -and !$c.BackgroundDataUsageRestricted){exit 0}
+exit 1"""
+    try:
+        exe=os.path.join(os.environ['SystemRoot'],'System32','WindowsPowerShell','v1.0','powershell.exe')
+        _cost_ok=subprocess.run([exe,'-NoProfile','-NonInteractive','-Command',script],
+            creationflags=subprocess.CREATE_NO_WINDOW,timeout=4,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+    except (OSError,subprocess.SubprocessError,KeyError):pass
+    return _cost_ok
+
+def movie_prefix440(data,size):
+    # ISO BMFF movie duration for fast-start MP4, versions 0 and 1.
+    # Unknown layouts only prime the initial block. The player handles the rest.
+    i=data.find(b'mvhd')
+    if i<4 or i+36>len(data) or data[i+4] not in (0,1):return 262144
+    wide=data[i+4]==1
+    j=i+(24 if wide else 16)
+    scale=int.from_bytes(data[j:j+4],'big')
+    duration=int.from_bytes(data[j+4:j+(12 if wide else 8)],'big')
+    if not scale or not duration:return 262144
+    return min(size,4*1024*1024,max(262144,6*scale*size//duration))
+
+def smart440(h,d):
+    engine=h.server.online
+    ctl=h.server.control
+    session=getattr(h,'tv_session',None)
+    account=h.cache_account()
+    term=d.get('term','')
+    skip={'prepared':False}
+    if not isinstance(term,str) or not _smart_lock.acquire(False):return skip
+    epoch=engine.epoch
+    def idle():
+        if epoch!=engine.epoch or ctl.stopping or ctl.performance.economy or ctl.performance.level() or ctl.scanner_busy():return False
+        if session and (not session.get('paired') or session.get('end',0)<=time.monotonic() or h.cache_account()!=account):return False
+        return True
+    try:
+        if not idle() or not wifi440() or not idle():return skip
+        if term=='network':return {'eligible':True}
+        if term in COVERS:
+            result=engine.query(dict(action='auto',provider='tmdb',term=term,kind='Movie'))
+            return {'prepared':bool(result.get('tmdb'))}
+        if not re.fullmatch('/central/[0-9a-f]{32}',term):return skip
+        disk=engine.disk
+        capacity=min(4*1024*1024,disk.limit*1024*1024,disk.shares.get(account,4*1024*1024))
+        if capacity<262144:return skip
+        ident=term[9:]
+        item=h.server.library.files.get(ident)
+        if item:
+            f,mime,base,size,modified=item
+            if not mime.startswith('video/') or f.is_symlink() or not f.resolve().is_relative_to(base) or base.resolve()!=base:return skip
+            # Read and discard. Windows retains these pages in its filesystem cache.
+            with f.open('rb') as stream:
+                st=os.fstat(stream.fileno())
+                if (st.st_size,st.st_mtime_ns)!=(size,modified):return skip
+                head=stream.read(262144)
+                goal=min(capacity,movie_prefix440(head,size))
+                while stream.tell()<goal and idle():
+                    if not stream.read(min(262144,goal-stream.tell())):break
+                return {'prepared':True,'bytes':stream.tell()}
+        if session and term not in session.get('online',{}):return skip
+        with engine.lock:entry=engine.files.get(ident)
+        if not entry or entry[2]!='video' or entry[3]<=time.monotonic() or not engine.active[entry[0]]:return skip
+        g,url,family,_=entry
+        disk.account.profile=account
+        head,size,_,stamp=engine.part(g,url,family,0,speculative=True)
+        total=len(head)
+        goal=min(capacity,movie_prefix440(head,size))
+        deadline=time.monotonic()+6
+        for n in range(1,16):
+            if total>=goal or (n+1)*262144>capacity or time.monotonic()>deadline or not idle():break
+            data,current,_,revision=engine.part(g,url,family,n,speculative=True)
+            if current!=size or revision!=stamp:return skip
+            total+=len(data)
+        return {'prepared':True,'bytes':total}
+    except Exception:return skip
+    finally:
+        engine.disk.account.profile='guest'
+        _smart_lock.release()
+
+
 class Handler(BaseHTTPRequestHandler):
+    def warm_movie(self,d):return self.reply(200,json.dumps(smart440(self,d)).encode())
     disable_nagle_algorithm=True
     protocol_version='HTTP/1.1'
     server_version='AFO'
@@ -148,7 +257,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Permissions-Policy','camera=(), microphone=(), geolocation=()')
-        self.send_header('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://cinesrc.st https://player.moonflix.website https://vidora.ac https://vidout.pages.dev https://nxsha.space; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        music_page = self.path in ('/tv','/tv/') if self.server.tls else self.path == '/'
+        music_frame = ' https://freefy.app' if music_page else ''
+        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://cinesrc.st https://player.moonflix.website https://vidora.ac https://vidout.pages.dev https://nxsha.space https://www.youtube-nocookie.com/embed/"+music_frame+"; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
     def reply(self,status,data=b'',mime='application/json'):
         self.headers_for(status,len(data),mime);self.end_headers()
         if self.command!='HEAD':self.wfile.write(data)
@@ -228,6 +339,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.close_connection=self.headers.get('Connection','').lower()=='close'
                 if owner!='phone' and not self.server.profiles.is_phone(owner):return self.reply(403)
                 result=self.server.tv.remote(d)
+            elif d.get('action')=='smart440' and not self.server.tls:return self.warm_movie(d)
             else:result=self.server.online.query(d)
             return self.reply(200,json.dumps(result,ensure_ascii=False).encode())
         except Exception:return self.reply(502,b'{"error":"Provider unavailable"}')
@@ -246,7 +358,12 @@ class Handler(BaseHTTPRequestHandler):
             icon=ROOT/'shell'/'All-for-One.ico'
             if icon.is_file():return self.reply(200,icon.read_bytes(),'image/x-icon')
             return self.reply(200,(ROOT/'helmet.png').read_bytes(),'image/png')
-        if self.path in ('/admin','/admin.js','/host-links.js','/explorer.css','/art.png','/helmet.png','/explorer.js'):
+        if self.path in ('/worker.min.js','/tesseract-core-lstm.wasm.js','/eng.traineddata.gz','/tesseract.min.js'):
+            directory=ROOT if (ROOT/'worker.min.js').exists() else ROOT.parent/'android'/'assets'
+            asset=directory/self.path[1:]
+            if not asset.is_file():return self.reply(404)
+            return self.reply(200,asset.read_bytes(),'text/javascript' if self.path.endswith('.js') else 'application/octet-stream')
+        if self.path in ('/reader440.js','/music440.js','/experience440.css','/admin','/admin.js','/host-links.js','/explorer.css','/art.png','/helmet.png','/explorer.js'):
             f='admin.html' if self.path=='/admin' else self.path[1:]
             return self.reply(200,(ROOT/f).read_bytes(),{'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png'}[Path(f).suffix])
         if self.server.tls:
@@ -345,14 +462,20 @@ class Handler(BaseHTTPRequestHandler):
     def media(self):
         self.player=None
         if not re.fullmatch('/central/[a-f0-9]{32}',self.path):return self.reply(404)
-        if not self.server.control.admit(self):
+        # Search posters count as delivered bytes, like /covers/, but viewing
+        # a poster must not reserve a stream or stall the next preload.
+        ident=self.path[9:]
+        item=self.server.library.files.get(ident)
+        with self.server.online.lock:
+            handle=self.server.online.files.get(ident)
+        artwork=not item and handle and handle[0]=='art' and handle[2]=='image'
+        if not artwork and not self.server.control.admit(self):
             if getattr(self,'cooling',False):
                 body=b'{"error":"Host is cooling down. Try again shortly."}'
                 self.headers_for(503,len(body),'application/json')
                 self.send_header('Retry-After','30');self.end_headers();self.wfile.write(body)
                 return
             return self.reply(429)
-        item=self.server.library.files.get(self.path[9:])
         if not item:
             self.player=self.delivery_key()
             self.server.online.disk.account.profile=self.cache_account()
@@ -424,8 +547,9 @@ def main(on_start=None,on_stop=None):
     net.tv.control=net.control
     net.tv.p=net.profiles
     net.restart=False
+    threading.Thread(target=net.online.discovery.watch,daemon=True).start()
     threading.Thread(target=local.serve_forever,daemon=True).start()
-    print('AFO Central 4.3.9   http://127.0.0.1:8878   paired Android clients on '+args.bind+':8843',flush=True)
+    print('AFO Central 4.4.0   http://127.0.0.1:8878   paired Android clients on '+args.bind+':8843',flush=True)
     print('Connect devices: '+net.portal.status()['ip']+'   '+net.portal.status()['name'],flush=True)
     print('Pairing file (keep private):',STATE/'pair.txt',flush=True)
     if os.environ.get('AFO_SHOW')=='yes':
@@ -436,6 +560,7 @@ def main(on_start=None,on_stop=None):
         net.serve_forever()
     except KeyboardInterrupt:pass
     finally:
+        net.online.discovery.stop.set()
         if on_stop:on_stop()
         if net.portal.zeroconf:net.portal.zeroconf.close()
         local.shutdown();local.server_close();net.server_close();net.online.traffic.flush()

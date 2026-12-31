@@ -23,9 +23,35 @@ final class AutoSources {
         rest=rest.substring(key.length());
         return rest.isEmpty()||rest.matches("(?i)(?:19[0-9]{2}|20[0-9]{2}|[0-9]{3,4}p|[0-9]{2,4}kb|[248]k|hd|fullhd|bluray|web|x26[45]|h26[45]|mp[34]|m4[av]|ogg|episode[0-9]+|ep[0-9]+|s[0-9]+e[0-9]+|yenc).*");
     }
+    private static final LinkedHashMap<String,JSONObject> songIndex=new LinkedHashMap<>();
+    private static final ArrayDeque<Long> catalogTimes=new ArrayDeque<>();
+    private static synchronized JSONObject catalog(String term)throws Exception{
+        final String key=term.toLowerCase(Locale.ROOT);
+        long now=android.os.SystemClock.elapsedRealtime();
+        JSONObject prior=songIndex.get(key);
+        if(prior!=null&&now-prior.getLong("stamp")<600000L)return prior;
+        while(!catalogTimes.isEmpty()&&now-catalogTimes.peekFirst()>=60000L)catalogTimes.removeFirst();
+        if(catalogTimes.size()>=18)throw new IOException("Catalog busy");
+        catalogTimes.addLast(now);
+        JSONObject data=Live.request("https://itunes.apple.com/search?term="+Live.esc(term)+"&media=music&entity=song&country=IN&limit=100");
+        JSONArray src=data.getJSONArray("results"),out=new JSONArray();
+        for(int i=0;i<Math.min(100,src.length());i++){
+            JSONObject x=src.getJSONObject(i);
+            if(!"song".equals(x.optString("kind"))||x.optString("trackName").isEmpty()||x.optString("artistName").isEmpty())continue;
+            String date=x.optString("releaseDate");
+            out.put(new JSONObject().put("title",x.getString("trackName")).put("artist",x.getString("artistName"))
+                .put("genre",x.optString("primaryGenreName")).put("album",x.optString("collectionName"))
+                .put("year",date.length()>=4?date.substring(0,4):"").put("ms",x.optInt("trackTimeMillis")));
+        }
+        JSONObject result=new JSONObject().put("stamp",now).put("rows",out);
+        songIndex.put(key,result);
+        if(songIndex.size()>24)songIndex.remove(songIndex.keySet().iterator().next());
+        return result;
+    }
     static JSONObject find(Nexus n,JSONObject d)throws Exception{
         String term=Live.clean(d.getString("term")),kind=d.getString("kind"),provider=d.getString("provider");
         if(term.length()<2||term.length()>80||(!kind.equals("All")&&!Live.KINDS.contains(kind)))throw new IOException();
+        if(provider.equals("itunes")&&kind.equals("Music"))return catalog(term);
         if(!permits.tryAcquire())throw new IOException();
         try{
             if(provider.matches("dexFeed|dexPages"))return ServerSearch.find(provider,d.getString("term"),kind,d.optInt("offset"));

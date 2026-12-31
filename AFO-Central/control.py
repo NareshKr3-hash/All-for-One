@@ -32,6 +32,8 @@ class Control:
         self.cfg.update(self.read('config',{}))
         self.performance=net.online.performance
         self.performance.economy=self.cfg.setdefault('economy',False)
+        from source_discovery import Discovery
+        net.online.discovery=Discovery(state,lambda:bool(self.owner and net.online.active['peer']),self.scanner_busy)
         self.owner=self.read('owner',None)
         self.seen={}
         self.temp={}
@@ -44,6 +46,10 @@ class Control:
         else:self.save('disk',net.online.disk.limit)
         with p.lock,p.db:p.db.execute("delete from devices where label like 'Temporary · %' or created<=?",(int(time.time())-TRUST_SECONDS,))
         self.rebalance()
+    def scanner_busy(self):
+        self.prune()
+        with self.net.tv.changed:
+            return bool(self.active) or any(s['state'].get('mode') in ('Playing','Reading') and time.monotonic()-s['last']<10 for s in self.net.tv.sessions.values())
     def rebalance(self):
         people=[v['id'] for v in self.p.call('admin',dict(term='list'))['profiles']]
         self.net.online.disk.policy(people,self.cfg)
@@ -80,6 +86,8 @@ class Control:
             salt=secrets.token_bytes(16)
             self.owner=[salt.hex(),pinhash(pw,salt).hex()]
             self.save('owner',self.owner)
+            if d.get('scanSetup') is True:
+                self.net.online.discovery.command('schedule440',dict(day=7,hour=3,auto=True,enabled=True,initial=True))
         elif d.get('cmd')=='setup' or not hmac.compare_digest(pinhash(pw,bytes.fromhex(self.owner[0])).hex(),self.owner[1]):
             failures.append(now);return h.reply(403)
         t=secrets.token_hex(32)
@@ -146,6 +154,8 @@ class Control:
             if cmd in ('setup','login'):return self.login(h,d)
             if not self.valid(h):return h.reply(401,json.dumps(dict(setup=not self.owner and not h.server.tls)).encode())
             if cmd in ('logout','logoutAll'):return self.sign_out(h,cmd=='logoutAll')
+            if cmd in ('scan440','schedule440','ignore440','approve440','restore440'):
+                self.net.online.discovery.command(cmd,{**d,'initial':False})
             if cmd=='wifiAdmin':
                 if h.server.tls:return h.reply(403)
                 if type(d.get('enabled')) is not bool:return h.reply(400)
@@ -242,6 +252,7 @@ class Control:
             if self.net.server_address[0]=='127.0.0.1':
                 addr.update(ip='https://127.0.0.1:'+str(self.net.server_port)+'/',name='',discovery='This PC only')
             info=dict(**devices,performance=self.performance.snapshot(),localOwner=not bool(h.server.tls),config=self.cfg,bench=self.read('bench',{}),people=p.call('admin',dict(term='list'))['profiles'],scheduled=bool(self.stopping),active=self.active,online=self.net.online.status(),addr=addr,uptime=int(time.time()-self.start),name=platform.node(),cpu=psutil.cpu_percent() if psutil else None,ram=psutil.virtual_memory().percent if psutil else None)
+            info['sourceDiscovery']=self.net.online.discovery.snapshot()
             info['network']=self.net.online.traffic.snapshot(self.cfg.get('mbps',0))
             usage=self.net.online.disk.usage()
             for person in info['people']:person['cached']=usage.get(person['id'],0)
