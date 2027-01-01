@@ -103,7 +103,7 @@ final class PhonePortal extends Hub {
         if(s.getMethod()==Method.GET||s.getMethod()==Method.HEAD){
             if(path.equals("/")||path.equals("/install"))return asset("welcome.html","text/html; charset=utf-8");
             if(path.equals("/install/themes.js"))return asset("themes.js","application/javascript");
-            if(path.matches("/install/(phone\\.apk|tv\\.apk|lg\\.ipk|samsung\\.zip)")){
+            if(path.matches("/install/(phone\\.apk|lg\\.ipk|samsung\\.zip)")){
                 String name=path.substring(9);
                 Response r;
                 String mime=name.endsWith(".apk")?"application/vnd.android.package-archive":"application/octet-stream";

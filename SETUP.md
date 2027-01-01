@@ -1,8 +1,8 @@
 # All for One setup in pictures
 
-[Download the v4.3.8 setup walkthrough, 83 seconds](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [Get v4.3.9](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9) · [Troubleshooting](START-HERE.md)
+[Download the v4.3.8 setup walkthrough, 83 seconds](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [Get v4.4.0](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.4.0) · [Troubleshooting](START-HERE.md)
 
-The screenshots and video show the v4.3.8 setup flow. Download links refer to v4.3.9. For the local v4.4.0 build use the matching files supplied with the package and follow [the updated guide](START-HERE.md).
+The screenshots and video show the v4.3.8 setup flow. For v4.4.0, follow [the updated guide](START-HERE.md).
 
 Use one device as the host. It holds your media library and stays on while other screens play. You can also watch on the host itself. The screens below use a test library and an example address. Use the address displayed on your own server.
 
@@ -10,7 +10,7 @@ Use one device as the host. It holds your media library and stays on while other
 
 ### Windows PC
 
-[Download the Windows x64 EXE](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/AFO-Explorer.exe). It is a portable, unsigned preview. [Verify the download](SECURITY.md) before running it. Choose your private Wi-Fi address and **Host a server**. To use AFO only on that PC, choose **Standalone**.
+[Download the Windows x64 EXE](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/AFO-Explorer.exe). It is a portable, unsigned preview. [Verify the download](SECURITY.md) before running it. Choose your private Wi-Fi address and **Host a server**. To use AFO only on that PC, choose **Standalone**.
 
 Set an admin password of 8–160 characters. There is no default password. Keep it on the host.
 
@@ -18,7 +18,7 @@ Set an admin password of 8–160 characters. There is no default password. Keep 
 
 ### Android phone
 
-[Download the Android phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/All-for-One-v4.3.9.apk). On the phone, choose **Server → Set up server**. Create your admin password. In **Browse & play → Sign in → Create profile**, create a separate viewer account. Return to **Server → Host on Wi-Fi** and confirm.
+[Download the Android phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/All-for-One-v4.4.0.apk). On the phone, choose **Server → Set up server**. Create your admin password. In **Browse & play → Sign in → Create profile**, create a separate viewer account. Return to **Server → Host on Wi-Fi** and confirm.
 
 <img src="docs/setup/phone.png" width="312" alt="Android Server overview with Set up server and Connect to server actions">
 
@@ -35,7 +35,7 @@ On a PC host, open **Server console → Devices**. On a phone host, open **Serve
 
 - **Installed app** · Choose **Connect to server**. Enter the host name or the private IP shown on the host. Compare the full fingerprint in the app with the host’s **IP certificate** or **Connection details**. Cancel if it differs.
 - **Browser** · Use the full HTTPS address, including port 8843. For example, `https://allforone.local:8843/`. If the name does not resolve, try the displayed IP address. If the browser reports an untrusted certificate, stop and use the verified app or set up trust on a device you manage.
-- **Android TV or Google TV** · [Download the TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/All-for-One-TV-v4.3.9.apk) on a compatible device. Install it using your TV’s supported app installation flow. Choose **Connect to server · Explorer** with the remote. A phone remote is optional. The TV APK is for Android TV and Google TV only.
+- **Android TV or Google TV** · [Download the TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/All-for-One-TV-v4.4.0.apk) on a compatible device. Install it using your TV’s supported app installation flow. Choose **Find servers on Wi-Fi** with the remote and select your phone or PC. If your server is missing, try **Scan again** or enter its address manually. A phone remote is optional. The TV APK is for Android TV and Google TV only.
 
 ![Browser gateway with phone, TV and computer choices](docs/setup/gate.png)
 

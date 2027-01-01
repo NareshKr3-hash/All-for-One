@@ -2,15 +2,16 @@
 
 # All for One
 
-**AFO · v4.4.0 development preview**
+**AFO · v4.4.0 preview**
 
 A home media server for Windows and Android. Keep your library on one computer or a spare phone, then watch, read or listen from another screen on the same Wi-Fi.
 
 [First setup](START-HERE.md) · [What's new](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build guide](MAINTAINERS.md)
 
-## Try v4.4.0 locally
+## What’s new in v4.4.0
 
-Use the matching Windows EXE, Android phone APK or client-only Android TV APK in the local build. For the update steps see [First setup](START-HERE.md). The links below still point to the previous published release.
+- **Wi-Fi discovery** lets Android phones and TVs select a nearby AFO server. Manual address entry is still available.
+- **Android TV and Google TV** use a client-only app. The portal links directly to the [latest TV APK on GitHub](https://github.com/NareshKr3-hash/All-for-One/releases/latest/download/AFO-TV.apk). Installation requires internet access.
 
 - **Music** has a cover grid, text-only list, per-profile likes, a queue and playback while browsing. Search titles, artists, albums, genres and languages when tags are available.
 - Open **Freefy** or **ListenFree** from **Music**. Resize Bar or Player by dragging an edge or corner, or switch to Full without reloading the site. See the [setup guide](SETUP.md) for website controls and local audio playback.
@@ -19,21 +20,21 @@ Use the matching Windows EXE, Android phone APK or client-only Android TV APK in
 - **Manga** offers adjustable auto-scroll and on-device English text recognition with speech. Scanned text and voice quality vary by page and device.
 - **Source Discovery** checks two public video catalogs on demand or weekly. The signed catalog ships with the build. Existing providers, personal shortcuts and priorities stay in place.
 
-## Download the previous release · v4.3.9
+## Download v4.4.0
 
 | Device | Download | Use |
 | --- | --- | --- |
-| Windows x64 | [AFO-Explorer.exe](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/AFO-Explorer.exe) | Portable server and player |
-| Android 8+ phone or tablet | [Phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/All-for-One-v4.3.9.apk) | ARM phone server and player |
-| Android TV or Google TV 8+ | [TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/All-for-One-TV-v4.3.9.apk) | TV client |
+| Windows x64 | [AFO-Explorer.exe](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/AFO-Explorer.exe) | Portable server and player |
+| Android 8+ phone or tablet | [Phone APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/All-for-One-v4.4.0.apk) | ARM phone server and player |
+| Android TV or Google TV 8+ | [TV APK](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/All-for-One-TV-v4.4.0.apk) | TV client |
 
-[Illustrated setup guide](SETUP.md) · [83-second setup video from v4.3.8](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [SHA-256 checksums](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/SHA256.txt) · [Release notes](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9)
+[Illustrated setup guide](SETUP.md) · [83-second setup video from v4.3.8](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.8/All-for-One-Setup-v4.3.8.mp4) · [SHA-256 checksums](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/SHA256.txt) · [Release notes](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.4.0)
 
 This preview is for private home networks. The Windows EXE is unsigned. Both APKs use the existing AFO development signer. [Review the security checks and limitations](SECURITY.md) before installing. GitHub’s source archives contain code only.
 
 [![All for One device selection. Open the illustrated setup guide.](docs/setup/gate.png)](SETUP.md)
 
-## New in v4.3.9
+## Earlier changes in v4.3.9
 
 **Keep watching while you browse.** On a Windows host, the desktop player puts search and recommendations beside the video. Switch to full screen for an unobstructed view. On phones, the player adapts to the smaller screen.
 
@@ -41,7 +42,7 @@ This preview is for private home networks. The Windows EXE is unsigned. Both APK
 
 **Reopen a running server.** Close the packaged Windows window to hide it in the notification area. Click the AFO tray icon or launch the EXE again to return. Use the server console to stop hosting.
 
-[Upgrade and player instructions](START-HERE.md) · [Third-party notices](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/NOTICE.txt)
+[Upgrade and player instructions](START-HERE.md) · [Third-party notices](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/NOTICE.txt)
 
 ## What can I do with AFO?
 

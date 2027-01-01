@@ -36,7 +36,6 @@ if(!$PrivateBuild){
     'assets/lan340/lg.ipk',
     'assets/lan340/samsung.zip',
     'assets/lan340/themes.js',
-    'assets/lan340/tv.apk',
     'assets/lan340/welcome.html',
     'assets/launch401.css',
     'assets/launch401.html',

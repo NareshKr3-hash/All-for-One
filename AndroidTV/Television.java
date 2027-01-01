@@ -132,8 +132,8 @@ public final class Television extends Activity {
     }
     void pair(){
         layout("pair","Connect to AFO");
-        text(body,"Choose Connect to server for AFO Explorer. On the host PC, open Server console → Devices → Create access code. A phone host uses a viewer profile instead.",17,white);
-        Button explorer=key(body,"Connect to server · Explorer",()->startActivity(new android.content.Intent(this,app.allforone.link.PhoneClient.class)));
+        text(body,"Select your AFO server on the same Wi-Fi. On the host PC, open Server console → Devices → Create access code. A phone host uses a viewer profile instead.",17,white);
+        Button explorer=key(body,"Find servers on Wi-Fi",()->startActivity(new android.content.Intent(this,app.allforone.link.PhoneClient.class)));
         if(tls==null){explorer.requestFocus();return;}
         text(body,"Older AFO Central servers only",15,muted);
         EditText code=input("Eight-digit code",true);
@@ -150,7 +150,7 @@ public final class Television extends Activity {
         }
         sid="";person="Guest";history=new JSONObject();section="All";
         layout("choose","Who’s watching?");
-        key(body,"Connect to server · Explorer",()->startActivity(new android.content.Intent(this,app.allforone.link.PhoneClient.class)));
+        key(body,"Find servers on Wi-Fi",()->startActivity(new android.content.Intent(this,app.allforone.link.PhoneClient.class)));
         viewer("list",null,d->{
             JSONArray profiles=d.getJSONArray("profiles");
             for(int i=0;i<profiles.length();i++){

@@ -7,6 +7,9 @@ import android.webkit.*;
 import android.widget.*;
 import android.net.http.*;
 import android.net.Uri;
+import android.net.nsd.*;
+import android.os.Handler;
+import android.os.Looper;
 import java.net.*;
 import java.security.*;
 import java.util.Locale;
@@ -49,6 +52,131 @@ public final class PhoneClient extends Activity {
     public void onCreate(Bundle b){
         super.onCreate(b);
         if(!getPackageName().endsWith(".tv"))Guard.init(this);
+        picker=new LinearLayout(this);
+        picker.setOrientation(LinearLayout.VERTICAL);
+        int pad=(int)(20*getResources().getDisplayMetrics().density);
+        picker.setPadding(pad,pad,pad,pad);
+        TextView title=new TextView(this);
+        title.setText("Choose an AFO server");
+        title.setTextSize(23);
+        picker.addView(title);
+        hint=new TextView(this);
+        hint.setPadding(0,pad/2,0,pad/2);
+        picker.addView(hint);
+        results=new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        picker.addView(results);
+        Button retry=new Button(this);
+        retry.setText("Scan again");
+        retry.setOnClickListener(v->scan());
+        picker.addView(retry);
+        Button manual=new Button(this);
+        manual.setText("Enter address manually");
+        manual.setOnClickListener(v->manualAddress());
+        picker.addView(manual);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(picker);
+        setContentView(scroll);
+    }
+    LinearLayout picker,results;
+    TextView hint;
+    final Handler ui=new Handler(Looper.getMainLooper());
+    NsdManager nsd;
+    NsdManager.DiscoveryListener discovery;
+    int generation;
+    boolean resolving;
+    final Runnable timeout=()->{
+        stopScan();
+        hint.setText(results.getChildCount()==0?"No servers found. Start AFO on the same Wi-Fi and scan again.":"Select a server or scan again.");
+    };
+    void stopScan(){
+        generation++;
+        resolving=false;
+        ui.removeCallbacks(timeout);
+        if(discovery!=null){
+            try{nsd.stopServiceDiscovery(discovery);}catch(RuntimeException ignored){}
+            discovery=null;
+        }
+    }
+    void scan(){
+        stopScan();
+        results.removeAllViews();
+        hint.setText("Looking for AFO servers on your Wi-Fi…");
+        int id=generation;
+        discovery=new NsdManager.DiscoveryListener(){
+            public void onDiscoveryStarted(String type){}
+            public void onDiscoveryStopped(String type){}
+            public void onStopDiscoveryFailed(String type,int code){}
+            public void onStartDiscoveryFailed(String type,int code){
+                ui.post(()->{if(id==generation)unavailable();});
+            }
+            public void onServiceFound(NsdServiceInfo info){
+                String name=info.getServiceName();
+                if(name==null||!name.matches("(?i)(AFO phone|All for One)([ -]?[()0-9]+)?"))return;
+                ui.post(()->{
+                    if(id!=generation||resolving||results.findViewWithTag(name)!=null)return;
+                    Button row=new Button(PhoneClient.this);
+                    row.setTag(name);
+                    row.setText(name.toLowerCase(Locale.ROOT).startsWith("afo phone")?name:name+" · PC");
+                    row.setOnClickListener(v->select(info));
+                    results.addView(row);
+                    hint.setText("Select a server on your Wi-Fi.");
+                    if(results.getChildCount()==1)row.requestFocus();
+                });
+            }
+            public void onServiceLost(NsdServiceInfo info){
+                ui.post(()->{
+                    if(id!=generation||resolving)return;
+                    android.view.View row=results.findViewWithTag(info.getServiceName());
+                    if(row!=null)results.removeView(row);
+                    if(results.getChildCount()==0)hint.setText("Looking for AFO servers on your Wi-Fi…");
+                });
+            }
+        };
+        try{
+            nsd=getSystemService(NsdManager.class);
+            nsd.discoverServices("_https._tcp.",NsdManager.PROTOCOL_DNS_SD,discovery);
+            ui.postDelayed(timeout,18000);
+        }catch(RuntimeException e){unavailable();}
+    }
+    void unavailable(){
+        stopScan();
+        hint.setText("Couldn’t find that server. Scan again or enter its address.");
+    }
+    void select(NsdServiceInfo info){
+        if(resolving)return;
+        stopScan();
+        resolving=true;
+        int id=generation;
+        hint.setText("Connecting to "+info.getServiceName()+"…");
+        ui.postDelayed(()->{if(id==generation)unavailable();},9000);
+        try{
+            nsd.resolveService(info,new NsdManager.ResolveListener(){
+                public void onResolveFailed(NsdServiceInfo service,int code){
+                    ui.post(()->{if(id==generation)unavailable();});
+                }
+                public void onServiceResolved(NsdServiceInfo service){
+                    ui.post(()->{
+                        if(id!=generation)return;
+                        InetAddress a=service.getHost();
+                        if(android.os.Build.VERSION.SDK_INT>=34){
+                            for(InetAddress candidate:service.getHostAddresses())
+                                if(candidate instanceof Inet4Address&&candidate.isSiteLocalAddress()){a=candidate;break;}
+                        }
+                        if(service.getPort()!=8843||!(a instanceof Inet4Address)||!a.isSiteLocalAddress()){
+                            unavailable();return;
+                        }
+                        stopScan();
+                        connect(a.getHostAddress());
+                    });
+                }
+            });
+        }catch(RuntimeException e){unavailable();}
+    }
+    @Override protected void onStart(){super.onStart();if(view==null)scan();}
+    @Override protected void onStop(){stopScan();super.onStop();}
+    void manualAddress(){
+        stopScan();
         EditText field=new EditText(this);
         field.setSingleLine(true);
         field.setText(getPreferences(0).getString("last","allforone.local"));
@@ -56,7 +184,7 @@ public final class PhoneClient extends Activity {
         new AlertDialog.Builder(this).setTitle("Connect to AFO")
             .setMessage("Enter the address shown on AFO Home. Check the certificate before signing in.\n\nPC host · Get a code from Server console → Devices → Create access code on the PC.\nPhone host · Use a viewer profile created on that phone.")
             .setView(field).setPositiveButton("Connect",(d,i)->connect(field.getText().toString()))
-            .setNegativeButton("Cancel",(d,i)->finish()).setOnCancelListener(d->finish()).show();
+            .setNegativeButton("Back",(d,i)->scan()).setOnCancelListener(d->scan()).show();
     }
     void connect(String input){
         String host=input.trim().toLowerCase(Locale.ROOT).replaceFirst("^https://","").replaceFirst("/$","").replaceFirst(":8843$","");

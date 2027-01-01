@@ -1,4 +1,7 @@
-# 4.4.0 development preview
+# 4.4.0 preview
+
+- Select nearby AFO servers over Wi-Fi from Android phones and TVs. Manual address entry remains available.
+- Download the client-only Android TV APK directly from GitHub. Phone and Windows servers no longer serve a local TV installer.
 
 - Music adds a floating mini browser for Freefy and ListenFree. Choose Bar, Player or Full without reloading the site. Drag edges or corners to resize each floating view. This browser remembers your sizes per site and profile.
 

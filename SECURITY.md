@@ -1,9 +1,5 @@
 # Security guide · 4.4.0 preview
 
-## Local v4.4.0 package
-
-Use the hashes in the accompanying local distribution and verify both APK signers as described below, substituting the local v4.4.0 filenames. The Windows executable remains unsigned. The v4.3.9 links below apply only to that release.
-
 The discovery catalog contains data signed at build preparation time. Both hosts verify the signature and restrict destinations. Only direct same-host public MP4 samples qualify. The scanner rejects redirects and never loads a third-party script. The catalog signature cannot authenticate an altered executable. Existing iframe restrictions remain in place. The Android reader receives a speech-only message port in the host page, with an exact target origin.
 
 
@@ -25,9 +21,9 @@ First setup happens on the host. The owner password is separate from viewer cred
 
 Windows uses `127.0.0.1:8878` for local management. Android uses the built-in console. Use HTTPS on port 8843 for network clients. Verify the fingerprint on the host before sign-in. Leave the Android legacy HTTP sharing option off. USB inspection is for development and should remain off during normal use.
 
-## Release checks for v4.3.9
+## Release checks for v4.4.0
 
-[GitHub Release](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9) · [Download SHA256.txt](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.3.9/SHA256.txt)
+[GitHub Release](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.4.0) · [Download SHA256.txt](https://github.com/NareshKr3-hash/All-for-One/releases/download/v4.4.0/SHA256.txt)
 
 The portable Windows x64 EXE is **unsigned**. Windows cannot verify a publisher signature for this build. Do not disable system protections to run it. Both Android APKs use the existing **All for One Prototype** signing certificate. The certificate SHA-256 fingerprint is
 
@@ -45,7 +41,7 @@ In PowerShell, open the folder containing your download. Replace the file name b
 Get-FileHash -Algorithm SHA256 .\AFO-Explorer.exe
 ```
 
-Compare the entire result with the matching entry in `SHA256.txt`. Stop if it differs. A checksum hosted alongside the file can detect corruption. It cannot independently verify the publisher. If you have Android SDK Build Tools, run `apksigner verify --verbose --print-certs All-for-One-v4.3.9.apk` and compare the **certificate SHA-256 digest** with the fingerprint above. Repeat with the TV APK as needed.
+Compare the entire result with the matching entry in `SHA256.txt`. Stop if it differs. A checksum hosted alongside the file can detect corruption. It cannot independently verify the publisher. If you have Android SDK Build Tools, run `apksigner verify --verbose --print-certs All-for-One-v4.4.0.apk` and compare the **certificate SHA-256 digest** with the fingerprint above. Repeat with the TV APK as needed.
 
 ### What was checked
 

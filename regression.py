@@ -12,8 +12,10 @@ if '--source-only' not in sys.argv:
     if n=='phone.apk':
      for a in ['art.png','admin.js','admin.html','explorer.css']:
       assert z.read('assets/'+a)==Path('AFO-Central',a).read_bytes()
-     assert z.read('assets/lan340/tv.apk')==Path(files[1]).read_bytes()
-   assert db.execute('select payload from packages where name=?',(n,)).fetchone()[0]==Path(f).read_bytes()
+     assert 'assets/lan340/tv.apk' not in z.namelist()
+     assert b'https://github.com/NareshKr3-hash/All-for-One/releases/latest/download/AFO-TV.apk' in z.read('assets/lan340/welcome.html')
+   row=db.execute('select payload from packages where name=?',(n,)).fetchone()
+   assert (row[0]==Path(f).read_bytes() if n=='phone.apk' else row is None)
  print('PASS signed package payload parity')
 with tempfile.TemporaryDirectory() as tmp:
  disk=Disk(Path(tmp)/'cache',8,Path(tmp))

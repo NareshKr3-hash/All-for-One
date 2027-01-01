@@ -20,9 +20,15 @@ with ZipFile(tv) as client:
  manifest=client.read('AndroidManifest.xml')
  require('4.4.0'.encode('utf-16-le') in manifest and 'service'.encode('utf-16-le') not in manifest,'TV manifest must be client-only')
  require(not any(n.startswith('assets/lan340/') for n in client.namelist()),'TV payload')
+ for entry in client.namelist():
+  if entry.endswith('.dex'):
+   dex=client.read(entry)
+   require(not any(x in dex for x in [b'/PhonePortal;',b'/Hub;',b'/Host;',b'/NanoHTTPD;',b'Ljava/net/ServerSocket;',b'Ljavax/net/ssl/SSLServerSocket;']),'TV cannot host a server')
 with ZipFile(phone) as apk:
  require('4.4.0'.encode('utf-16-le') in apk.read('AndroidManifest.xml'),'Phone manifest version')
- require(apk.read('assets/lan340/tv.apk')==tv.read_bytes(),'Embedded TV APK')
+ require('assets/lan340/tv.apk' not in apk.namelist(),'Phone must not bundle TV APK')
+ for page in [apk.read('assets/lan340/welcome.html'),Path('AFO-Central/welcome.html').read_bytes(),apk.read('assets/admin.js')]:
+  require(b'https://github.com/NareshKr3-hash/All-for-One/releases/latest/download/AFO-TV.apk' in page and b'/install/tv.apk' not in page,'Online TV download')
  for name in ['admin.js','admin.html','explorer.css','host-links.js','experience440.css','music440.js','reader440.js','titles.js','sources440.json']:
   require(apk.read('assets/'+name)==Path('AFO-Central',name).read_bytes(),name)
 for path in [phone,tv]:
@@ -32,7 +38,7 @@ for path in [phone,tv]:
   require(not any(n.lower().endswith(('.der','.jks','.pass','.keystore','.pem','.key','.p12','.sqlite','.pfx','.env','pair.txt')) for n in apk.namelist()),'Unexpected local files')
 with sqlite3.connect('file:AFO-Central/installers.sqlite?mode=ro',uri=True) as db:
  files={name:hashlib.sha256(data).hexdigest() for name,data in db.execute('select name,payload from packages')}
- require(files=={'phone.apk':sha(phone),'tv.apk':sha(tv),**{n:sha(Path('AFO-Central/Clients',n)) for n in ('lg.ipk','samsung.zip')}},'Installer integrity')
+ require(files=={'phone.apk':sha(phone),**{n:sha(Path('AFO-Central/Clients',n)) for n in ('lg.ipk','samsung.zip')}},'Installer integrity')
 # Keep the Windows stop utility independent of local USB test tools.
 for name in ('Stop AFO.ps1','Stop AFO.cmd'):
  shutil.copyfile(Path('packaging',name),d/name)
@@ -55,11 +61,13 @@ with ZipFile(target) as z:
   digest,name=line.split('  ')
   require(hashlib.sha256(z.read(name)).hexdigest()==digest,name)
 (d/(target.name+'.sha256')).write_text(sha(target)+'  '+target.name+'\n',encoding='ascii')
-print('PASS signing, embedded TV, installer DB, docs and all ZIP hashes',sha(target))
+print('PASS signing, client-only TV, installer DB, docs and all ZIP hashes',sha(target))
 
 # GitHub downloads have a separate manifest from the offline ZIP.
 out=d/('staged' if args.stage else 'public')
 out.mkdir(exist_ok=True)
 downloads=[d/'AFO-Explorer.exe',phone,tv,Path('NOTICE.txt')]
 for x in downloads:shutil.copyfile(x,out/x.name)
+shutil.copyfile(tv,out/'AFO-TV.apk')
+downloads.append(out/'AFO-TV.apk')
 (out/'SHA256.txt').write_text(''.join(sha(out/x.name)+'  '+x.name+'\n' for x in downloads),encoding='ascii',newline='\n')

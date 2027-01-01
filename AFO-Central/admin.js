@@ -541,7 +541,7 @@ function render(cmd440){
  if(page==='Sources'&&d.phone)html+=panel('Media sources','Use Browse & play on the phone to manage sources.')
  if(page==='Sources'&&!d.phone)html+=panel('Online providers',Object.entries(o.providers).map(([k,v])=>'<label><input class="provider" data-id="'+k+'" type=checkbox '+(o.enabled[k]?'checked':'')+'> '+esc(v)+'</label>').join('')+btn('Save providers','providers','primary')+' '+btn('+ Add Source','add'))
  if(page==='Client apps'&&d.phone&&a.ip.includes(':8787'))html+=panel('Client apps','Start Host on Wi-Fi on this phone to share the installers.')
- else if(page==='Client apps')html+=panel('Local installers',['phone.apk','tv.apk','lg.ipk','samsung.zip'].map((n,i)=>'<p><a href="'+esc(a.ip)+'install/'+n+'">'+['Android phone','Android TV / Google TV','LG developer launcher','Samsung project'][i]+'</a></p>').join(''))
+ else if(page==='Client apps')html+=panel('Client apps',['phone.apk','https://github.com/NareshKr3-hash/All-for-One/releases/latest/download/AFO-TV.apk','lg.ipk','samsung.zip'].map((n,i)=>'<p><a href="'+(i===1?n:esc(a.ip)+'install/'+n)+'">'+['Android phone','Android TV / Google TV · GitHub','LG developer launcher','Samsung project'][i]+'</a></p>').join(''))
  if(page==='Diagnostics')html+=panel('Server diagnostics','<p>Uptime '+Math.floor(d.uptime/60)+' minutes</p><p>Free storage '+unit(b.free)+'</p><p>Discovery · '+esc(a.discovery)+'</p>'+btn('Refresh','list')+' '+btn('Server power','power'))
  const draft=page==='Source Discovery'&&cmd440!=='schedule440'&&main.querySelector('.sdSchedule[data-edited]')?readSchedule440():null
  main.innerHTML=html

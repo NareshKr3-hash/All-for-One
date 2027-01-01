@@ -36,8 +36,11 @@ if(!$PrivateBuild){
 }
 Invoke-TVTool "$bt\aapt2.exe" compile --dir $resources -o build/res.zip
 Invoke-TVTool "$bt\aapt2.exe" link -I $sdk --manifest AndroidManifest.xml --java build -o build/base.apk build/res.zip
-Invoke-TVTool "$jdk\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath $sdk -classpath "$bt\core-lambda-stubs.jar" -d build/classes build/app/allforone/tv/R.java Television.java ../android/src/PhoneClient.java ../android/src/Guard.java ../android/src/ReaderVoice.java
-Invoke-TVTool "$jdk\jar.exe" cf build/app.jar -C build/classes .
+# Isolate the TV classpath from stale classes in previous builds.
+$clientClasses=Join-Path $PSScriptRoot ('build/client-'+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $clientClasses | Out-Null
+Invoke-TVTool "$jdk\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath $sdk -classpath "$bt\core-lambda-stubs.jar" -d $clientClasses build/app/allforone/tv/R.java Television.java ../android/src/PhoneClient.java ../android/src/Guard.java ../android/src/ReaderVoice.java
+Invoke-TVTool "$jdk\jar.exe" cf build/app.jar -C $clientClasses .
 Invoke-TVTool "$jdk\java.exe" -cp "$bt\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib $sdk --output build/dex build/app.jar
 Invoke-TVTool "$jdk\jar.exe" uf build/base.apk -C build/dex classes.dex
 Invoke-TVTool "$bt\zipalign.exe" -f 4 build/base.apk build/aligned.apk

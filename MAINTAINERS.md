@@ -63,10 +63,12 @@ The public checkout can run the Windows Python server and browser UI without the
 ### Build order for v4.4.0
 
 1. Run `./AndroidTV/build.ps1`. Use `Push-Location` and `Pop-Location` around each Android script to return to the project root.
-2. Copy the signed TV APK to `android/assets/lan340/tv.apk`, then run `./android/build.ps1`.
-3. Copy the phone and TV packages into `AFO-Central/Clients` as phone.apk and tv.apk. Run `python refreshdb.py` to build the installer database and update the package checksums. Run `python verify.py`, `python regression.py` and the buffer and thermal tests.
+2. Run `./android/build.ps1`.
+3. Run `python refreshdb.py` to build the installer database and update the package checksums. Run `python verify.py`, `python regression.py` and the buffer and thermal tests.
 4. Run `./package440.ps1` to build and self-test the Windows executable.
 5. The release maintainer runs `python release440.py` to check the expected AFO update signer, nested installers, notices, links and offline ZIP hashes. A private fork needs its own signer fingerprint for this check.
 6. Review the files in `dist-440/public`. Publish the three binaries, `NOTICE.txt` and their separate `SHA256.txt`. Verify the public downloads against those hashes. The offline ZIP has its own manifest.
+
+Upload both the versioned TV APK and its identical `AFO-TV.apk` alias with every latest release. The portal uses the stable GitHub URL to download the alias.
 
 Publishing source and distributing binaries are separate steps. Review bundled components, notices and installer origins before distributing a package. Keep security reports private.

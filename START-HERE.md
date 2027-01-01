@@ -2,11 +2,11 @@
 
 For a source checkout, start with the [Windows setup in the README](README.md). Once the launcher opens, continue from step 2 under Windows. The installer choices below apply to packaged builds.
 
-[Follow the illustrated guide](SETUP.md) · [Download v4.3.9](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.3.9)
+[Follow the illustrated guide](SETUP.md) · [Download v4.4.0](https://github.com/NareshKr3-hash/All-for-One/releases/tag/v4.4.0)
 
-## Using the local v4.4.0 build
+## Connecting with v4.4.0
 
-Use the matching files from the same local distribution. The GitHub links in this guide describe the previously published build. Verify the local files using their accompanying SHA256.txt.
+Install the [latest TV client](https://github.com/NareshKr3-hash/All-for-One/releases/latest/download/AFO-TV.apk) from GitHub while connected to the internet. Open **Find servers on Wi-Fi** and choose your phone or PC. On Android phones choose **Connect to server**. Check the certificate before signing in. If discovery is unavailable, use **Enter address manually**. TV clients cannot host a library.
 
 ### Music and search
 
