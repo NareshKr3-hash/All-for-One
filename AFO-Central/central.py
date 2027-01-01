@@ -258,7 +258,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Permissions-Policy','camera=(), microphone=(), geolocation=()')
         music_page = self.path in ('/tv','/tv/') if self.server.tls else self.path == '/'
-        music_frame = ' https://freefy.app' if music_page else ''
+        music_frame = ' https://freefy.app https://listenfree.in' if music_page else ''
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://cinesrc.st https://player.moonflix.website https://vidora.ac https://vidout.pages.dev https://nxsha.space https://www.youtube-nocookie.com/embed/"+music_frame+"; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
     def reply(self,status,data=b'',mime='application/json'):
         self.headers_for(status,len(data),mime);self.end_headers()

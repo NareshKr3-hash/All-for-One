@@ -163,101 +163,207 @@
   b.onclick=()=>{const ids=get('liked',[]);put('liked',fav?ids.filter(v=>v!==key(r)):[key(r),...ids].slice(0,500));like(b,r);redraw?.();if(dock)sync()}
  }
  // A distinct cross-origin browsing context. AFO never reads the site or its player.
- const freefyHome='https://freefy.app/'
+ const musicSites=[['Freefy','freefy.app'],['ListenFree','listenfree.in']]
  let miniBrowser
- function stopFreefy(){miniBrowser?.dispose()}
- function freefyLauncher(bar,allowed){
+ function stopMusicSite(){miniBrowser?.dispose()}
+ function musicSiteLaunchers(bar,allowed){
   if(!allowed())return
-  const launch=button(bar,'Freefy',()=>{
+  const group=el('div',bar,null,'musicSites440')
+  for(const [name,host] of musicSites){
+   const launch=button(group,name,()=>openMusicSite(name,host,allowed),'siteLaunch440')
+   launch.setAttribute('aria-label','Open '+name+' mini browser')
+   launch.title='Browse '+host+' inside AFO'
+   launch.dataset.site=name
+  }
+ }
+ function openMusicSite(name,host,allowed){
    if(!allowed()||document.hidden)return
-   if(miniBrowser){miniBrowser.focus();return}
+   if(miniBrowser?.name===name){miniBrowser.focus();return}
+   const home='https://'+host+'/'
    close()
    document.querySelectorAll('audio,video').forEach(media=>media.pause())
-   const box=el('section',document.body,null,'freefy440')
-   box.setAttribute('aria-label','Freefy mini browser')
+   // The host page uses a multi-column grid for section elements.
+   const box=el('div',document.body,null,'musicBrowser440')
+   box.setAttribute('role','region')
+   box.setAttribute('aria-label',name+' mini browser')
+   box.dataset.site=name
    const top=el('div',box,null,'ffHead440')
    const handle=el('div',top,null,'ffMove440')
-   handle.title='Drag to move or focus and use arrow keys'
+   handle.title='Drag to move. Drag edges to resize. Double-click to reset.'
    handle.tabIndex=0
-   handle.setAttribute('aria-label','Freefy. Use the arrow keys to move this window.')
-   el('b',handle,'Freefy')
-   el('small',handle,'freefy.app')
+   handle.setAttribute('aria-label',name+'. Arrow keys move, Shift and arrows resize, Home resets the window.')
+   el('b',handle,name)
+   el('small',handle,host)
    function tool(label,path,click){
     const b=button(top,'',click)
     b.title=label;b.setAttribute('aria-label',label)
     b.innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
     return b
    }
-   const reload=tool('Reload Freefy home','M20 11a8 8 0 1 0-2 6M20 4v7h-7',()=>{frame.src=freefyHome})
+   const modes=el('div',top,null,'ffModes440')
+   modes.setAttribute('role','group');modes.setAttribute('aria-label','Player size')
+   const sizes=[
+    ['Bar','Compact view for the website’s playback bar'],
+    ['Player','Floating player and song details'],
+    ['Full','Browse the entire website']
+   ]
+   const choices=sizes.map(([label,hint])=>{
+    const b=button(modes,label,()=>setLayout(label))
+    b.title=hint
+    return b
+   })
+   let floating='Player'
+   const sizeKey=()=>'window-'+name+'-'+floating
+   function rememberSize(){
+    const {width,height}=box.getBoundingClientRect()
+    put(sizeKey(),{width,height})
+    reset.hidden=false
+   }
+   function resetSize(){
+    if(box.dataset.view==='Full')return
+    put(sizeKey(),null)
+    box.style.top=box.style.left=''
+    setLayout(floating)
+   }
+   const reset=tool('Reset window size','M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M9 9h6v6H9z',resetSize)
+   function setLayout(mode){
+    const full=mode==='Full'
+    if(!full&&mode!==floating){
+     floating=mode
+     box.style.top=box.style.left=''
+    }
+    box.dataset.view=mode
+    const size=full?null:get(sizeKey(),null)
+    const custom=Number.isFinite(size?.width)&&Number.isFinite(size?.height)
+    box.style.width=custom?size.width+'px':''
+    box.style.height=custom?size.height+'px':''
+    reset.hidden=!custom
+    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(sizes[i][0]===mode)))
+    clampPosition()
+   }
+   const reload=tool('Reload '+name+' home','M20 11a8 8 0 1 0-2 6M20 4v7h-7',()=>{frame.src=home})
    if(!/(;\s*wv\)|AFOShield\/)/i.test(navigator.userAgent)){
-    tool('Open Freefy separately','M14 4h6v6M20 4l-9 9M10 5H4v15h15v-6',()=>{
-     window.open(freefyHome,'_blank','popup,noopener,noreferrer,width=480,height=720')
+    tool('Open '+name+' separately','M14 4h6v6M20 4l-9 9M10 5H4v15h15v-6',()=>{
+     window.open(home,'_blank','popup,noopener,noreferrer,width=1280,height=760')
     })
    }
-   const compact=tool('Shrink Freefy for browsing','M4 5h16M4 12h16v7H4z',()=>{
-    const small=box.classList.toggle('ffSmall440')
-    compact.title=small?'Restore Freefy height':'Shrink Freefy for browsing'
-    compact.setAttribute('aria-label',compact.title)
-    box.style.top=box.style.left=''
-   })
-   compact.className='ffCompact440'
-   const expand=tool('Expand Freefy','M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',()=>{
-    const full=box.classList.toggle('ffFull440')
-    expand.title=full?'Restore mini browser':'Expand Freefy'
-    expand.setAttribute('aria-label',expand.title)
-    expand.querySelector('path').setAttribute('d',full?'M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6':'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')
-    if(!full)clampPosition()
-   })
    function dismiss(){
-    stopFreefy()
-    document.querySelector('.freefyLaunch440')?.focus({preventScroll:true})
+    stopMusicSite()
+    document.querySelector('.siteLaunch440[data-site="'+name+'"]')?.focus({preventScroll:true})
    }
-   tool('Close Freefy','M6 6l12 12M6 18L18 6',dismiss)
-   const frame=el('iframe',box)
-   frame.title='Freefy music website'
+   tool('Close '+name,'M6 6l12 12M6 18L18 6',dismiss)
+   const viewport=el('div',box,null,'ffViewport440')
+   const frame=el('iframe',viewport)
+   frame.title=name+' music website'
    frame.referrerPolicy='no-referrer'
    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation')
    frame.allow='fullscreen; encrypted-media; autoplay'
    frame.allowFullscreen=true
-   frame.src=freefyHome
+   // Fit the entire desktop layout inside the floating window. The site
+   // controls playback. Changing size never replaces or navigates the frame.
+   function fitSite(){
+    const {width,height}=viewport.getBoundingClientRect()
+    if(!width||!height)return
+    const desktop=innerWidth>=850&&width>=700&&box.dataset.view!=='Player'
+    const scale=desktop?Math.min(1,width/1280):1
+    frame.style.width=width/scale+'px'
+    frame.style.height=height/scale+'px'
+    frame.style.transform='scale('+scale+')'
+   }
+   const observer=window.ResizeObserver?new ResizeObserver(fitSite):null
+   observer?.observe(viewport)
+   setLayout('Player')
+   frame.src=home
    let drag
    function move(x,y){
-    if(box.classList.contains('ffFull440'))return
-    box.style.left=Math.max(0,Math.min(innerWidth-box.offsetWidth,x))+'px'
-    box.style.top=Math.max(0,Math.min(innerHeight-box.offsetHeight,y))+'px'
+    if(box.dataset.view==='Full')return
+    const {width,height}=box.getBoundingClientRect()
+    box.style.left=Math.max(0,Math.min(innerWidth-width,x))+'px'
+    box.style.top=Math.max(0,Math.min(innerHeight-height,y))+'px'
    }
    function clampPosition(){
-    if(box.style.left)move(parseFloat(box.style.left),parseFloat(box.style.top))
+    fitSite()
+    const r=box.getBoundingClientRect()
+    if(box.style.left||r.left<0||r.top<0)move(r.left,r.top)
    }
-   handle.onpointerdown=e=>{
-    if(e.button!==0||!e.isPrimary||box.classList.contains('ffFull440'))return
-    handle.setPointerCapture(e.pointerId)
-    drag={dx:e.clientX-box.offsetLeft,dy:e.clientY-box.offsetTop,id:e.pointerId}
+   // Capture on the handle so dragging over the embedded site never navigates it.
+   function bindDrag(target,edge){
+    target.onpointerdown=e=>{
+     if(drag||e.button!==0||!e.isPrimary||box.dataset.view==='Full')return
+     target.setPointerCapture(e.pointerId)
+     drag={id:e.pointerId,x:e.clientX,y:e.clientY,rect:box.getBoundingClientRect()}
+     box.classList.add('ffDragging440')
+    }
+    target.onpointermove=e=>{
+     if(drag?.id!==e.pointerId)return
+     const {rect}=drag,dx=e.clientX-drag.x,dy=e.clientY-drag.y
+     if(!edge){move(rect.left+dx,rect.top+dy);return}
+     const west=edge.includes('w'),north=edge.includes('n')
+     if(west||edge.includes('e')){
+      const width=Math.min(west?rect.right:innerWidth-rect.left,rect.width+(west?-dx:dx))
+      box.style.width=Math.max(0,width)+'px'
+     }
+     if(north||edge.includes('s')){
+      const height=Math.min(north?rect.bottom:innerHeight-rect.top,rect.height+(north?-dy:dy))
+      box.style.height=Math.max(0,height)+'px'
+     }
+     // Use actual dimensions after CSS minimum sizes and the toolbar have been applied.
+     const bounds=box.getBoundingClientRect()
+     move(west?rect.right-bounds.width:rect.left,north?rect.bottom-bounds.height:rect.top)
+     drag.changed=true
+     if(!observer)fitSite()
+    }
+    target.onlostpointercapture=e=>{
+     if(drag?.id!==e.pointerId)return
+     if(drag.changed)rememberSize()
+     drag=null
+     box.classList.remove('ffDragging440')
+    }
    }
-   handle.onpointermove=e=>{
-    if(drag?.id===e.pointerId)move(e.clientX-drag.dx,e.clientY-drag.dy)
+   bindDrag(handle,'')
+   handle.ondblclick=resetSize
+   for(const edge of ['n','e','s','w','nw','ne','sw','se']){
+    const grip=el('div',box,null,'ffResize440')
+    grip.dataset.edge=edge
+    grip.style.cursor=edge+'-resize'
+    grip.title='Drag to resize'
+    bindDrag(grip,edge)
    }
-   handle.onlostpointercapture=()=>{drag=null}
    handle.onkeydown=e=>{
+    if(box.dataset.view==='Full')return
+    if(e.key==='Home'){e.preventDefault();resetSize();return}
     const step={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key]
-    if(step){e.preventDefault();move(box.offsetLeft+step[0],box.offsetTop+step[1])}
+    if(!step)return
+    e.preventDefault()
+    if(e.shiftKey){
+     const {left,top,width,height}=box.getBoundingClientRect()
+     box.style.width=width+step[0]+'px'
+     box.style.height=height+step[1]+'px'
+     move(left,top)
+     rememberSize()
+     fitSite()
+    }else move(box.offsetLeft+step[0],box.offsetTop+step[1])
    }
-   box.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();dismiss()}}
+   box.onkeydown=e=>{
+    if(e.key!=='Escape')return
+    e.stopPropagation()
+    if(box.dataset.view==='Full')setLayout(floating)
+    else dismiss()
+   }
    window.addEventListener('resize',clampPosition)
    miniBrowser={
+    name,
     focus:()=>reload.focus({preventScroll:true}),
     dispose:()=>{
      window.removeEventListener('resize',clampPosition)
+     observer?.disconnect()
      frame.remove();box.remove();miniBrowser=null
     }
    }
    miniBrowser.focus()
-  },'freefyLaunch440')
-  launch.setAttribute('aria-label','Open Freefy mini browser')
-  launch.title='Browse freefy.app inside AFO'
  }
  function close(){
-  stopFreefy()
+  stopMusicSite()
   attempt440++
   dismissVideo()
   if(!dock)return
@@ -332,7 +438,7 @@
   const queue=el('ol',dock);queue.hidden=true
   start(i)
  }
- document.addEventListener('play',e=>{if(e.target.matches('audio,video'))stopFreefy();if(audio&&e.target!==audio)audio.pause()},true)
+ document.addEventListener('play',e=>{if(e.target.matches('audio,video'))stopMusicSite();if(audio&&e.target!==audio)audio.pause()},true)
  window.addEventListener('pagehide',()=>{close();forgetDeviceFiles();redraw?.();refreshDeviceRows?.()})
  function mount(root,{songs,albums,search,paired=false,term='',choose,canLink=()=>true}){
   songs=songs.map(song=>({...song,language:AfoTitles.language(song.language)}))
@@ -344,7 +450,7 @@
    note.setAttribute('role','status')
    button(bar,'Open audio files',()=>pickAudio(note,()=>root.isConnected,true),'openFiles440')
   }
-  freefyLauncher(bar,canLink)
+  musicSiteLaunchers(bar,canLink)
   const filters=el('div',root,null,'filters440')
   const all=button(filters,'All',()=>{fav=false;genre.value=lang.value='';render()})
   let fav=false
@@ -473,7 +579,7 @@
  }
  function videoPanel(r,edit,changed,canLink,resolved){
   if(!canLink()||document.hidden)return
-  stopFreefy();dismissVideo()
+  stopMusicSite();dismissVideo()
   const dialog=musicDialog=el('dialog',document.body,null,'videoSource440 music440')
   dialog.setAttribute('aria-label','YouTube source for '+r.title)
   const top=el('div',dialog,null,'bar440')
@@ -816,7 +922,7 @@
   const owner=scope
   const root=el('section',parent,null,'music440 directory440')
   const header=el('div',root,null,'bar440'),caption=el('h3',header,'Song catalog')
-  if(!document.querySelector('.freefyLaunch440'))freefyLauncher(header,options.canLink||(()=>true))
+  if(!document.querySelector('.siteLaunch440'))musicSiteLaunchers(header,options.canLink||(()=>true))
   const notice=el('small',root,'Searching Apple’s India catalog…')
   const current=()=>root.isConnected&&scope===owner&&valid()
   request().then(data=>{
@@ -878,5 +984,5 @@
    genres.onchange=()=>{limit=12;draw()};draw()
   }).catch(()=>{if(current())notice.textContent='Song catalog unavailable. Your library and other sources are still searchable.'})
  }
- window.AfoMusic={addDeviceFiles,setVideoSearch:fn=>{videoSearch=fn},back:()=>{if(miniBrowser){stopFreefy();return true}if(!musicDialog)return false;dismissVideo();return true},directSource,directory,catalogRows,addResults:tracks=>updates?.(tracks),collections,play,close,context,mount,skyline,pause:()=>{audio?.pause();dismissVideo();stopFreefy()}}
+ window.AfoMusic={addDeviceFiles,setVideoSearch:fn=>{videoSearch=fn},back:()=>{if(miniBrowser){stopMusicSite();return true}if(!musicDialog)return false;dismissVideo();return true},directSource,directory,catalogRows,addResults:tracks=>updates?.(tracks),collections,play,close,context,mount,skyline,pause:()=>{audio?.pause();dismissVideo();stopMusicSite()}}
 })()

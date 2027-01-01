@@ -16,7 +16,7 @@ const picture=async(p,name)=>{if(shots)await p.screenshot({path:path.join(shots,
 const fake=[{title:'Silence',artist:'Amal',genre:'Ambient',language:'Hindi',kind:'Music',type:'audio',src:'/central/'+'c'.repeat(32)}]
 const control={config:{},bench:{},online:{enabled:{},disk:{}},devices:[],active:{},addr:{ip:'https://localhost/'},
  sourceDiscovery:{auto:true,enabled:true,day:7,hour:3,items:[{name:'Added',host:'media.fsfe.org',added:true,ok:true},{name:'Candidate',host:'peertube.debian.social',ok:true,at:Date.now(),ms:52}],history:[]}}
-const calls=[],videos=[],freefyVisits=[]
+const calls=[],videos=[],musicVisits=[]
 function silentWav(){
   const data=Buffer.alloc(160044)
   data.write('RIFF');data.writeUInt32LE(data.length-8,4);data.write('WAVEfmt ',8);data.writeUInt32LE(16,16)
@@ -26,9 +26,9 @@ function silentWav(){
 }
 async function simulate(r){
  const url=new URL(r.request().url()),file=url.pathname.slice(1)
- if(url.hostname==='freefy.app'){
-  freefyVisits.push([url.href,r.request().headers().referer||''])
-  return r.fulfill({contentType:'text/html',body:'<label>Test website <input></label>'})
+ if(['freefy.app','listenfree.in'].includes(url.hostname)){
+  musicVisits.push([url.href,r.request().headers().referer||''])
+  return r.fulfill({contentType:'text/html',body:'<label>Test website <input></label><footer style="position:fixed;bottom:0;left:0;right:0"><b>First track</b> <span>Test artist</span><input type="range" aria-label="Seek" value="11"></footer>'})
  }
  if(url.hostname==='www.youtube-nocookie.com'){
   videos.push(url.href)
@@ -74,7 +74,7 @@ async function simulate(r){
  if(file==='admin.js'||file==='admin.html')return r.fulfill({path:path.join('AFO-Central',file)})
  if(ocrFiles.includes(file))return r.fulfill({path:path.join(ocr,file),contentType:file.endsWith('js')?'text/javascript':'application/octet-stream'})
  if(file===''){
-  return r.fulfill({path:'AFO-Central/index.html',headers:{'content-security-policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com/embed/ https://freefy.app; object-src 'none'"}})
+  return r.fulfill({path:'AFO-Central/index.html',headers:{'content-security-policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com/embed/ https://freefy.app https://listenfree.in; object-src 'none'"}})
  }
  if(file.includes('central/ccc')){
   const data=silentWav()
@@ -83,7 +83,7 @@ async function simulate(r){
  return fixture(r)
 }
 async function test(browser,phone){
- videos.length=freefyVisits.length=0
+ videos.length=musicVisits.length=0
  const ctx=await browser.newContext({viewport:phone?{width:360,height:820}:{width:1366,height:890}})
  await ctx.route('**/*',simulate)
  const p=await ctx.newPage(),errors=[]
@@ -145,44 +145,102 @@ async function test(browser,phone){
   {
    const launch=p.getByRole('button',{name:'Open Freefy mini browser'})
    const mini=p.getByRole('region',{name:'Freefy mini browser'})
-   assert.equal(freefyVisits.length,0)
+   assert.equal(musicVisits.length,0)
    await launch.click()
    const frame=mini.frameLocator('iframe').getByLabel('Test website')
    await frame.fill('Saved inside this frame')
-   assert.deepEqual(freefyVisits,[['https://freefy.app/','']])
+   assert.deepEqual(musicVisits,[['https://freefy.app/','']])
    assert.equal(await mini.locator('iframe').getAttribute('sandbox'),'allow-scripts allow-same-origin allow-presentation')
    assert.equal(await mini.locator('iframe').getAttribute('referrerpolicy'),'no-referrer')
-   const before=await mini.boundingBox()
-   assert(before.width<=p.viewportSize().width&&before.height<=p.viewportSize().height)
+   const view=async mode=>{
+    const btn=mini.getByRole('button',{name:mode,exact:true})
+    await btn.click()
+    assert.equal(await btn.getAttribute('aria-pressed'),'true')
+    const rect=await mini.boundingBox(),doc=await mini.locator('iframe').boundingBox()
+    assert(rect.width<=p.viewportSize().width&&rect.height<=p.viewportSize().height)
+    assert(doc.width>=rect.width-3&&doc.height>=rect.height-112)
+    assert(Math.abs(doc.y+doc.height-rect.y-rect.height)<2)
+    return rect
+   }
+   const before=await view('Player')
+   assert.equal(before.width,phone?348:560)
    const head=mini.locator('.ffMove440')
    await head.press('ArrowUp')
    assert((await mini.boundingBox()).y<before.y)
-   await mini.getByRole('button',{name:'Expand Freefy'}).click()
-   assert.equal(Math.round((await mini.boundingBox()).width),p.viewportSize().width)
-   await mini.getByRole('button',{name:'Restore mini browser'}).click()
-   assert.equal((await mini.boundingBox()).width,before.width)
+   const bar=await view('Bar')
+   assert(bar.height<before.height*.65)
+   const docWidth=await frame.evaluate(x=>x.ownerDocument.defaultView.innerWidth)
+   assert(phone?docWidth<400:docWidth>=1279)
+   const seek=mini.frameLocator('iframe').getByLabel('Seek')
+   await seek.press('ArrowRight')
+   assert.equal(await seek.inputValue(),'12')
+   assert.equal((await view('Full')).width,p.viewportSize().width)
+   assert.equal(await seek.inputValue(),'12')
+   await mini.getByRole('button',{name:'Full',exact:true}).press('Escape')
+   assert.equal(await mini.getAttribute('data-view'),'Bar')
+   assert.equal((await view('Player')).width,before.width)
    if(!phone){
     const point=await head.boundingBox()
     await p.mouse.move(point.x+16,point.y+12);await p.mouse.down()
     await p.mouse.move(point.x-160,point.y-20,{steps:8});await p.mouse.up()
     assert((await mini.boundingBox()).x<before.x-100)
    }
-   if(phone){
-    await mini.getByRole('button',{name:'Shrink Freefy for browsing'}).click()
-    assert((await mini.boundingBox()).height<before.height*.65)
+   const resize=async (edge,dx,dy)=>{
+    const grip=await mini.locator('[data-edge='+edge+']').boundingBox()
+    const x=grip.x+grip.width/2,y=grip.y+grip.height/2
+    await p.mouse.move(x,y);await p.mouse.down()
+    await p.mouse.move(x+dx,y+dy,{steps:6});await p.mouse.up()
+    await mini.getByRole('button',{name:'Reset window size'}).waitFor()
+    return mini.boundingBox()
    }
+   const moved=await mini.boundingBox()
+   const resized=await resize('nw',phone?28:120,85)
+   assert.equal(resized.width,moved.width-(phone?28:120))
+   assert.equal(resized.height,moved.height-85)
+   assert.equal(resized.x+resized.width,moved.x+moved.width)
+   assert.equal(resized.y+resized.height,moved.y+moved.height)
+   const redraw=await view('Bar')
+   assert.equal(redraw.width,bar.width)
+   const shorter=await resize('n',0,32)
+   assert.equal(shorter.height,bar.height-32)
+   assert.equal(shorter.width,bar.width)
+   if(!phone){
+    const narrower=await resize('w',200,0)
+    assert.equal(narrower.width,bar.width-200)
+    assert.equal(narrower.height,shorter.height)
+   }
+   await view('Full')
+   assert.equal(await mini.locator('.ffResize440:visible').count(),0)
+   assert.equal((await view('Player')).width,resized.width)
+   await head.press('Shift+ArrowDown')
+   assert.equal((await mini.boundingBox()).height,resized.height+24)
+   await head.press('Home')
+   assert.equal((await mini.boundingBox()).width,before.width)
+   assert.equal((await view('Bar')).height,shorter.height)
+   assert.equal(await seek.inputValue(),'12')
    await nav('Anime');await nav('Music')
    assert.equal(await frame.inputValue(),'Saved inside this frame')
-   assert.equal(freefyVisits.length,1)
+   assert.equal(musicVisits.length,1)
    await picture(p,'mini-browser-'+phone)
    await mini.getByRole('button',{name:'Reload Freefy home'}).click()
    await frame.waitFor()
-   await p.waitForFunction(()=>!!document.querySelector('.freefy440 iframe'))
+   await p.waitForFunction(()=>!!document.querySelector('.musicBrowser440 iframe'))
    await frame.fill('')
    await mini.getByRole('button',{name:'Close Freefy'}).click()
    assert.equal(await mini.count(),0)
+   await p.getByRole('button',{name:'Open ListenFree mini browser'}).click()
+   const other=p.getByRole('region',{name:'ListenFree mini browser'})
+   await other.frameLocator('iframe').getByLabel('Test website').waitFor()
+   assert.deepEqual(musicVisits.at(-1),['https://listenfree.in/',''])
+   assert.equal(await other.locator('iframe').getAttribute('sandbox'),'allow-scripts allow-same-origin allow-presentation')
+   await other.getByRole('button',{name:'Bar',exact:true}).click()
+   assert.equal((await other.boundingBox()).height,bar.height)
    await launch.click()
    await frame.waitFor()
+   assert.equal(await other.count(),0)
+   assert.equal((await view('Bar')).height,shorter.height)
+   await mini.getByRole('button',{name:'Reset window size'}).click()
+   assert.equal((await mini.boundingBox()).height,bar.height)
    assert(await p.evaluate(()=>AfoMusic.back()))
    assert.equal(await mini.count(),0)
    await launch.click()
@@ -191,7 +249,7 @@ async function test(browser,phone){
    await p.waitForFunction(()=>document.querySelector('.dock440 audio')?.currentTime>0)
    assert.equal(await mini.count(),0)
    await p.getByRole('button',{name:'Close music player'}).click()
-   console.log('PASS opt-in, isolated Freefy window, drag, expand, navigation continuity, close and Back')
+   console.log('PASS Freefy and ListenFree, resize, reset, saved sizes, seek, drag, continuity, close and Back')
   }
   assert.equal(await p.locator('.music440 .cover440:visible').count(),13)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
@@ -202,7 +260,7 @@ async function test(browser,phone){
   assert.equal(await p.locator('.music440 .track440').count(),1)
   await p.locator('.music440 .track440').click()
   await p.waitForFunction(()=>document.querySelector('.dock440 audio')?.currentTime>0)
-  assert.equal(await p.locator('.freefy440').count(),0)
+  assert.equal(await p.locator('.musicBrowser440').count(),0)
   await picture(p,'list-'+phone)
   await nav('Anime')
   assert(await p.locator('.dock440 audio').evaluate(x=>!x.paused))

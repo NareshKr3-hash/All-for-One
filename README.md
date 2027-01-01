@@ -13,7 +13,7 @@ A home media server for Windows and Android. Keep your library on one computer o
 Use the matching Windows EXE, Android phone APK or client-only Android TV APK in the local build. For the update steps see [First setup](START-HERE.md). The links below still point to the previous published release.
 
 - **Music** has a cover grid, text-only list, per-profile likes, a queue and playback while browsing. Search titles, artists, albums, genres and languages when tags are available.
-- **Freefy** opens in a floating mini browser under **Music**. Use Freefy's own search and playback controls while you browse AFO. You can also [open audio files or connect a music library](SETUP.md#freefy-mini-browser).
+- Open **Freefy** or **ListenFree** from **Music**. Resize Bar or Player by dragging an edge or corner, or switch to Full without reloading the site. See the [setup guide](SETUP.md) for website controls and local audio playback.
 - **Smart Preloading** can prepare one selected movie on unmetered Wi-Fi to reduce startup delays.
 - **Suggestions** follow the selected category. Use All to search across categories.
 - **Manga** offers adjustable auto-scroll and on-device English text recognition with speech. Scanned text and voice quality vary by page and device.

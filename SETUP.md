@@ -83,11 +83,17 @@ Select a song title or **Check & play** to start a search. **Auto** normally che
 
 On Windows the administrator can disable Apple in the provider settings. Android standalone uses the online audio preference. Local-only searches skip the catalog.
 
-### Freefy mini browser
+### Music mini browser
 
-Open **Music → Freefy** to browse the Freefy website in a floating window. Use its own search and player controls. No AFO YouTube key is needed to open the site. Drag the header or focus it and use the arrow keys. Expand or restore the window without reloading the page. The circular arrow returns to Freefy home. In a desktop browser the outward arrow opens a separate window if the site needs one, starting at its homepage.
+Choose **Music → Freefy** or **Music → ListenFree**. Use **Full** for first-time prompts, search and choosing a track. You may need to tap Play on the site. Opening either site requires no AFO YouTube key.
 
-Closing the window, switching profiles or starting AFO playback ends the embedded session. The external site controls its catalog, login, playback and availability. AFO cannot guarantee that any particular track plays in a browser frame.
+- **Bar** makes room for browsing AFO. On desktop it requests a wide layout for the website's song details, playback buttons and timeline. Phones use the site's compact controls.
+- **Player** opens a floating portrait window. Tap the current song inside the site if you want its expanded artwork and controls.
+- **Full** fills AFO with the website. Select Bar or Player to return to a floating window.
+
+Changing views keeps the same webpage open. Each site decides which controls appear and how playback responds to resizing. Drag the header to move the window. In **Bar** and **Player**, drag an edge or corner to resize it. AFO remembers each size separately for that site and profile in this browser. Use **Reset window size** or double-click the header to restore the default. With the header focused, use the arrow keys to move, Shift plus arrow keys to resize and Home to reset. Reload returns to the website's homepage. Where available, the outward arrow opens its homepage in a separate window.
+
+Closing the window, switching sites or profiles, or starting AFO playback ends the embedded session. The external site controls its catalog, login, playback and availability. AFO cannot guarantee that any particular track plays in a browser frame.
 
 ### Play your own music without a key
 

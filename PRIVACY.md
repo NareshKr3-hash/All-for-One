@@ -2,7 +2,7 @@
 
 ## Music, reading and source checks
 
-Choosing Freefy loads freefy.app in a sandboxed, separate-origin frame. Your browser contacts that service and its providers directly. They receive ordinary browser requests and any searches you enter there. AFO does not pass the AFO search text, profile or server key, read the frame, proxy its audio, or count it in server usage. Closing the frame stops it. Website storage follows your browser's privacy settings and can persist across AFO profiles.
+Choosing Freefy or ListenFree loads only the selected site (freefy.app or listenfree.in) in a sandboxed, separate-origin frame. Your browser contacts that service and its providers directly. They receive ordinary browser requests and any searches you enter there. AFO does not pass the AFO search text, profile or server key, read the frame, proxy its audio, or count it in server usage. Closing the frame or switching sites stops the previous session. Website storage follows your browser's privacy settings and can persist across AFO profiles.
 
 Song metadata comes from local tags or the selected provider. Cover requests can contact online artwork services. The phone host may request Internet Archive covers directly. Likes and the selected view stay in client storage under the current profile. The playing queue is temporary. Audio chosen with Open audio files or Open file plays from this tab. AFO does not upload those files or save their playback history. Reloading or changing profiles releases them.
 

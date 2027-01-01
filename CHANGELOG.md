@@ -1,6 +1,6 @@
 # 4.4.0 development preview
 
-- Music adds a floating Freefy mini browser. Drag, expand or restore the website while browsing AFO.
+- Music adds a floating mini browser for Freefy and ListenFree. Choose Bar, Player or Full without reloading the site. Drag edges or corners to resize each floating view. This browser remembers your sizes per site and profile.
 
 - Select a song title to search and play in AFO. YouTube first tries a connected video before falling back to audio. A Windows host can match songs across an authorized home playlist for paired clients.
 
